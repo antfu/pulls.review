@@ -230,6 +230,8 @@
     "critical": "주의 깊게 검토"
   },
   "file": {
+    "files": "파일",
+    "openFileTree": "파일 트리 열기",
     "layoutTree": "파일을 트리로 표시",
     "layoutList": "파일을 목록으로 표시",
     "markReviewed": "리뷰 완료로 표시",

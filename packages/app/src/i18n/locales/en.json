@@ -230,6 +230,8 @@
     "critical": "Review carefully"
   },
   "file": {
+    "files": "Files",
+    "openFileTree": "Open file tree",
     "layoutTree": "Show files as tree",
     "layoutList": "Show files as list",
     "markReviewed": "Mark as reviewed",

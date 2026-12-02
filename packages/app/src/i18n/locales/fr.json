@@ -230,6 +230,8 @@
     "critical": "À relire attentivement"
   },
   "file": {
+    "files": "Fichiers",
+    "openFileTree": "Ouvrir l’arborescence des fichiers",
     "layoutTree": "Afficher les fichiers en arborescence",
     "layoutList": "Afficher les fichiers en liste",
     "markReviewed": "Marquer comme relu",

@@ -10,6 +10,7 @@ import ReviewSubmitModal from './ReviewSubmitModal.vue'
 const props = defineProps<{
   document?: Document | ShadowRoot
   store: DiffsStore
+  compact?: boolean
 }>()
 
 // `store.diff` is guaranteed set - `DiffsPage` only renders the header once it is.
@@ -27,20 +28,22 @@ const progressModalOpen = ref(false)
 
 <template>
   <div class="flex items-center gap-2 text-sm">
-    <DiffStats :additions="additions" :deletions="deletions" />
+    <DiffStats v-if="!compact" :additions="additions" :deletions="deletions" />
     <button
       type="button"
-      class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-1.5 py-0.5 transition -mx-1.5 hover:bg-hover"
+      class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 transition -mx-1.5 hover:bg-hover"
       :title="$t('reviewProgress.title')"
       :aria-expanded="progressModalOpen"
       @click="progressModalOpen = true"
     >
-      <DisplayDonut :value="progress" :size="18" :thickness="3" />
-      <span>{{ reviewedCount }} <span class="text-xs opacity-50">{{ $t('pr.reviewedOf', { total: totalFiles }) }}</span></span>
+      <DisplayDonut :value="progress" :size="compact ? 16 : 18" :thickness="3" />
+      <span v-if="compact" class="text-xs font-mono">{{ reviewedCount }}<span class="opacity-50">/{{ totalFiles }}</span></span>
+      <span v-else>{{ reviewedCount }} <span class="text-xs opacity-50">{{ $t('pr.reviewedOf', { total: totalFiles }) }}</span></span>
     </button>
     <DiffReviewButton
       v-if="reviews?.canWrite"
       :pending-comment-count="reviews.pendingCommentCount"
+      :compact="compact"
       @review="reviewModalOpen = true"
     />
 

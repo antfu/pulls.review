@@ -230,6 +230,8 @@
     "critical": "請仔細審查"
   },
   "file": {
+    "files": "檔案",
+    "openFileTree": "開啟檔案樹",
     "layoutTree": "以樹狀顯示檔案",
     "layoutList": "以清單顯示檔案",
     "markReviewed": "標記為已審閱",

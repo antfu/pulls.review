@@ -230,6 +230,8 @@
     "critical": "Rivedere con attenzione"
   },
   "file": {
+    "files": "File",
+    "openFileTree": "Apri albero dei file",
     "layoutTree": "Mostra i file come albero",
     "layoutList": "Mostra i file come elenco",
     "markReviewed": "Segna come revisionato",

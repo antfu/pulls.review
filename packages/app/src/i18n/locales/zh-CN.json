@@ -230,6 +230,8 @@
     "critical": "请仔细审查"
   },
   "file": {
+    "files": "文件",
+    "openFileTree": "打开文件树",
     "layoutTree": "以树形显示文件",
     "layoutList": "以列表显示文件",
     "markReviewed": "标记为已审阅",

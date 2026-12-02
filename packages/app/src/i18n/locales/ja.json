@@ -230,6 +230,8 @@
     "critical": "慎重にレビュー"
   },
   "file": {
+    "files": "ファイル",
+    "openFileTree": "ファイルツリーを開く",
     "layoutTree": "ファイルをツリーで表示",
     "layoutList": "ファイルをリストで表示",
     "markReviewed": "レビュー済みにする",

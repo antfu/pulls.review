@@ -5,7 +5,7 @@ import type { ResolvedGroupWithChildren } from './group-utils'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { Markdown } from '@comark/vue'
-import { computed, nextTick, ref } from 'vue'
+import { computed, inject, nextTick, reactive, ref } from 'vue'
 import { scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
 import { useFitText } from '../../composables/useFitText'
@@ -17,6 +17,7 @@ import CriticalMark from './CriticalMark.vue'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupNav from './DiffGroupNav.vue'
 import DiffStats from './DiffStats.vue'
+import { groupCollapseKey } from './file-collapse'
 import FileDiff from './FileDiff.vue'
 import FileTree from './FileTree.vue'
 import { countGroupFiles, countGroupStats, groupIsCritical } from './group-utils'
@@ -48,14 +49,13 @@ const reviewedCount = computed(() => {
 })
 
 // Each child group collapses independently of its parent and of its siblings.
-const collapsedChildren = ref(new Set<string>())
+// Shared with `DiffsPage` when mounted there so drawer navigation can expand collapsed subgroups.
+const collapsedChildren = inject(groupCollapseKey, () => reactive(new Set<string>()), true)
 function toggleChild(key: string) {
-  const next = new Set(collapsedChildren.value)
-  if (next.has(key))
-    next.delete(key)
+  if (collapsedChildren.has(key))
+    collapsedChildren.delete(key)
   else
-    next.add(key)
-  collapsedChildren.value = next
+    collapsedChildren.add(key)
 }
 
 const labelBox = ref<HTMLElement>()
@@ -182,7 +182,11 @@ function navigateToFile(sha: string) {
     >
       <!-- --diffs-header-height is the page's real, measured sticky DiffsHeader height
            (set on the DiffsPage root), so the aside sticks just below it, not under it. -->
-      <aside ref="asideEl" class="top-[calc(var(--diffs-header-height)+10px)] min-w-70 flex shrink-0 flex-col gap-3 lg:sticky lg:max-h-[calc(100vh-var(--diffs-header-height)-20px)] lg:self-start">
+      <aside
+        ref="asideEl"
+        class="top-[calc(var(--diffs-header-height)+10px)] min-w-0 shrink-0 flex-col gap-3 lg:sticky lg:max-h-[calc(100vh-var(--diffs-header-height)-20px)] lg:min-w-70 lg:self-start"
+        :class="isChapter ? 'hidden lg:flex' : 'flex'"
+      >
         <header v-if="!isChapter" class="w-full flex flex-col bg-base">
           <button
             v-if="parentLabel"
@@ -236,8 +240,9 @@ function navigateToFile(sha: string) {
           <Suspense v-if="group.summary && !isChapter">
             <Markdown :value="group.summary" class="border-b border-base pb-2 pl2 text-sm op-fade" />
           </Suspense>
+          <!-- Below `lg`, the unified FileTreeDrawer replaces the inline per-group file tree. -->
           <FileTree
-            class="min-h-0 flex-1"
+            class="hidden min-h-0 flex-1 lg:block"
             :store="store"
             :files="group.files"
             :notes="group.notes"
