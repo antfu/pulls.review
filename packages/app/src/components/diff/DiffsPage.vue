@@ -32,6 +32,8 @@ const props = defineProps<{
   document?: Document | ShadowRoot
   store?: DiffsStore
   commitNav?: CommitNav
+  /** Scroll via the browser window even when mounted inside a ShadowRoot (full-tab embed mode). */
+  windowScroll?: boolean
 }>()
 
 // Compile-time: with LLM support off `store.llm` is never set, so the widget is dead code.
@@ -73,8 +75,10 @@ onMounted(() => {
   // Read from the DOM, not `props.document`: the embed derives its shadow root from a
   // template ref that is only set after this mounts, so the prop is still the window's
   // document here, and a window-mode virtualizer never sees the drawer scroll.
+  // In full-tab embed mode (`windowScroll`), the browser window scrolls the whole page
+  // even though this component still lives inside a ShadowRoot.
   const root = rootEl.value!
-  virtualizer.setup(root.getRootNode() instanceof ShadowRoot ? root : document)
+  virtualizer.setup(!props.windowScroll && root.getRootNode() instanceof ShadowRoot ? root : document)
 })
 onBeforeUnmount(() => virtualizer.cleanUp())
 
@@ -100,11 +104,11 @@ const reviewedCount = computed(() => {
 })
 
 // `scroll` doesn't bubble, but a capture-phase listener still sees it on the way down
-// regardless - attaching on `props.document` (the embed's shadow root, where the actual
-// scrolling element is a descendant `overflow-auto` div) or the real `document` (the
-// main site, where the page itself scrolls) both work the same way.
+// regardless - attaching on `props.document` (the embed drawer's shadow root, where the
+// actual scrolling element is a descendant `overflow-auto` div) or the real `document`
+// (the main site and full-tab embed mode, where the page itself scrolls) both work the same way.
 const scrollY = ref(0)
-useEventListener(() => props.document ?? document, 'scroll', (event) => {
+useEventListener(() => props.windowScroll ? document : (props.document ?? document), 'scroll', (event) => {
   const y = event.target instanceof Element ? event.target.scrollTop : window.scrollY
   scrollY.value = y
   updateVisibleGroups()

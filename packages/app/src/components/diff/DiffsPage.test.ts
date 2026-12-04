@@ -27,7 +27,7 @@ afterEach(() => {
   setup.mockClear()
 })
 
-function mountPage(embedded: boolean) {
+function mountPage(embedded: boolean, windowScroll?: boolean) {
   const store = createMockDiffsStore({ diff: partiallyReviewed.diff as DiffsPayload, grouped: partiallyReviewed.grouped as GroupedResult })
   const host = document.createElement('div')
   document.body.append(host)
@@ -35,7 +35,7 @@ function mountPage(embedded: boolean) {
   ;(embedded ? host.attachShadow({ mode: 'open' }) : host).append(container)
   // The embed passes `document` from a template ref that is still unset when this mounts,
   // so the prop is the window's document in both cases.
-  wrappers.push(shallowMount(DiffsPage, { props: { store, document }, global: { plugins: [i18n] }, attachTo: container }))
+  wrappers.push(shallowMount(DiffsPage, { props: { store, document, windowScroll }, global: { plugins: [i18n] }, attachTo: container }))
 }
 
 describe('diffsPage virtualizer root', () => {
@@ -44,6 +44,11 @@ describe('diffsPage virtualizer root', () => {
     const root = setup.mock.calls[0]![0] as HTMLElement
     expect(root).toBeInstanceOf(HTMLElement)
     expect(root.getRootNode()).toBeInstanceOf(ShadowRoot)
+  })
+
+  it('watches the window inside a shadow root when windowScroll is enabled', () => {
+    mountPage(true, true)
+    expect(setup).toHaveBeenCalledWith(document)
   })
 
   it('watches the window on the site', () => {
