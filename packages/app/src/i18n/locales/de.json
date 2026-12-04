@@ -349,16 +349,6 @@
       "light": "Heller Modus",
       "dark": "Dunkler Modus"
     },
-    "syntaxHighlighter": {
-      "label": "Syntax-Highlighter",
-      "hints": {
-        "gpuLexer": "Experimenteller sprachunabhängiger WebGPU-Lexer. Schnell und kompakt (~25 KiB) ohne Grammatikpakete.",
-        "highlights": "Pierres WebAssembly-Lexer mit integrierten Sprachgrammatiken.",
-        "shiki": "TextMate-Grammatik-Hervorhebung mit Shikis JavaScript-Regex-Engine."
-      },
-      "webGpuUnsupported": "WebGPU ist in diesem Browser nicht verfügbar; Fallback auf Shiki.",
-      "fallbackNotice": "gpu-lexer ist auf Shiki zurückgefallen ({reason})."
-    },
     "cached": "Zwischengespeicherte Pull Requests",
     "autoRefresh": "Automatisch aktualisieren, wenn neue Commits gefunden werden",
     "navigation": "Navigation",

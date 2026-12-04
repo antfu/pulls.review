@@ -13,7 +13,6 @@ import GithubTokenSettings from './GithubTokenSettings.vue'
 import LayoutSettingsSection from './LayoutSettingsSection.vue'
 import LlmSettingsSection from './LlmSettingsSection.vue'
 import NavigationSettingsSection from './NavigationSettingsSection.vue'
-import SyntaxHighlighterSettingsSection from './SyntaxHighlighterSettingsSection.vue'
 import SyntaxThemeSettingsSection from './SyntaxThemeSettingsSection.vue'
 
 const props = defineProps<{
@@ -73,8 +72,6 @@ const tabs = computed(() => [
       <LayoutSettingsSection />
       <div class="border-t border-base" />
       <SyntaxThemeSettingsSection />
-      <div class="border-t border-base" />
-      <SyntaxHighlighterSettingsSection />
     </TabsContent>
 
     <TabsContent value="behavior" class="flex flex-col gap-4 p4 outline-none data-[state=inactive]:hidden">

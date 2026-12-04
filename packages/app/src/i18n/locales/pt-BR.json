@@ -349,16 +349,6 @@
       "light": "Modo claro",
       "dark": "Modo escuro"
     },
-    "syntaxHighlighter": {
-      "label": "Realce de sintaxe",
-      "hints": {
-        "gpuLexer": "Lexer WebGPU experimental independente de linguagem. Rápido e compacto (~25 KiB), sem pacotes de gramática.",
-        "highlights": "Lexer WebAssembly da Pierre com gramáticas de linguagem embutidas.",
-        "shiki": "Realce com gramáticas TextMate usando o motor regex JavaScript do Shiki."
-      },
-      "webGpuUnsupported": "WebGPU não está disponível neste navegador; usando Shiki como alternativa.",
-      "fallbackNotice": "gpu-lexer recorreu ao Shiki ({reason})."
-    },
     "cached": "Pull requests em cache",
     "autoRefresh": "Atualizar automaticamente quando novos commits forem encontrados",
     "navigation": "Navegação",

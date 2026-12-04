@@ -9,9 +9,10 @@ const jiti = createJiti(import.meta.url)
 
 /**
  * Packages that MUST NOT end up in the embed: github.com's CSP blocks model providers,
- * so LLM analysis/chat is compiled out (`PR_LLM: false`) and these would be dead weight.
+ * so LLM analysis/chat is compiled out (`PR_LLM: false`), and syntax highlighting uses
+ * `@pierre/highlights` exclusively so Shiki grammars/engines would be dead weight.
  */
-const FORBIDDEN_MODULES = /\/node_modules\/(?:@earendil-works\/pi-[^/]+|@ai-sdk\/[^/]+|ai|@anthropic-ai\/sdk|openai)\//
+const FORBIDDEN_MODULES = /\/node_modules\/(?:@earendil-works\/pi-[^/]+|@ai-sdk\/[^/]+|ai|@anthropic-ai\/sdk|openai|shiki|@shikijs\/[^/]+|@pierre\/theme)\//
 
 /**
  * Separate build target from `vite.config.ts`: a single self-contained IIFE bundle
@@ -24,8 +25,8 @@ const FORBIDDEN_MODULES = /\/node_modules\/(?:@earendil-works\/pi-[^/]+|@ai-sdk\
  * further script-src fetches to make on GitHub's CSP) forces the bundler to inline every
  * dynamic import it can statically discover regardless of whether a given runtime path
  * actually reaches it, so anything unused here has to be cut before bundling, not after:
- * - The Shiki aliases (`vite.config.shared.ts`) swap out the WASM highlighter engine and
- *   most of shiki's ~240 language grammars.
+ * - The Shiki alias (`vite.config.shared.ts`) stubs out `shiki` and `shiki/*` since all
+ *   diffs and code blocks use `@pierre/highlights` (`preferredHighlighter: 'highlights'`).
  * - `PR_LLM: false` compiles out the branches holding the `import()`s of the pi runtime
  *   and `@ai-sdk/gateway`; `generateBundle` below fails the build if any still slips in.
  * Neither applies to the main site, which code-splits each into its own lazily-fetched chunk.
@@ -44,7 +45,7 @@ export default defineConfig({
           .flatMap(chunk => chunk.type === 'chunk' ? chunk.moduleIds : [])
           .filter(id => FORBIDDEN_MODULES.test(id))
         if (forbidden.length)
-          throw new Error(`embed bundle must not ship LLM SDKs, found:\n${forbidden.join('\n')}`)
+          throw new Error(`embed bundle must not ship forbidden SDKs/Shiki, found:\n${forbidden.join('\n')}`)
       },
       async buildEnd() {
         await (jiti.import('./scripts/build-userscript') as Promise<typeof import('./scripts/build-userscript')>)

@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import type { DiffLineAnnotation, FileDiffLoadedFiles, FileDiffOptions, HighlighterTypes, SelectedLineRange } from '@pierre/diffs'
-import type { WorkerPoolManager } from '@pierre/diffs/worker'
+import type { DiffLineAnnotation, FileDiffLoadedFiles, FileDiffOptions, SelectedLineRange } from '@pierre/diffs'
 import type { CommentThread, DiffSide, FileChange, ReviewDraftTarget } from '@pulls.review/core/types'
 import type { DiffsStore } from '../../stores/types'
 import type { ResolvedNote } from './group-utils'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayFilePath from '@antfu/design/components/Display/DisplayFilePath.vue'
-import { getHighlighterType, FileDiff as PierreFileDiff, VirtualizedFileDiff } from '@pierre/diffs'
+import { FileDiff as PierreFileDiff, VirtualizedFileDiff } from '@pierre/diffs'
 import { useIntersectionObserver } from '@vueuse/core'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
-import { getGpuLexerPool } from '../../highlighter/gpu-lexer-pool'
-import { ensurePierreHighlighter } from '../../highlighter/pierre-highlighter'
 import { autoFetchFullFile } from '../../state/auto-fetch-full-file'
 import { isDark as globalIsDark, isDarkKey } from '../../state/dark'
-import { effectiveSyntaxHighlighter } from '../../state/syntax-highlighter'
 import { syntaxTheme } from '../../state/syntax-theme'
 import { wrapLines } from '../../state/wrap-lines'
 import { buildChatQuote, chatDraftKey } from '../chat/chat-quotes'
@@ -296,6 +292,7 @@ const effectiveLayout = computed<'split' | 'unified'>(() => {
 const pierreOptions = computed((): FileDiffOptions<undefined, undefined> => ({
   diffStyle: effectiveLayout.value,
   overflow: wrapLines.value ? 'wrap' : 'scroll',
+  preferredHighlighter: 'highlights',
   // Plain clone, not the computed's object - pierre compares/caches it (see `lineAnnotations`).
   theme: { ...syntaxTheme.value },
   themeType: isDark.value ? 'dark' : 'light',
@@ -318,66 +315,28 @@ const pierreOptions = computed((): FileDiffOptions<undefined, undefined> => ({
     : {}),
 }))
 
-let mountGeneration = 0
-let mountedPreferredHighlighter: HighlighterTypes | undefined
+function mount() {
+  // Recreated on every render rather than reused + `setOptions()`: switching `diffStyle`
+  // (unified/split) on an existing instance left stale, un-columned DOM behind. `cleanUp()`
+  // would otherwise remove our template-owned container. The owner-render callback
+  // marks it as managed by Vue and handles render requests from highlighting/selection.
+  instance?.cleanUp()
+  instance = undefined
+  selectedRange.value = undefined
 
-function createAndRender(
-  preferredHighlighter: HighlighterTypes | undefined,
-  workerManager: WorkerPoolManager | undefined,
-) {
-  if (!containerRef.value || !fileDiff.value)
+  if (!containerRef.value || props.file.isBinary || collapsed.value || !fileDiff.value)
     return
 
   ensurePierreDiffsShadowRoot(containerRef.value)
-  mountedPreferredHighlighter = preferredHighlighter
-  const options = preferredHighlighter
-    ? { ...pierreOptions.value, preferredHighlighter }
-    : pierreOptions.value
   // `disableFileHeader`: we render our own header (filename, status, +/-, reviewed
   // checkbox) above the diff body, so pierre's own file-header row would be redundant.
   // `themeType`: defaults to `'system'` (OS-level `prefers-color-scheme`) otherwise,
   // ignoring our own dark-mode toggle entirely - pin it to the app's actual state.
   instance = virtualizer
-    ? new VirtualizedFileDiff(options, virtualizer, undefined, workerManager, render)
-    : new PierreFileDiff(options, workerManager, render)
+    ? new VirtualizedFileDiff(pierreOptions.value, virtualizer, undefined, undefined, render)
+    : new PierreFileDiff(pierreOptions.value, undefined, render)
 
   render()
-}
-
-function mount() {
-  // Recreated on every render rather than reused + `setOptions()`: switching `diffStyle`
-  // (unified/split) on an existing instance left stale, un-columned DOM behind. `cleanUp()`
-  // preserves our template-owned container (since we pass `requestOwnerRender`), so when
-  // remounting into an already-attached container (e.g. switching highlighter engines) we
-  // clear its shadow root children to avoid stacking a second `<pre>` below the old one.
-  const gen = ++mountGeneration
-  instance?.cleanUp()
-  instance = undefined
-  mountedPreferredHighlighter = undefined
-  selectedRange.value = undefined
-  containerRef.value?.shadowRoot?.replaceChildren()
-
-  if (!containerRef.value || props.file.isBinary || collapsed.value || !fileDiff.value)
-    return
-
-  const engine = effectiveSyntaxHighlighter.value
-  if (engine === 'gpu-lexer') {
-    createAndRender(undefined, getGpuLexerPool())
-    return
-  }
-
-  const target: HighlighterTypes = engine === 'highlights' ? 'highlights' : 'shiki-js'
-  const current = getHighlighterType()
-  if (current && current !== target) {
-    void ensurePierreHighlighter(target).then(() => {
-      if (gen !== mountGeneration || !containerRef.value || props.file.isBinary || collapsed.value || !fileDiff.value)
-        return
-      createAndRender(target, undefined)
-    })
-    return
-  }
-
-  createAndRender(target, undefined)
 }
 
 function render() {
@@ -391,10 +350,7 @@ function render() {
 }
 
 onMounted(mount)
-onBeforeUnmount(() => {
-  mountGeneration++
-  instance?.cleanUp()
-})
+onBeforeUnmount(() => instance?.cleanUp())
 
 watch(
   collapsed,
@@ -403,19 +359,10 @@ watch(
 )
 
 watch(
-  effectiveSyntaxHighlighter,
-  () => mount(),
-)
-
-watch(
   pierreOptions,
   (options) => {
-    if (!instance)
-      return
-    instance.setOptions(mountedPreferredHighlighter
-      ? { ...options, preferredHighlighter: mountedPreferredHighlighter }
-      : options)
-    instance.rerender()
+    instance?.setOptions(options)
+    instance?.rerender()
   },
 )
 

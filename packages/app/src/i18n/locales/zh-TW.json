@@ -349,16 +349,6 @@
       "light": "淺色模式",
       "dark": "深色模式"
     },
-    "syntaxHighlighter": {
-      "label": "語法高亮引擎",
-      "hints": {
-        "gpuLexer": "實驗性的語言無關 WebGPU 詞法分析器，輕量快速（約 25 KiB），無需語言文法套件。",
-        "highlights": "Pierre 的 WebAssembly 詞法分析器，內建語言文法。",
-        "shiki": "使用 Shiki 的 JavaScript 正規表示式引擎進行 TextMate 文法高亮。"
-      },
-      "webGpuUnsupported": "此瀏覽器不支援 WebGPU，已自動回退至 Shiki。",
-      "fallbackNotice": "gpu-lexer 已回退至 Shiki（{reason}）。"
-    },
     "cached": "已快取的 pull request",
     "autoRefresh": "發現新提交時自動重新整理",
     "navigation": "導覽",

@@ -349,16 +349,6 @@
       "light": "Mode terang",
       "dark": "Mode gelap"
     },
-    "syntaxHighlighter": {
-      "label": "Penyorot sintaks",
-      "hints": {
-        "gpuLexer": "Lexer WebGPU eksperimental lintas bahasa. Cepat dan ringkas (~25 KiB) tanpa bundel tata bahasa.",
-        "highlights": "Lexer WebAssembly dari Pierre dengan tata bahasa bawaan.",
-        "shiki": "Penyorotan tata bahasa TextMate menggunakan mesin regex JavaScript Shiki."
-      },
-      "webGpuUnsupported": "WebGPU tidak tersedia di browser ini; beralih ke Shiki.",
-      "fallbackNotice": "gpu-lexer beralih ke Shiki ({reason})."
-    },
     "cached": "Pull request di cache",
     "autoRefresh": "Muat ulang otomatis saat ada commit baru",
     "navigation": "Navigasi",

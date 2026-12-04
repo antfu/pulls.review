@@ -35,7 +35,11 @@ const theme = 'pierre-dark'
 
 /** Inline style of the first token on new-side line 4 (`function f() {`). */
 async function functionLineStyle(diff: FileDiffMetadata) {
-  const highlighter = await getSharedHighlighter({ themes: [theme], langs: ['typescript'] })
+  const highlighter = await getSharedHighlighter({
+    themes: [theme],
+    langs: ['typescript'],
+    preferredHighlighter: 'highlights',
+  })
   const { code } = renderDiffWithHighlighter(diff, highlighter, {
     theme,
     lineDiffType: 'none',
@@ -47,7 +51,11 @@ async function functionLineStyle(diff: FileDiffMetadata) {
 }
 
 async function keywordStyle() {
-  const highlighter = await getSharedHighlighter({ themes: [theme], langs: ['typescript'] })
+  const highlighter = await getSharedHighlighter({
+    themes: [theme],
+    langs: ['typescript'],
+    preferredHighlighter: 'highlights',
+  })
   const [[token]] = highlighter.codeToTokens('function f() {}', { lang: 'typescript', theme }).tokens
   return `color:${token!.color}`
 }
