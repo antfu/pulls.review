@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ThemedToken } from '@pierre/diffs'
 import { getSharedHighlighter } from '@pierre/diffs'
-import { ref, watchEffect } from 'vue'
+import { shallowRef, watchEffect } from 'vue'
 import { syntaxTheme } from '../../state/syntax-theme'
 
 const props = defineProps<{
@@ -9,13 +9,17 @@ const props = defineProps<{
   lang: 'yaml' | 'shellscript'
 }>()
 
-const lines = ref<ThemedToken[][]>()
+const lines = shallowRef<ThemedToken[][]>()
 
-// Reuses the diff view's highlighter and themes, so no second Shiki instance loads.
+// Reuses the diff view's `@pierre/highlights` highlighter and themes.
 // `light-dark()` colors follow the `color-scheme` that `.dark` sets.
 watchEffect(async () => {
   const { light, dark } = syntaxTheme.value
-  const highlighter = await getSharedHighlighter({ themes: [light, dark], langs: [props.lang] })
+  const highlighter = await getSharedHighlighter({
+    themes: [light, dark],
+    langs: [props.lang],
+    preferredHighlighter: 'highlights',
+  })
   lines.value = highlighter.codeToTokens(props.code, {
     lang: props.lang,
     themes: { light, dark },

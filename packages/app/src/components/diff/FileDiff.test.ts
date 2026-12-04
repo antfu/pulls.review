@@ -7,9 +7,15 @@ import { autoFetchFullFile } from '../../state/auto-fetch-full-file'
 import { createMockDiffsStore } from '../../stores/mock-diffs-store'
 import FileDiff from './FileDiff.vue'
 
+const pierreOptionsCalls: Array<Record<string, unknown>> = []
+
 vi.mock('@pierre/diffs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@pierre/diffs')>()
   class FileDiff {
+    constructor(options: Record<string, unknown>) {
+      pierreOptionsCalls.push(options)
+    }
+
     render() {}
     cleanUp() {}
     setOptions() {}
@@ -60,6 +66,7 @@ let previousAutoFetch: boolean
 
 beforeEach(() => {
   previousAutoFetch = autoFetchFullFile.value
+  pierreOptionsCalls.length = 0
   TestIntersectionObserver.instances = []
   vi.stubGlobal('IntersectionObserver', TestIntersectionObserver)
 })
@@ -141,5 +148,14 @@ describe('collapsing on review', () => {
   it('leaves the scroll alone when the file starts in view', async () => {
     const marker = await markReviewedWithMarkerAt(300)
     expect(marker.scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
+describe('syntax highlighter', () => {
+  it('uses @pierre/highlights', async () => {
+    const store = createMockDiffsStore({})
+    wrapper = mount(FileDiff, { props: { store, file }, global: { plugins: [i18n] } })
+    await nextTick()
+    expect(pierreOptionsCalls.at(-1)?.preferredHighlighter).toBe('highlights')
   })
 })
