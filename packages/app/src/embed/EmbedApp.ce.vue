@@ -237,23 +237,25 @@ onBeforeUnmount(() => {
     </div>
 
     <Teleport v-if="tabActive && tabMount && pr && store" :to="tabMount.container">
-      <div :class="{ dark: isDark }" class="bg-base color-base">
-        <div class="flex items-center justify-end gap-2 border-b border-base px-4 py-1.5 text-xs">
-          <span class="mr-auto font-semibold op-fade">pulls.review</span>
-          <ActionButton v-if="updateAvailable" :href="USERSCRIPT_URL" target="_blank" rel="noopener noreferrer" size="sm" icon="i-ph-arrow-circle-up-duotone">
-            {{ $t('embed.updateUserscript') }}
-          </ActionButton>
-          <a target="_blank" :href="`${SITE_ORIGIN}/gh/${pr.owner}/${pr.repo}/${pr.number}`" rel="noopener noreferrer" :aria-label="$t('pr.openInSite')" class="inline-flex items-center gap-1 op-fade hover:op-100">
-            <span>{{ $t('pr.openInSite') }}</span>
-            <span class="i-ph-arrow-square-out-duotone text-sm" aria-hidden="true" />
-          </a>
+      <div :class="{ dark: isDark }">
+        <div class="bg-base color-base">
+          <div class="flex items-center justify-end gap-2 border-b border-base px-4 py-1.5 text-xs">
+            <span class="mr-auto font-semibold op-fade">pulls.review</span>
+            <ActionButton v-if="updateAvailable" :href="USERSCRIPT_URL" target="_blank" rel="noopener noreferrer" size="sm" icon="i-ph-arrow-circle-up-duotone">
+              {{ $t('embed.updateUserscript') }}
+            </ActionButton>
+            <a target="_blank" :href="`${SITE_ORIGIN}/gh/${pr.owner}/${pr.repo}/${pr.number}`" rel="noopener noreferrer" :aria-label="$t('pr.openInSite')" class="inline-flex items-center gap-1 op-fade hover:op-100">
+              <span>{{ $t('pr.openInSite') }}</span>
+              <span class="i-ph-arrow-square-out-duotone text-sm" aria-hidden="true" />
+            </a>
+          </div>
+          <EmbedPrView
+            :key="prKey"
+            :store="store"
+            :document="tabMount.shadowRoot"
+            window-scroll
+          />
         </div>
-        <EmbedPrView
-          :key="prKey"
-          :store="store"
-          :document="tabMount.shadowRoot"
-          window-scroll
-        />
       </div>
     </Teleport>
 
