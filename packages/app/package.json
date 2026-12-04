@@ -50,6 +50,7 @@
     "devframe": "catalog:frontend",
     "fake-indexeddb": "catalog:testing",
     "fzf": "catalog:frontend",
+    "gpu-lexer": "catalog:frontend",
     "happy-dom": "catalog:testing",
     "idb-keyval": "catalog:frontend",
     "jiti": "catalog:dev",

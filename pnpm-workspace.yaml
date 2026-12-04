@@ -87,6 +87,7 @@ catalogs:
     devframe: ^1.2.6
     diff: ^9.0.0
     fzf: ^0.5.2
+    gpu-lexer: ^0.0.7
     h3: ^2.0.7
     idb-keyval: ^6.3.0
     lz-string-es: ^1.0.0

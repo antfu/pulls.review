@@ -4,12 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { i18n } from '../../i18n'
 import { autoFetchFullFile } from '../../state/auto-fetch-full-file'
+import { setSyntaxHighlighter, syntaxHighlighter } from '../../state/syntax-highlighter'
 import { createMockDiffsStore } from '../../stores/mock-diffs-store'
 import FileDiff from './FileDiff.vue'
+
+const pierreCalls: Array<{ options: Record<string, unknown>, workerManager: unknown }> = []
 
 vi.mock('@pierre/diffs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@pierre/diffs')>()
   class FileDiff {
+    constructor(options: Record<string, unknown>, workerManager?: unknown) {
+      pierreCalls.push({ options, workerManager })
+    }
+
     render() {}
     cleanUp() {}
     setOptions() {}
@@ -57,9 +64,12 @@ class TestIntersectionObserver implements IntersectionObserver {
 
 let wrapper: ReturnType<typeof mount> | undefined
 let previousAutoFetch: boolean
+let previousHighlighter: typeof syntaxHighlighter.value
 
 beforeEach(() => {
   previousAutoFetch = autoFetchFullFile.value
+  previousHighlighter = syntaxHighlighter.value
+  pierreCalls.length = 0
   TestIntersectionObserver.instances = []
   vi.stubGlobal('IntersectionObserver', TestIntersectionObserver)
 })
@@ -67,6 +77,7 @@ beforeEach(() => {
 afterEach(() => {
   wrapper?.unmount()
   autoFetchFullFile.value = previousAutoFetch
+  setSyntaxHighlighter(previousHighlighter)
   vi.unstubAllGlobals()
 })
 
@@ -141,5 +152,36 @@ describe('collapsing on review', () => {
   it('leaves the scroll alone when the file starts in view', async () => {
     const marker = await markReviewedWithMarkerAt(300)
     expect(marker.scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
+describe('syntax highlighter engine switching', () => {
+  it('switches between shiki, highlights, and gpu-lexer on mount and live updates', async () => {
+    vi.stubGlobal('navigator', { gpu: {} })
+    setSyntaxHighlighter('shiki')
+    const store = createMockDiffsStore({})
+    wrapper = mount(FileDiff, { props: { store, file }, global: { plugins: [i18n] } })
+    await nextTick()
+
+    expect(pierreCalls.at(-1)?.options.preferredHighlighter).toBe('shiki-js')
+    expect(pierreCalls.at(-1)?.workerManager).toBeUndefined()
+
+    setSyntaxHighlighter('highlights')
+    await nextTick()
+    expect(pierreCalls.at(-1)?.options.preferredHighlighter).toBe('highlights')
+    expect(pierreCalls.at(-1)?.workerManager).toBeUndefined()
+
+    // Remounting into an existing container must clear stale shadow DOM nodes left by cleanUp().
+    const host = [...wrapper.element.parentElement?.querySelectorAll('*') ?? [], ...wrapper.findAll('div').map(d => d.element)]
+      .find(el => el.shadowRoot)
+    const stalePre = document.createElement('pre')
+    host?.shadowRoot?.append(stalePre)
+    expect(host?.shadowRoot?.children.length).toBeGreaterThan(0)
+
+    setSyntaxHighlighter('gpu-lexer')
+    await nextTick()
+    expect(host?.shadowRoot?.contains(stalePre)).toBe(false)
+    expect(pierreCalls.at(-1)?.options.preferredHighlighter).toBeUndefined()
+    expect(pierreCalls.at(-1)?.workerManager).toBeDefined()
   })
 })

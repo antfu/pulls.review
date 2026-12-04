@@ -284,6 +284,9 @@ catalogs:
     fzf:
       specifier: ^0.5.2
       version: 0.5.2
+    gpu-lexer:
+      specifier: ^0.0.7
+      version: 0.0.7
     h3:
       specifier: ^2.0.7
       version: 2.0.7
@@ -525,6 +528,9 @@ importers:
       fzf:
         specifier: catalog:frontend
         version: 0.5.2
+      gpu-lexer:
+        specifier: catalog:frontend
+        version: 0.0.7
       happy-dom:
         specifier: catalog:testing
         version: 21.0.4
@@ -3733,6 +3739,9 @@ packages:
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
+
+  gpu-lexer@0.0.7:
+    resolution: {integrity: sha512-S6ATGw9S6IKO8VEAfe7/VoF1PjOwzFMc5TamGNc2m2IPw3NRwj2fk+4RHi4yaEIH751awD+N4GaF/nBO0LN4tA==}
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
@@ -8411,6 +8420,8 @@ snapshots:
   google-logging-utils@1.1.3: {}
 
   gopd@1.2.0: {}
+
+  gpu-lexer@0.0.7: {}
 
   graceful-fs@4.2.11: {}
 

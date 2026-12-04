@@ -349,6 +349,16 @@
       "light": "浅色模式",
       "dark": "深色模式"
     },
+    "syntaxHighlighter": {
+      "label": "语法高亮引擎",
+      "hints": {
+        "gpuLexer": "实验性的语言无关 WebGPU 词法分析器，轻量快速（约 25 KiB），无需语言语法包。",
+        "highlights": "Pierre 的 WebAssembly 词法分析器，内置语言语法。",
+        "shiki": "使用 Shiki 的 JavaScript 正则引擎进行 TextMate 语法高亮。"
+      },
+      "webGpuUnsupported": "当前浏览器不支持 WebGPU，已自动回退到 Shiki。",
+      "fallbackNotice": "gpu-lexer 已回退到 Shiki（{reason}）。"
+    },
     "cached": "已缓存的 pull request",
     "autoRefresh": "发现新提交时自动刷新",
     "navigation": "导航",

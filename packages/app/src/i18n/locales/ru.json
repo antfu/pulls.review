@@ -349,6 +349,16 @@
       "light": "Светлый режим",
       "dark": "Тёмный режим"
     },
+    "syntaxHighlighter": {
+      "label": "Движок подсветки синтаксиса",
+      "hints": {
+        "gpuLexer": "Экспериментальный WebGPU-лексер без привязки к языку. Быстрый и компактный (~25 КиБ), без пакетов грамматик.",
+        "highlights": "WebAssembly-лексер от Pierre со встроенными грамматиками языков.",
+        "shiki": "Подсветка по грамматикам TextMate на движке регулярных выражений Shiki в JavaScript."
+      },
+      "webGpuUnsupported": "WebGPU недоступен в этом браузере; используется Shiki.",
+      "fallbackNotice": "gpu-lexer переключился на Shiki ({reason})."
+    },
     "cached": "Кэшированные pull request",
     "autoRefresh": "Автоматически обновлять при обнаружении новых коммитов",
     "navigation": "Навигация",

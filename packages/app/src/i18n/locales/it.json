@@ -349,6 +349,16 @@
       "light": "Modalità chiara",
       "dark": "Modalità scura"
     },
+    "syntaxHighlighter": {
+      "label": "Evidenziatore di sintassi",
+      "hints": {
+        "gpuLexer": "Lexer WebGPU sperimentale indipendente dal linguaggio. Veloce e leggero (~25 KiB), senza pacchetti di grammatica.",
+        "highlights": "Lexer WebAssembly di Pierre con grammatiche integrate.",
+        "shiki": "Evidenziazione con grammatiche TextMate tramite il motore regex JavaScript di Shiki."
+      },
+      "webGpuUnsupported": "WebGPU non è disponibile in questo browser; ripiego su Shiki.",
+      "fallbackNotice": "gpu-lexer è passato a Shiki ({reason})."
+    },
     "cached": "Pull request in cache",
     "autoRefresh": "Aggiorna automaticamente quando vengono trovati nuovi commit",
     "navigation": "Navigazione",

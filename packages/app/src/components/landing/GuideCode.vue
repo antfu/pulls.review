@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { ThemedToken } from '@pierre/diffs'
 import { getSharedHighlighter } from '@pierre/diffs'
-import { ref, watchEffect } from 'vue'
+import { shallowRef, watch } from 'vue'
+import { highlightCodeWithGpuLexer } from '../../highlighter/gpu-lexer-pool'
+import { ensurePierreHighlighter } from '../../highlighter/pierre-highlighter'
+import { effectiveSyntaxHighlighter, markGpuLexerUnavailable } from '../../state/syntax-highlighter'
 import { syntaxTheme } from '../../state/syntax-theme'
 
 const props = defineProps<{
@@ -9,19 +12,44 @@ const props = defineProps<{
   lang: 'yaml' | 'shellscript'
 }>()
 
-const lines = ref<ThemedToken[][]>()
+const lines = shallowRef<ThemedToken[][]>()
+let renderGeneration = 0
 
-// Reuses the diff view's highlighter and themes, so no second Shiki instance loads.
+// Reuses the diff view's active highlighter and themes.
 // `light-dark()` colors follow the `color-scheme` that `.dark` sets.
-watchEffect(async () => {
-  const { light, dark } = syntaxTheme.value
-  const highlighter = await getSharedHighlighter({ themes: [light, dark], langs: [props.lang] })
-  lines.value = highlighter.codeToTokens(props.code, {
-    lang: props.lang,
-    themes: { light, dark },
-    defaultColor: 'light-dark()',
-  }).tokens
-})
+watch(
+  [syntaxTheme, effectiveSyntaxHighlighter, () => props.code, () => props.lang] as const,
+  async ([{ light, dark }, engine, code, lang]) => {
+    const gen = ++renderGeneration
+    if (engine === 'gpu-lexer') {
+      try {
+        const result = await highlightCodeWithGpuLexer(code, { light, dark })
+        if (gen === renderGeneration)
+          lines.value = result
+        return
+      }
+      catch (err) {
+        markGpuLexerUnavailable(err instanceof Error ? err.message : String(err))
+      }
+    }
+
+    const preferredHighlighter = engine === 'highlights' ? 'highlights' : 'shiki-js'
+    await ensurePierreHighlighter(preferredHighlighter)
+    const highlighter = await getSharedHighlighter({
+      themes: [light, dark],
+      langs: [lang],
+      preferredHighlighter,
+    })
+    if (gen !== renderGeneration)
+      return
+    lines.value = highlighter.codeToTokens(code, {
+      lang,
+      themes: { light, dark },
+      defaultColor: 'light-dark()',
+    }).tokens
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

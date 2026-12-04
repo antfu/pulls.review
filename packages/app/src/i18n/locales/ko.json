@@ -349,6 +349,16 @@
       "light": "라이트 모드",
       "dark": "다크 모드"
     },
+    "syntaxHighlighter": {
+      "label": "구문 강조기",
+      "hints": {
+        "gpuLexer": "언어에 구애받지 않는 실험적 WebGPU 렉서. 문법 번들 없이 빠르고 가볍습니다(~25 KiB).",
+        "highlights": "언어 문법이 내장된 Pierre의 WebAssembly 렉서.",
+        "shiki": "Shiki의 JavaScript 정규식 엔진을 사용하는 TextMate 문법 강조."
+      },
+      "webGpuUnsupported": "이 브라우저에서는 WebGPU를 사용할 수 없어 Shiki로 대체됩니다.",
+      "fallbackNotice": "gpu-lexer가 Shiki로 대체되었습니다({reason})."
+    },
     "cached": "캐시된 pull request",
     "autoRefresh": "새 커밋이 발견되면 자동 새로 고침",
     "navigation": "탐색",

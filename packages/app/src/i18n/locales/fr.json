@@ -349,6 +349,16 @@
       "light": "Mode clair",
       "dark": "Mode sombre"
     },
+    "syntaxHighlighter": {
+      "label": "Colorateur syntaxique",
+      "hints": {
+        "gpuLexer": "Lexer WebGPU expérimental indépendant du langage. Rapide et compact (~25 KiB), sans grammaires intégrées.",
+        "highlights": "Lexer WebAssembly de Pierre avec grammaires de langages intégrées.",
+        "shiki": "Coloration par grammaires TextMate avec le moteur regex JavaScript de Shiki."
+      },
+      "webGpuUnsupported": "WebGPU n'est pas disponible dans ce navigateur ; bascule sur Shiki.",
+      "fallbackNotice": "gpu-lexer a basculé sur Shiki ({reason})."
+    },
     "cached": "Pull requests en cache",
     "autoRefresh": "Actualiser automatiquement quand de nouveaux commits sont trouvés",
     "navigation": "Navigation",

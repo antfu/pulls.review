@@ -349,6 +349,16 @@
       "light": "ライトモード",
       "dark": "ダークモード"
     },
+    "syntaxHighlighter": {
+      "label": "シンタックスハイライター",
+      "hints": {
+        "gpuLexer": "言語非依存の実験的 WebGPU レキサー。文法バンドル不要で高速・軽量（約 25 KiB）。",
+        "highlights": "言語文法を内蔵した Pierre の WebAssembly レキサー。",
+        "shiki": "Shiki の JavaScript 正規表現エンジンによる TextMate 文法ハイライト。"
+      },
+      "webGpuUnsupported": "このブラウザーでは WebGPU が利用できないため、Shiki にフォールバックします。",
+      "fallbackNotice": "gpu-lexer は Shiki にフォールバックしました（{reason}）。"
+    },
     "cached": "キャッシュされた pull request",
     "autoRefresh": "新しいコミットが見つかったら自動更新",
     "navigation": "ナビゲーション",
