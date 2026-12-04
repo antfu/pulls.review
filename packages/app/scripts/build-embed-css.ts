@@ -32,6 +32,49 @@ const SURFACE_SAFELIST = [
   'border-base',
 ]
 
+// Respect GitHub Primer's theme surface variables (inherited across Shadow DOM
+// boundaries) so the embed blends into light, dark, dark-dimmed, and high-contrast
+// GitHub themes while keeping our default colors as fallbacks outside github.com.
+const GITHUB_SURFACE_OVERRIDES = `
+.dark {
+  background: var(--bgColor-default, #121212);
+}
+.bg-base,
+[bg-base=""] {
+  background-color: var(--bgColor-default, #ffffff);
+}
+.dark .bg-base,
+.dark [bg-base=""] {
+  background-color: var(--bgColor-default, #111111);
+}
+.bg-secondary {
+  background-color: var(--bgColor-muted, #f6f6f6);
+}
+.dark .bg-secondary {
+  background-color: var(--bgColor-muted, #101010);
+}
+.bg-glass,
+[bg-glass=""] {
+  background-color: color-mix(in srgb, var(--bgColor-default, #ffffff) 65%, transparent);
+}
+.dark .bg-glass,
+.dark [bg-glass=""] {
+  background-color: color-mix(in srgb, var(--bgColor-default, #111111) 50%, transparent);
+}
+.bg-glass\\:75 {
+  background-color: color-mix(in srgb, var(--bgColor-default, #ffffff) 98%, transparent);
+}
+.dark .bg-glass\\:75 {
+  background-color: color-mix(in srgb, var(--bgColor-default, #111111) 75%, transparent);
+}
+:host {
+  --vue-afloat-background: var(--bgColor-default, #ffffff);
+}
+.dark {
+  --vue-afloat-background: var(--bgColor-muted, var(--bgColor-default, #1e1e24));
+}
+`
+
 // Rename Wind's internal `--un-*` vars to a private prefix - a Wind4 host page's
 // document-wide `@property --un-*` registrations would otherwise make our unitless,
 // Wind3-authored declarations of the same names invalid.
@@ -80,7 +123,7 @@ export async function buildEmbedCSS() {
   // even for tokens the extractor above missed in a dynamically-assembled string.
   const { css: surfacesCss } = await generator.generate(SURFACE_SAFELIST.join(' '))
 
-  let css = [reset, afloatCss, mainCss, unoCss, surfacesCss].join('\n')
+  let css = [reset, afloatCss, mainCss, unoCss, surfacesCss, GITHUB_SURFACE_OVERRIDES].join('\n')
   css = namespaceShadowCssVars(css)
   css = transform({
     filename: 'diffs-embed.css',

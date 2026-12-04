@@ -22,7 +22,7 @@ export function scrollToFile(root: ParentNode, sha: string) {
   if (scroller === marker.ownerDocument.scrollingElement)
     scroller = null
 
-  const scrollTarget = scroller ?? root
+  const scrollTarget = scroller ?? marker.ownerDocument
   const stopPrevious = pendingScrolls.get(scrollTarget)
   stopPrevious?.()
   const margin = Number.parseFloat(getComputedStyle(marker).scrollMarginTop)

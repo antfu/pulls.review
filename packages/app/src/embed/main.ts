@@ -9,6 +9,7 @@ import { i18n } from '../i18n'
 // `virtual:uno.css?inline` doesn't resolve under this build's single-chunk output.
 import diffsEmbedCss from './.generated/css'
 import EmbedApp from './EmbedApp.ce.vue'
+import { embedStylesKey } from './styles'
 
 // Shadow DOM is isolated from github.com's page stylesheets entirely - push the
 // generated CSS into this component's own `styles` (populated by
@@ -20,6 +21,7 @@ EmbedApp.styles.push(diffsEmbedCss)
 function configureApp(app: App) {
   app.use(i18n)
   installAppContext(app)
+  app.provide(embedStylesKey, EmbedApp.styles)
 }
 
 // A constructor can only be registered once, hence one `defineCustomElement` per tag.
