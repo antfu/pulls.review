@@ -74,6 +74,7 @@ export function createUnoConfig() {
       {
         'bg-active': 'bg-[#8881]',
         'op-mute': 'op50',
+        'scrollbar-none': '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       },
       // Named z-index layers used by @antfu/design's overlay components (OverlayModal, etc.)
       // The preset ships no z-index scale and blocks plain `z-<number>` on purpose.

@@ -230,6 +230,8 @@
     "critical": "Revisar con cuidado"
   },
   "file": {
+    "files": "Archivos",
+    "openFileTree": "Abrir árbol de archivos",
     "layoutTree": "Mostrar archivos como árbol",
     "layoutList": "Mostrar archivos como lista",
     "markReviewed": "Marcar como revisado",

@@ -230,6 +230,8 @@
     "critical": "Tinjau dengan cermat"
   },
   "file": {
+    "files": "File",
+    "openFileTree": "Buka pohon file",
     "layoutTree": "Tampilkan berkas sebagai pohon",
     "layoutList": "Tampilkan berkas sebagai daftar",
     "markReviewed": "Tandai sudah ditinjau",

@@ -230,6 +230,8 @@
     "critical": "Sorgfältig prüfen"
   },
   "file": {
+    "files": "Dateien",
+    "openFileTree": "Dateibaum öffnen",
     "layoutTree": "Dateien als Baum anzeigen",
     "layoutList": "Dateien als Liste anzeigen",
     "markReviewed": "Als reviewt markieren",
