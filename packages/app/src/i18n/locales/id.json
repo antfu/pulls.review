@@ -368,6 +368,7 @@
       "neverExpires": "Tidak pernah berakhir",
       "change": "Ganti token",
       "checking": "Memeriksa token…",
+      "usingCli": "Menggunakan token GitHub yang disediakan oleh CLI lokal.",
       "couldNotVerify": "Token ini tidak dapat diverifikasi."
     },
     "tabs": {

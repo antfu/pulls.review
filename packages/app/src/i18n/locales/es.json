@@ -368,6 +368,7 @@
       "neverExpires": "No expira",
       "change": "Cambiar token",
       "checking": "Comprobando token…",
+      "usingCli": "Se está usando el token de GitHub proporcionado por la CLI local.",
       "couldNotVerify": "No se pudo verificar este token."
     },
     "tabs": {

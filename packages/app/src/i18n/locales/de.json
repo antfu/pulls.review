@@ -368,6 +368,7 @@
       "neverExpires": "Läuft nie ab",
       "change": "Token ändern",
       "checking": "Token wird geprüft…",
+      "usingCli": "Das von der lokalen CLI bereitgestellte GitHub-Token wird verwendet.",
       "couldNotVerify": "Dieses Token konnte nicht überprüft werden."
     },
     "tabs": {

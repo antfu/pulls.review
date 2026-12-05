@@ -368,6 +368,7 @@
       "neverExpires": "永不到期",
       "change": "更換 token",
       "checking": "正在檢查 token…",
+      "usingCli": "正在使用本機 CLI 提供的 GitHub 權杖。",
       "couldNotVerify": "無法驗證此 token。"
     },
     "tabs": {
