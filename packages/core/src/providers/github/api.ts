@@ -100,8 +100,29 @@ export async function fetchMergeBase(client: GithubClient, owner: string, repo: 
   return compare.merge_base_commit.sha
 }
 
+function nextCommitPage(response: Response): string | undefined {
+  const link = response.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1]
+  return link ? new URL(link).search : undefined
+}
+
 export async function fetchCommit(client: GithubClient, owner: string, repo: string, sha: string): Promise<GithubSingleCommitJson> {
-  return (await client.request(`/repos/${owner}/${repo}/commits/${encodeRef(sha)}`)).json()
+  const commitsPath = `/repos/${owner}/${repo}/commits`
+  const first = await client.request(`${commitsPath}/${encodeRef(sha)}`)
+  const commit: GithubSingleCommitJson = await first.json()
+  let next = nextCommitPage(first)
+  if (!next)
+    return commit
+
+  // The requested ref may move between pages. Use the resolved SHA for the rest.
+  const commitPath = `${commitsPath}/${encodeRef(commit.sha)}`
+  const files = [...(commit.files ?? [])]
+  while (next) {
+    const response = await client.request(`${commitPath}${next}`)
+    const page: GithubSingleCommitJson = await response.json()
+    files.push(...(page.files ?? []))
+    next = nextCommitPage(response)
+  }
+  return { ...commit, files }
 }
 
 /** The commit sha a branch, tag or sha currently points at - a cheap staleness probe. */
