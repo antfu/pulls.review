@@ -30,10 +30,9 @@ async function ensureTrusted(client: Awaited<ReturnType<typeof connectLocal>>['c
 }
 
 /**
- * Wires a `PR_LOCAL` build to the `pulls.review` server: the cache lives in the repo
+ * Wires a `PR_LOCAL` build to the `pulls.review` server: the cache lives on the server
  * (over RPC), the GitHub token comes from the server's environment, a local agent CLI
- * can run the analysis, `/` picks refs and `/compare`, `/branch`, `/worktree` and
- * `/commit` review them.
+ * can run the analysis, and `/` opens GitHub links or picks local refs when available.
  */
 export async function installLocal(app: App, router: Router): Promise<void> {
   const { client, rpc } = await connectLocal()

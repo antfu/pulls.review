@@ -36,7 +36,8 @@ A pnpm workspace of three packages (`plans/08-core-and-cli.md`):
   revision, `owner/repo#1` or a github.com URL) only picks which one opens.
   Its SPA is the app's `PR_LOCAL` build (`vite.config.local.ts`), which swaps
   only the app context: the cache is an RPC driver over
-  `<git-common-dir>/pulls-review`, the GitHub token comes from the server, and
+  `<git-common-dir>/pulls-review` or the platform user cache outside Git. The
+  GitHub token comes from the server, and
   the `local-agent` LLM provider runs analysis and chat on the server through an
   agent CLI on the machine (`claude`, `opencode`, `pi`, `codex`; `plans/11-local-agents.md`).
   It MUST NOT take over the Actions entry point, and the public site MUST NOT

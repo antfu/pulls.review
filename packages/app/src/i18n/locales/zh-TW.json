@@ -397,7 +397,7 @@
       "embedReason": "github.com 嚴格的 CSP 會阻擋 AI 功能所需的請求。{link} 即可使用。",
       "goToWebsite": "前往網站",
       "agent": "代理",
-      "agentNeedsCli": "本機代理在 pulls.review CLI 中執行：在儲存庫中執行 `npx pulls.review`，然後在那裡選擇。",
+      "agentNeedsCli": "執行 `npx pulls.review` 啟動 CLI，然後選擇本機代理。",
       "agentDetecting": "正在尋找代理 CLI…",
       "agentNone": "在此機器上找不到代理 CLI。",
       "agentHint": "安裝在此機器上並以自己的帳號登入的編碼代理：{claude}, {codex}, {opencode} 或 {pi}。它只讀取補丁和儲存庫，不會寫入。",

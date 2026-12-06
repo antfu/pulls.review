@@ -397,7 +397,7 @@
       "embedReason": "A rígida CSP do github.com bloqueia as solicitações de que os recursos de IA precisam aqui. {link} para usá-los.",
       "goToWebsite": "Acesse o site",
       "agent": "Agente",
-      "agentNeedsCli": "Agentes locais rodam na CLI do pulls.review: inicie-a em um repositório com `npx pulls.review` e escolha um lá.",
+      "agentNeedsCli": "Inicie a CLI do pulls.review com `npx pulls.review` e escolha um agente local.",
       "agentDetecting": "Procurando CLIs de agentes…",
       "agentNone": "Nenhuma CLI de agente encontrada nesta máquina.",
       "agentHint": "Um agente de código instalado nesta máquina, com sua própria conta: {claude}, {codex}, {opencode} ou {pi}. Ele lê o patch e o repositório, nunca escreve.",
