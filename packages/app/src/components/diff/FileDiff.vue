@@ -292,6 +292,7 @@ const effectiveLayout = computed<'split' | 'unified'>(() => {
 const pierreOptions = computed((): FileDiffOptions<undefined, undefined> => ({
   diffStyle: effectiveLayout.value,
   overflow: wrapLines.value ? 'wrap' : 'scroll',
+  preferredHighlighter: 'highlights',
   // Plain clone, not the computed's object - pierre compares/caches it (see `lineAnnotations`).
   theme: { ...syntaxTheme.value },
   themeType: isDark.value ? 'dark' : 'light',
