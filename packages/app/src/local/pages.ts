@@ -1,6 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { LocalRpc } from './connection'
-import { LOCAL_RPC } from '@pulls.review/core/local-rpc'
+import { LOCAL_REPO_REQUIRED, LOCAL_RPC } from '@pulls.review/core/local-rpc'
 import * as v from 'valibot'
 
 /** What a local review page shows; the server holds no target, every page names its own. */
@@ -19,8 +19,8 @@ export const RepoInfoSchema = v.object({
 })
 export type RepoInfo = v.InferOutput<typeof RepoInfoSchema>
 
-export async function readRepoInfo(rpc: LocalRpc): Promise<RepoInfo> {
-  return v.parse(RepoInfoSchema, await rpc.call(LOCAL_RPC.repoInfo))
+export async function readRepoInfo(rpc: LocalRpc): Promise<RepoInfo | null> {
+  return v.parse(v.nullable(RepoInfoSchema), await rpc.call(LOCAL_RPC.repoInfo))
 }
 
 /** `commit` opens one commit of the page's diff on its own. */
@@ -43,7 +43,10 @@ export async function targetFor(page: LocalPage, rpc: LocalRpc): Promise<string>
     case 'compare':
       return page.range
     case 'branch': {
-      const base = (await readRepoInfo(rpc)).defaultBranch
+      const repo = await readRepoInfo(rpc)
+      if (!repo)
+        throw new Error(LOCAL_REPO_REQUIRED)
+      const base = repo.defaultBranch
       if (!base)
         throw new Error('No default branch (origin/HEAD, main or master) to compare against.')
       return `${base.ref}...${page.branch}`
