@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { KeyedLlmProvider, LlmProvider, LlmSettings } from '@pulls.review/core/analyze'
+import type { KeyedLlmProvider, LlmProvider, LlmSettings, OpenAiProtocol } from '@pulls.review/core/analyze'
 import type { ModelOption } from '@pulls.review/core/llm'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import ActionToggleGroup from '@antfu/design/components/Action/ActionToggleGroup.vue'
 import FormField from '@antfu/design/components/Form/FormField.vue'
+import FormSegmentedControl from '@antfu/design/components/Form/FormSegmentedControl.vue'
 import FormTextInput from '@antfu/design/components/Form/FormTextInput.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModelPicker from './ModelPicker.vue'
@@ -43,6 +44,11 @@ const providerOptions = [
   { value: 'anthropic', label: 'Anthropic', icon: 'i-simple-icons-claude' },
   { value: 'openai-compatible', label: 'OpenAI-compatible', icon: 'i-simple-icons-openai' },
   { value: 'local-agent', label: 'Local agent', icon: 'i-ph:terminal-window-duotone' },
+]
+
+const openaiProtocolOptions = [
+  { value: 'chat-completions', label: 'Chat Completions' },
+  { value: 'responses', label: 'Responses' },
 ]
 
 /** The key-based providers' form; `undefined` for the local agent, which has an agent and a model instead. */
@@ -121,6 +127,15 @@ const model = computed({
           :model-value="llmSettings.provider"
           :options="providerOptions"
           @update:model-value="update({ provider: $event as LlmProvider })"
+        />
+      </FormField>
+
+      <FormField v-if="isOpenAi" :label="$t('settings.llm.openaiProtocol')">
+        <FormSegmentedControl
+          :model-value="llmSettings.openaiProtocol ?? 'chat-completions'"
+          :options="openaiProtocolOptions"
+          :aria-label="$t('settings.llm.openaiProtocol')"
+          @update:model-value="update({ openaiProtocol: $event as OpenAiProtocol })"
         />
       </FormField>
 

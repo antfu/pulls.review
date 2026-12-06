@@ -41,9 +41,11 @@ export function resolveModel(llm: LlmSettings): ResolvedModel | undefined {
         ? { model: customModel(llm.anthropicModel, 'anthropic-messages', 'anthropic', 'https://api.anthropic.com'), apiKey: llm.anthropicApiKey }
         : undefined
 
-    case 'openai-compatible':
-      return llm.openaiApiKey
-        ? { model: customModel(llm.openaiModel, 'openai-completions', 'openai-compatible', llm.openaiBaseUrl), apiKey: llm.openaiApiKey }
-        : undefined
+    case 'openai-compatible': {
+      if (!llm.openaiApiKey)
+        return undefined
+      const api = llm.openaiProtocol === 'responses' ? 'openai-responses' : 'openai-completions'
+      return { model: customModel(llm.openaiModel, api, 'openai-compatible', llm.openaiBaseUrl), apiKey: llm.openaiApiKey }
+    }
   }
 }
