@@ -58,10 +58,11 @@ describe('detectAgents', () => {
 describe('antigravity', () => {
   it('parses `agy models` slug and display name columns', () => {
     expect(parseAntigravityModels([
-      'gemini-4-neon-xhigh           Gemini 4 Neon (XHigh)',
+      'gemini-4-neon-xhigh\tGemini 4 Neon (XHigh)',
       'gemini-4-neon-high            Gemini 4 Neon (High)',
       'custom-slug',
       '{"event":"init"}',
+      'Fetching available models...',
       'Error: Please sign in to view available models.',
       '',
     ].join('\n'))).toEqual([

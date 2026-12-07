@@ -66,16 +66,15 @@ const Line = v.variant('event', [
 ])
 type AgyLine = v.InferOutput<typeof Line>
 
-/** Parses `agy models` output (`<slug>  <Display Name>` per line). */
+/** Parses `agy models` output (`<slug>\t<Display Name>` or `<slug>  <Display Name>` per line). */
 export function parseAntigravityModels(stdout: string): ModelOption[] {
   return stdout.split('\n').flatMap((line) => {
     const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('{') || /^error:/i.test(trimmed))
+    if (!trimmed || trimmed.startsWith('{') || /^(?:error:|fetching\b)/i.test(trimmed))
       return []
-    const [id, ...rest] = trimmed.split(/\s{2,}/)
-    if (!id)
-      return []
-    const name = rest.join(' ').trim() || id
+    const sep = trimmed.search(/\s/)
+    const id = sep === -1 ? trimmed : trimmed.slice(0, sep)
+    const name = sep === -1 ? id : trimmed.slice(sep).trim() || id
     return [{ id, name }]
   })
 }
