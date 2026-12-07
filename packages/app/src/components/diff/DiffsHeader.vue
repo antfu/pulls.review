@@ -9,6 +9,7 @@ import { ACTIONS_BOT_LOGIN } from '@pulls.review/core/github'
 import { computed, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { scrollToElement } from '../../composables/scrollToFile'
 import { parentForRef } from '../../source-routes'
 import { isWide, showGroupSidebar } from '../../state/group-nav'
 import { scrollBehavior } from '../../state/smooth-scroll'
@@ -87,7 +88,7 @@ const stickyEl = computed(() => isWide.value ? headerEl.value : mobileBarEl.valu
 defineExpose({ stickyEl })
 
 function scrollToGroup(key: string) {
-  (props.document ?? document).getElementById(`group-${key}`)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+  scrollToElement((props.document ?? document).getElementById(`group-${key}`))
 }
 
 // Keep the currently visible group pill in view inside the narrow horizontal tab strip

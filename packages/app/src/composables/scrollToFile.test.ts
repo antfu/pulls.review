@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { smoothScroll } from '../state/smooth-scroll'
-import { scrollToFile } from './scrollToFile'
+import { scrollToElement, scrollToFile } from './scrollToFile'
 
 const fixtures: Array<{ settle: () => void }> = []
 
@@ -209,5 +209,17 @@ describe('scrollToFile', () => {
     markerTop = 200
     document.dispatchEvent(new Event('scrollend'))
     expect(marker.scrollIntoView).toHaveBeenCalledTimes(2)
+  })
+
+  it('falls back to instant scrolling for targets more than 3 viewports away', () => {
+    // Embed viewport height is 600px -> 3 viewports = 1800px; delta = 3000 - 160 - 24 = 2816px > 1800px.
+    const fixture = mountMarker({ embedded: true, top: 3000 })
+    scrollToElement(fixture.marker)
+    expect(fixture.marker.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' })
+
+    // Once close (within 3 viewports), follow-up correction smoothly glides into place.
+    fixture.setTop(260)
+    fixture.scrollEnd()
+    expect(fixture.marker.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' })
   })
 })
