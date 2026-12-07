@@ -7,6 +7,7 @@ import { AGENT_SESSION_LOST } from '@pulls.review/core/local-rpc'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { installFakeAgents } from '../../test/fake-agents'
 import { runAgentAnalysis } from './analyze'
+import { parseAntigravityModels } from './antigravity'
 import { runAgentChat } from './chat'
 import { claude } from './claude'
 import { agents, detectAgents } from './index'
@@ -49,7 +50,112 @@ describe('detectAgents', () => {
       { name: 'opencode', label: 'OpenCode', version: '0.0.0-fake', models: [] },
       { name: 'pi', label: 'Pi', version: '0.0.0-fake', models: [] },
       { name: 'codex', label: 'Codex', version: '0.0.0-fake', models: [] },
+      { name: 'antigravity', label: 'Antigravity', version: '0.0.0-fake', models: [] },
     ])
+  })
+})
+
+describe('antigravity', () => {
+  it('parses `agy models` slug and display name columns', () => {
+    expect(parseAntigravityModels([
+      'gemini-4-neon-xhigh           Gemini 4 Neon (XHigh)',
+      'gemini-4-neon-high            Gemini 4 Neon (High)',
+      'custom-slug',
+      '{"event":"init"}',
+      'Error: Please sign in to view available models.',
+      '',
+    ].join('\n'))).toEqual([
+      { id: 'gemini-4-neon-xhigh', name: 'Gemini 4 Neon (XHigh)' },
+      { id: 'gemini-4-neon-high', name: 'Gemini 4 Neon (High)' },
+      { id: 'custom-slug', name: 'custom-slug' },
+    ])
+  })
+
+  it('analyzes in read-only stream-json mode with json-schema and streams tool progress', async () => {
+    fake.replay('antigravity-analysis.jsonl')
+    await runAgentAnalysis({ ...options(), cli: agents.antigravity, model: 'gemini-4-neon-high' })
+
+    const [call] = fake.calls()
+    expect(call!.args).toEqual(expect.arrayContaining([
+      '--input-format',
+      'stream-json',
+      '--output-format',
+      'stream-json',
+      '--disable-slash-commands',
+      '--settings',
+      '--add-dir',
+      join(dir, 'patches'),
+      '--json-schema',
+      '--model',
+      'gemini-4-neon-high',
+    ]))
+    expect(call!.args).not.toContain('--conversation')
+    const settings = JSON.parse(call!.args[call!.args.indexOf('--settings') + 1]!)
+    expect(settings.permissions.deny).toEqual(expect.arrayContaining(['write_file(*)', 'command(*)', 'mcp(*)']))
+
+    const input = JSON.parse(call!.stdin.trim())
+    expect(input.event).toBe('user')
+    expect(input.message.content).toContain('<schema>')
+    expect(input.message.content).toContain('---MANIFEST---')
+    expect(realpathSync(call!.cwd)).toBe(realpathSync(dir))
+
+    expect(result()).toMatchObject({ model: 'antigravity/gemini-4-neon-high', groups: [{ key: 'thing', filePaths: ['a.ts', 'b.test.ts'] }] })
+    expect(events.filter(event => event.kind === 'progress').map(event => event.progress)).toContainEqual({ step: 1, kind: 'reading', paths: ['b.test.ts'] })
+    const transcript = events.findLast(event => event.kind === 'messages')!.messages
+    expect(transcript.map(message => message.role)).toEqual(['system', 'user', 'assistant', 'toolResult', 'assistant'])
+    expect(transcript.at(-1)).toMatchObject({ role: 'assistant', content: [{ type: 'text', text: 'One group.' }] })
+    expect(events.at(-1)).toEqual({ kind: 'end', stopReason: 'done', agent: { agent: 'antigravity', id: 'sess-agy-1', model: 'gemini-4-neon-high' } })
+  })
+
+  it('resumes the same conversation to correct missing paths', async () => {
+    fake.replay('antigravity-analysis-missing.jsonl', 'antigravity-analysis.jsonl')
+    await runAgentAnalysis({ ...options(), cli: agents.antigravity })
+
+    const retry = fake.calls()[1]!
+    expect(retry.args).toContain('--conversation')
+    expect(retry.args[retry.args.indexOf('--conversation') + 1]).toBe('sess-agy-1')
+    expect(retry.args).toContain('--json-schema')
+    expect(JSON.parse(retry.stdin.trim()).message.content).toContain('Missing paths: b.test.ts')
+    expect(result()?.groups[0]?.filePaths).toEqual(['a.ts', 'b.test.ts'])
+  })
+
+  it('continues chat without json-schema and applies a requested regrouping', async () => {
+    const session = { messages: [], chatStartIndex: 0, agent: { agent: 'antigravity' as const, id: 'sess-agy-1' } }
+    fake.replay('antigravity-chat-answer.jsonl', 'antigravity-chat-regroup.jsonl')
+
+    await runAgentChat({ ...options(), cli: agents.antigravity, session, text: 'why?' })
+    expect(fake.calls()[0]!.args).not.toContain('--json-schema')
+    expect(kinds()).not.toContain('result')
+    expect(events.findLast(event => event.kind === 'messages')!.messages.at(-1)).toMatchObject({ role: 'assistant', content: [{ type: 'text', text: 'Because the implementation and test change together.' }] })
+
+    events = []
+    await runAgentChat({ ...options(), cli: agents.antigravity, session, text: 'group together' })
+    expect(JSON.parse(fake.calls()[1]!.stdin.trim()).message.content).toContain('<chat>')
+    expect(result()?.groups[0]?.filePaths).toEqual(['a.ts', 'b.test.ts'])
+    expect(events.findLast(event => event.kind === 'messages')!.messages.at(-1)).toMatchObject({ role: 'toolResult', toolName: 'update_grouping', isError: false })
+  })
+
+  it('reports error results from the stream', async () => {
+    fake.replay('antigravity-error.jsonl')
+    await expect(runAgentAnalysis({ ...options(), cli: agents.antigravity })).rejects.toThrow('Authentication required')
+  })
+
+  it('reports a lost conversation from stream-json', async () => {
+    fake.replay('antigravity-session-lost.jsonl')
+    fake.exitWith(1)
+    const session = { messages: [], chatStartIndex: 0, agent: { agent: 'antigravity' as const, id: 'sess-agy-1' } }
+    await expect(runAgentChat({ ...options(), cli: agents.antigravity, session, text: 'why?' })).rejects.toMatchObject({ code: AGENT_SESSION_LOST })
+  })
+
+  it('stops Antigravity when aborted', async () => {
+    fake.replay('antigravity-analysis.jsonl')
+    process.env.FAKE_AGENT_SLEEP = '5000'
+    const controller = new AbortController()
+    const run = runAgentAnalysis({ ...options(), cli: agents.antigravity, signal: controller.signal })
+    await new Promise(resolve => setTimeout(resolve, 200))
+    controller.abort()
+    await expect(run).rejects.toThrow('Aborted')
+    delete process.env.FAKE_AGENT_SLEEP
   })
 })
 

@@ -29,6 +29,7 @@ const AGENT_ICONS: Record<LocalAgentName, string> = {
   opencode: 'i-simple-icons-opencode',
   pi: 'i-ph:terminal-window-duotone',
   codex: 'i-simple-icons-openai',
+  antigravity: 'i-simple-icons-googlegemini',
 }
 
 // The list portals into this field rather than `document.body`, where `z-dropdown` would
@@ -106,6 +107,9 @@ const agentModel = computed({
         </template>
         <template #pi>
           <a href="https://github.com/earendil-works/pi" target="_blank" rel="noopener" class="hover:underline">Pi</a>
+        </template>
+        <template #antigravity>
+          <a href="https://antigravity.google" target="_blank" rel="noopener" class="hover:underline">Antigravity</a>
         </template>
       </i18n-t>
     </template>
