@@ -241,7 +241,8 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     try {
       const key = await source.key()
       const cached = await cache.diffs.get(key)
-      if (cached) {
+      const upgrade = cached && source.upgradeCachedDiff?.(cached.diff)
+      if (cached && !upgrade) {
         cachedReviewData = cached.reviews
         cachedSharedComment = cached.sharedComment
         await cache.diffs.touch(key)
@@ -249,7 +250,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         void checkStaleness(cached.headSha)
       }
       else {
-        await fetchFresh()
+        await analyzeAndStore(key, await (upgrade ?? source.fetch()))
       }
       // Threads and shared analyses load after (and independently of) the diff -
       // a failure there never blocks the diff view itself.

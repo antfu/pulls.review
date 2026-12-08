@@ -62,6 +62,8 @@ export interface DiffSource {
   /** Cache key, known before fetching (a paste hashes its text). */
   key: () => Promise<string>
   fetch: () => Promise<DiffsPayload>
+  /** Replaces an older cached payload before display, if it needs upgrading. */
+  upgradeCachedDiff?: (cached: DiffsPayload) => Promise<DiffsPayload> | undefined
   /** Cheap probe compared against the cached diff's head sha to detect new commits. */
   fingerprint?: () => Promise<string>
   /** A file's full content at one of the diff's `base`/`head` shas; `undefined` when the file doesn't exist there. */

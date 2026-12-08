@@ -38,7 +38,7 @@ async function diffFileContents(file: GithubPullRequestFileJson, shas: ComparedS
   return parseHunks(createTwoFilesPatch(oldPath, file.filename, oldContent ?? '', newContent ?? '').split('\n'))
 }
 
-async function normalizeFile(file: GithubPullRequestFileJson, shas: ComparedShas, fallbackDiffText: () => Promise<string | undefined>, loadFileContent: PatchFallbacks['loadFileContent']): Promise<FileChange> {
+async function normalizeFile(file: GithubPullRequestFileJson, shas: ComparedShas, fallbackFiles: () => Promise<FileChange[] | undefined>, loadFileContent: PatchFallbacks['loadFileContent']): Promise<FileChange> {
   const status = STATUS_MAP[file.status] ?? 'modified'
 
   if (file.patch !== undefined) {
@@ -59,9 +59,8 @@ async function normalizeFile(file: GithubPullRequestFileJson, shas: ComparedShas
 
   // GitHub omits `patch` for very large diffs (and gives no direct signal for binary
   // files), fall back to the raw `.diff` text, which is authoritative for both.
-  const fullText = await fallbackDiffText()
-  const parsed = fullText === undefined ? [] : await parsePatch(fullText)
-  const match = parsed.find(f => f.path === file.filename || (!!file.previous_filename && f.previousPath === file.previous_filename))
+  const parsed = await fallbackFiles()
+  const match = parsed?.find(f => f.path === file.filename || (!!file.previous_filename && f.previousPath === file.previous_filename))
   if (match) {
     // The JSON API stays the source of truth for blob sha/status/counts whenever it has them.
     return {
@@ -75,7 +74,7 @@ async function normalizeFile(file: GithubPullRequestFileJson, shas: ComparedShas
   }
 
   // Binary files report no changed lines; a text file with changes but no patch is just too large.
-  if (fullText === undefined && file.additions + file.deletions > 0) {
+  if (parsed === undefined && file.additions + file.deletions > 0) {
     return {
       path: file.filename,
       previousPath: file.previous_filename,
@@ -102,9 +101,9 @@ async function normalizeFile(file: GithubPullRequestFileJson, shas: ComparedShas
 
 /** A GitHub files listing (PR, compare or commit) as canonical `FileChange`s. */
 export async function normalizeFiles(files: GithubPullRequestFileJson[], shas: ComparedShas, { loadDiffText, loadFileContent }: PatchFallbacks): Promise<FileChange[]> {
-  let diffTextPromise: Promise<string | undefined> | undefined
-  const fallbackDiffText = () => diffTextPromise ??= loadDiffText()
-  return Promise.all(files.map(file => normalizeFile(file, shas, fallbackDiffText, loadFileContent)))
+  let parsedFallback: Promise<FileChange[] | undefined> | undefined
+  const fallbackFiles = () => parsedFallback ??= loadDiffText().then(text => text === undefined ? undefined : parsePatch(text))
+  return Promise.all(files.map(file => normalizeFile(file, shas, fallbackFiles, loadFileContent)))
 }
 
 function resolveState(pr: GithubPullRequestJson): PullRequestState {

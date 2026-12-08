@@ -1,5 +1,6 @@
 import type { GithubPullRequestFileJson, GithubPullRequestJson } from './api'
 import { describe, expect, it, vi } from 'vitest'
+import * as patchParser from '../../patch-parser'
 import { normalizePullRequest } from './normalize'
 
 const noFallbacks = { loadDiffText: async () => '', loadFileContent: async () => undefined }
@@ -167,7 +168,7 @@ describe('normalizePullRequest', () => {
     expect(diff.pullRequest?.state).toBe(expected)
   })
 
-  it('only fetches the fallback diff text once even with multiple omitted-patch files', async () => {
+  it('fetches and parses the fallback diff once for multiple omitted-patch files', async () => {
     const files: GithubPullRequestFileJson[] = [
       { filename: 'a.ts', status: 'modified', additions: 1, deletions: 0, sha: 'a1' },
       { filename: 'b.ts', status: 'modified', additions: 1, deletions: 0, sha: 'b1' },
@@ -177,7 +178,12 @@ describe('normalizePullRequest', () => {
       'diff --git a/b.ts b/b.ts\nindex 0..b1 100644\n--- a/b.ts\n+++ b/b.ts\n@@ -0,0 +1,1 @@\n+b\n',
     ].join('')
     const loadFallback = vi.fn(async () => fallbackText)
-    await normalizePullRequest('owner', 'repo', '1', PR_JSON, 'base123', files, [], { ...noFallbacks, loadDiffText: loadFallback })
+    using parseFallback = vi.spyOn(patchParser, 'parsePatch')
+
+    const diff = await normalizePullRequest('owner', 'repo', '1', PR_JSON, 'base123', files, [], { ...noFallbacks, loadDiffText: loadFallback })
+
     expect(loadFallback).toHaveBeenCalledOnce()
+    expect(parseFallback).toHaveBeenCalledOnce()
+    expect(diff.files.map(file => file.hunks[0]?.patch)).toEqual(['+a', '+b'])
   })
 })
