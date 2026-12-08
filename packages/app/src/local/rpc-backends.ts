@@ -21,13 +21,22 @@ export function createRpcDriver(rpc: LocalRpc): Driver {
   }
 }
 
-/** The GitHub token the server found (environment or `gh`), read once per page load. */
-export function createRpcCredentials(rpc: LocalRpc, fallback: Credentials): Credentials {
+/** Cache the CLI token once a GitHub request needs it. Settings only probes for its presence. */
+export function createRpcCredentials(rpc: Pick<LocalRpc, 'call'>, fallback: Credentials) {
   let token: Promise<string | undefined> | undefined
+
+  function readCliToken() {
+    return rpc.call(LOCAL_RPC.githubToken)
+      .then(value => v.parse(v.optional(v.string()), value ?? undefined))
+  }
+
   return {
     async githubToken() {
-      token ??= rpc.call(LOCAL_RPC.githubToken).then(value => v.parse(v.optional(v.string()), value ?? undefined))
+      token ??= readCliToken()
       return await token ?? fallback.githubToken()
+    },
+    async hasCliGithubToken() {
+      return !!(await (token ?? readCliToken()))
     },
   }
 }

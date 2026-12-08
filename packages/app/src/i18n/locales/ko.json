@@ -368,6 +368,7 @@
       "neverExpires": "만료 없음",
       "change": "토큰 변경",
       "checking": "토큰 확인 중…",
+      "usingCli": "로컬 CLI에서 제공한 GitHub 토큰을 사용 중입니다.",
       "couldNotVerify": "이 토큰을 확인할 수 없습니다."
     },
     "tabs": {
