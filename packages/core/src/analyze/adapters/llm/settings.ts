@@ -8,6 +8,8 @@ export function isLlmProvider(value: string): value is LlmProvider {
 /** The providers called with a key, from the browser or CI. */
 export type KeyedLlmProvider = Exclude<LlmProvider, 'local-agent'>
 
+export type OpenAiProtocol = 'chat-completions' | 'responses'
+
 /** The agent CLIs the `pulls.review` server can run analysis through (`plans/11-local-agents.md`). */
 export const LOCAL_AGENT_NAMES = ['claude', 'opencode', 'pi', 'codex'] as const
 export type LocalAgentName = typeof LOCAL_AGENT_NAMES[number]
@@ -30,6 +32,8 @@ export interface LlmSettings {
   anthropicModel: string
   openaiApiKey: string
   openaiBaseUrl: string
+  /** Defaults to Chat Completions when unset. */
+  openaiProtocol?: OpenAiProtocol
   openaiModel: string
   /** `''` until the user picks one. */
   agent: LocalAgentName | ''

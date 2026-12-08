@@ -46,7 +46,21 @@ jobs:
           api-key: ${{ secrets.VERCEL_AI_GATEWAY_API_KEY }}
 ```
 
-`provider` is inferred from the key you pass (`gateway` for a Vercel AI Gateway token, `anthropic`, or `openai-compatible` with `base-url`); set it explicitly, along with `model` and `locale`, when you want to.
+With only the `api-key` input, the Action uses AI Gateway. Set `provider` when supplying an Anthropic or OpenAI-compatible key. Use `model` and `locale` to override their defaults.
+
+To run GPT-6.1 Sol with Responses, use this step.
+
+```yaml
+- uses: antfu/pulls.review@main
+  with:
+    provider: openai-compatible
+    api-key: ${{ secrets.OPENAI_API_KEY }}
+    model: gpt-6.1-sol
+    base-url: https://api.openai.com/v1
+    openai-protocol: responses
+```
+
+Chat Completions is the default for OpenAI-compatible endpoints. On the site, choose the protocol in AI settings.
 
 The action is a thin wrapper around the `@pulls.review/actions` CLI, which works anywhere a GitHub token and a model key are in the environment:
 
@@ -55,6 +69,8 @@ GITHUB_TOKEN=... ANTHROPIC_API_KEY=... npx @pulls.review/actions owner/repo#123
 ```
 
 Every variable also has a `PULLS_REVIEW_*` form that takes precedence (`PULLS_REVIEW_GITHUB_TOKEN`, `PULLS_REVIEW_PROVIDER`, `PULLS_REVIEW_API_KEY`, `PULLS_REVIEW_MODEL`, `PULLS_REVIEW_BASE_URL`, `PULLS_REVIEW_LOCALE`); `npx @pulls.review/actions --help` lists everything.
+
+Set `PULLS_REVIEW_OPENAI_PROTOCOL=responses` when running the CLI directly to use Responses with `openai-compatible`.
 
 ## Packages
 

@@ -13,12 +13,13 @@ describe('llmSettingsFromEnv', () => {
       PULLS_REVIEW_PROVIDER: 'openai-compatible',
       PULLS_REVIEW_API_KEY: 'prefixed',
       PULLS_REVIEW_BASE_URL: 'https://prefixed/v1',
+      PULLS_REVIEW_OPENAI_PROTOCOL: 'responses',
       PULLS_REVIEW_MODEL: 'my-model',
       OPENAI_API_KEY: 'conventional',
       OPENAI_BASE_URL: 'https://conventional/v1',
       AI_GATEWAY_API_KEY: 'gw',
     })
-    expect(llm).toMatchObject({ provider: 'openai-compatible', openaiApiKey: 'prefixed', openaiBaseUrl: 'https://prefixed/v1', openaiModel: 'my-model' })
+    expect(llm).toMatchObject({ provider: 'openai-compatible', openaiApiKey: 'prefixed', openaiBaseUrl: 'https://prefixed/v1', openaiModel: 'my-model', openaiProtocol: 'responses' })
   })
 
   it('lets flags override the environment', () => {
@@ -28,6 +29,14 @@ describe('llmSettingsFromEnv', () => {
 
   it('treats blank values as unset, as Action inputs arrive', () => {
     expect(llmSettingsFromEnv({ PULLS_REVIEW_PROVIDER: '', PULLS_REVIEW_API_KEY: '', ANTHROPIC_API_KEY: 'sk-ant' })).toMatchObject({ provider: 'anthropic', anthropicApiKey: 'sk-ant' })
+  })
+
+  it('treats the blank OpenAI protocol input as unset', () => {
+    expect(llmSettingsFromEnv({ OPENAI_API_KEY: 'sk-oa', PULLS_REVIEW_OPENAI_PROTOCOL: '' }).openaiProtocol).toBeUndefined()
+  })
+
+  it('rejects an unknown OpenAI protocol for an OpenAI-compatible endpoint', () => {
+    expect(() => llmSettingsFromEnv({ OPENAI_API_KEY: 'sk-oa', PULLS_REVIEW_OPENAI_PROTOCOL: 'bad' })).toThrow(/PULLS_REVIEW_OPENAI_PROTOCOL/)
   })
 
   it('rejects an unknown provider', () => {
