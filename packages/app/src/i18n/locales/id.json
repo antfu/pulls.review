@@ -397,7 +397,7 @@
       "embedReason": "CSP github.com yang ketat memblokir permintaan yang dibutuhkan fitur AI di sini. {link} untuk menggunakannya.",
       "goToWebsite": "Kunjungi situs web",
       "agent": "Agen",
-      "agentNeedsCli": "Agen lokal berjalan di CLI pulls.review: jalankan di sebuah repositori dengan `npx pulls.review` dan pilih di sana.",
+      "agentNeedsCli": "Jalankan CLI pulls.review dengan `npx pulls.review`, lalu pilih agen lokal di sana.",
       "agentDetecting": "Mencari CLI agen…",
       "agentNone": "Tidak ada CLI agen ditemukan di mesin ini.",
       "agentHint": "Agen pengkodean yang terpasang di mesin ini, masuk dengan akunnya sendiri: {claude}, {codex}, {opencode}, atau {pi}. Ia membaca patch dan repositori, tidak pernah menulis.",

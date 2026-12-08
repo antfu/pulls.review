@@ -397,7 +397,7 @@
       "embedReason": "github.com's strict Content Security Policy blocks the requests AI features need here. {link} to use them.",
       "goToWebsite": "Go to the website",
       "agent": "Agent",
-      "agentNeedsCli": "Local agents run in the pulls.review CLI: start it in a repository with `npx pulls.review` and pick one there.",
+      "agentNeedsCli": "Start the pulls.review CLI with `npx pulls.review` and pick a local agent there.",
       "agentDetecting": "Looking for agent CLIs…",
       "agentNone": "No agent CLI found on this machine.",
       "agentHint": "A coding agent installed on this machine, signed in with its own account: {claude}, {codex}, {opencode}, or {pi}. It reads the patch and the repository, never writes.",

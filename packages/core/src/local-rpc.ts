@@ -14,9 +14,11 @@ export const LOCAL_DEVFRAME_ID = 'pulls.review'
 /** Where a devframe hub mounts it (`/__<id>/`); standalone, it serves at `/`. */
 export const LOCAL_HUB_BASE_PATH = '/__pulls.review/'
 
+export const LOCAL_REPO_REQUIRED = 'Run pulls.review inside the Git repository to review local changes.'
+
 /** Bare names; devframe namespaces them as `pulls.review:<name>`. */
 export const LOCAL_RPC = {
-  /** Branches, tags, recent commits and the default branch, for the ref picker. */
+  /** Branches, tags, recent commits and the default branch, or null outside Git. */
   repoInfo: 'repo-info',
   sourceKey: 'source-key',
   sourceFetch: 'source-fetch',

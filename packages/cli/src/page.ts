@@ -1,6 +1,7 @@
 import type { GithubLocation } from '@pulls.review/core/github'
 import { parseGithubUrl } from '@pulls.review/core/github'
 import { isLocalBranch, parseTarget, readCurrentBranch, resolveDefaultBranch } from '@pulls.review/core/local'
+import { LOCAL_REPO_REQUIRED } from '@pulls.review/core/local-rpc'
 
 /** The site's `/gh/...` routes, which the `PR_LOCAL` build serves too. */
 function githubPage(location: GithubLocation): string {
@@ -18,21 +19,26 @@ function githubPage(location: GithubLocation): string {
 }
 
 /** The page an argument opens (see the app's local routes). */
-export async function pageFor(cwd: string, arg: string | undefined, worktree: boolean): Promise<string> {
+export async function pageFor(repoCwd: string | undefined, arg: string | undefined, worktree: boolean): Promise<string> {
+  const github = !worktree && arg ? parseGithubUrl(arg) : undefined
+  if (github)
+    return githubPage(github)
+  if (!repoCwd) {
+    if (worktree || arg)
+      throw new Error(LOCAL_REPO_REQUIRED)
+    return '/'
+  }
   if (worktree)
     return '/worktree'
   if (!arg) {
-    const [current, defaultBranch] = await Promise.all([readCurrentBranch(cwd), resolveDefaultBranch(cwd)])
+    const [current, defaultBranch] = await Promise.all([readCurrentBranch(repoCwd), resolveDefaultBranch(repoCwd)])
     return current && defaultBranch && current !== defaultBranch.name ? `/branch/${current}` : '/'
   }
-  const github = parseGithubUrl(arg)
-  if (github)
-    return githubPage(github)
   // Fails on a malformed target here, before a browser opens onto an error.
   const target = parseTarget(arg)
   if (target.kind === 'range')
     return `/compare/${arg}`
-  return await isLocalBranch(cwd, arg) ? `/branch/${arg}` : `/commit/${arg}`
+  return await isLocalBranch(repoCwd, arg) ? `/branch/${arg}` : `/commit/${arg}`
 }
 
 /** Encode a page path without treating a valid `#` in a git ref as a URL fragment. */

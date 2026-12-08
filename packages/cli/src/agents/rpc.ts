@@ -5,7 +5,7 @@ import type { AgentRunOptions } from './run'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LOCAL_AGENT_NAMES } from '@pulls.review/core/analyze'
-import { AGENT_SESSION_LOST, LOCAL_RPC, LocalAgentInfoSchema } from '@pulls.review/core/local-rpc'
+import { AGENT_SESSION_LOST, LOCAL_REPO_REQUIRED, LOCAL_RPC, LocalAgentInfoSchema } from '@pulls.review/core/local-rpc'
 import { LOCALES } from '@pulls.review/core/locales'
 import { AgentSessionRefSchema, DiffsPayloadSchema } from '@pulls.review/core/types'
 import { defineRpcFunction } from 'devframe'
@@ -26,9 +26,9 @@ export interface AgentChannel {
 }
 
 export interface AgentRpcOptions {
-  /** The repository under review: where a local diff's agent runs. */
-  cwd: string
-  /** Where patches are written for the agent (under the repo's cache dir). */
+  /** The repository under review, when local diffs are available. */
+  cwd?: string
+  /** Where patches are written for the agent (under the cache directory). */
   patchDir: string
   channel: AgentChannel
 }
@@ -43,12 +43,18 @@ const ChatArgs = v.object({
 })
 
 /** `agent.*`: analysis and chat through a local agent CLI, streamed on `channel` (`plans/11-local-agents.md`). */
-export function agentRpcFunctions({ cwd, patchDir, channel }: AgentRpcOptions) {
+export function agentRpcFunctions({ cwd: repoCwd, patchDir, channel }: AgentRpcOptions) {
   const running = new Map<string, AbortController>()
   let detected: Promise<v.InferOutput<typeof LocalAgentInfoSchema>[]> | undefined
 
   /** Starts `run` on a fresh stream and returns its id at once; the stream carries the outcome. */
   function start(args: v.InferOutput<typeof AnalyzeArgs>, run: (options: AgentRunOptions) => Promise<void>): { streamId: string } {
+    // A stable scratch directory lets the agent resume GitHub analysis without a checkout.
+    const scratch = args.diff.ref.kind === 'local' ? undefined : join(patchDir, 'workspace')
+    const cwd = scratch ?? repoCwd
+    if (!cwd)
+      throw new Error(LOCAL_REPO_REQUIRED)
+
     const sink = channel.start()
     const controller = new AbortController()
     running.set(sink.id, controller)
@@ -56,19 +62,15 @@ export function agentRpcFunctions({ cwd, patchDir, channel }: AgentRpcOptions) {
     sink.signal.addEventListener('abort', () => controller.abort())
 
     void (async () => {
-      // A GitHub diff is analyzed from its patch alone, not in whatever is checked out here.
-      // The workspace stays stable so CLIs that scope sessions by cwd can resume chat.
-      const local = args.diff.ref.kind === 'local'
-      const scratch = local ? undefined : join(patchDir, 'workspace')
-      if (scratch)
-        await mkdir(scratch, { recursive: true })
       try {
+        if (scratch)
+          await mkdir(scratch, { recursive: true })
         await run({
           cli: agents[args.agent],
           model: args.model || undefined,
           diff: args.diff,
           locale: args.locale,
-          cwd: scratch ?? cwd,
+          cwd,
           patchDir,
           emit: event => sink.write(event),
           signal: controller.signal,
