@@ -1,7 +1,7 @@
 {
   "name": "@pulls.review/core",
   "type": "module",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Fetch, parse, group and summarize pull request diffs - the runtime-agnostic core of pulls.review.",
   "author": "Anthony Fu <hi@antfu.me>",
   "license": "MIT",
