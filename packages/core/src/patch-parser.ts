@@ -101,7 +101,7 @@ function endsInCompleteHunk(part: string, separator: number): boolean {
 // renames. The number beside a text file is exact even when its graph is scaled.
 function contradictsDiffstat(stat: string, parts: string[], firstFile: number): boolean {
   const entries = [...stat.matchAll(/^ (.+) \| +(\d+|Bin)\b(.*)$/gm)]
-  const files = parts.slice(firstFile).map(part => {
+  const files = parts.slice(firstFile).map((part) => {
     const file = parseGitChunk(part)
     return { ...file, ...countChanges(file.hunks) }
   })
