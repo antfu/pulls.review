@@ -121,8 +121,10 @@ function contradictsDiffstat(stat: string, parts: string[], firstFile: number): 
       return (entry[2] === 'Bin') !== file.isBinary
     const graph = entry[3]!.trim()
     const plus = graph.lastIndexOf('+') + 1
+    const minus = graph.length - plus
     return Number(entry[2]) !== file.additions + file.deletions
-      || plus > file.additions || graph.length - plus > file.deletions
+      || plus > file.additions || minus > file.deletions
+      || (graph.length > 1 && ((plus === 0 && file.additions > 0) || (minus === 0 && file.deletions > 0)))
   })
 }
 

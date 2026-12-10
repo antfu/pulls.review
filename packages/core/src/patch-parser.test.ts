@@ -192,6 +192,39 @@ describe('parsePatch', () => {
     expect((await parsePatch(`${prefix}\n${diff}`)).map(file => file.path)).toEqual(['note.txt'])
   })
 
+  it('checks change directions when Git scales the diffstat graphs', async () => {
+    const graph = 54
+    const changes = (name: string, add: number, remove: number) => [
+      `diff --git a/${name} b/${name}`,
+      `@@ -1,${remove} +1,${add} @@`,
+      ...Array.from({ length: remove }).fill('-old'),
+      ...Array.from({ length: add }).fill('+new'),
+    ]
+    const email = [
+      'From 1234567 Mon Sep 17 00:00:00 2001',
+      'Subject: [PATCH] change a and b',
+      '',
+      '---',
+      ' 0-example | 1 -',
+      ` a | 100 ${'+'.repeat(graph)}`,
+      ` b | 100 ${'-'.repeat(graph)}`,
+      ' 3 files changed, 100 insertions(+), 101 deletions(-)',
+      '',
+      'diff --git a/0-example b/0-example',
+      '@@ -1,6 +1,5 @@',
+      ' line',
+      '---',
+      ` a | 100 ${'+'.repeat(graph - 1)}-`,
+      ` b | 100 +${'-'.repeat(graph - 1)}`,
+      ' 2 files changed, 100 insertions(+), 100 deletions(-)',
+      '',
+      ...changes('a', 99, 1),
+      ...changes('b', 1, 99),
+      '',
+    ].join('\n')
+    expect((await parsePatch(email)).map(file => file.path)).toEqual(['a', 'b'])
+  })
+
   it('keeps a real hunk whose trailing lines look like another mail diffstat', async () => {
     const first = ['@@ -1,4 +1,3 @@', '---', ' b | 1 +', ' 1 file changed, 1 insertion(+)', ''].join('\n')
     const patch = [
