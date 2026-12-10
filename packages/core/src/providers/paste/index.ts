@@ -1,11 +1,11 @@
-import type { FileChange } from '../../types/diff'
+import type { DiffsPayload, FileChange } from '../../types/diff'
 import type { DiffSource } from '../../types/source'
 import { computeContentHash, parsePatch } from '../../patch-parser'
 import { repeatedFilePaths } from '../../review-paths'
 import { fileReviewKey } from '../../types/diff'
 import { serializeRef } from '../../types/source'
 
-const CACHE_VERSION = 1
+const CACHE_VERSION = 2
 
 // Compare what was available for review. Raw chunk hashes can change when a boundary
 // moves, and a Git blob SHA can stay the same even though the old hunk was incomplete.
@@ -13,26 +13,45 @@ function reviewContent(file: FileChange): string {
   return JSON.stringify([file.path, file.previousPath, file.status, file.additions, file.deletions, file.isBinary, file.truncated, file.hunks])
 }
 
-function restoreReviewKeys(files: FileChange[], previous: FileChange[], scope: string): FileChange[] {
-  const repeated = repeatedFilePaths(previous, files)
-  const prior = new Map<string, FileChange[]>()
-  for (const file of previous) {
+function groupByReviewContent(files: FileChange[]): Map<string, FileChange[]> {
+  const groups = new Map<string, FileChange[]>()
+  for (const file of files) {
     const content = reviewContent(file)
-    const matches = prior.get(content)
-    if (matches)
-      matches.push(file)
+    const group = groups.get(content)
+    if (group)
+      group.push(file)
     else
-      prior.set(content, [file])
+      groups.set(content, [file])
+  }
+  return groups
+}
+
+function restoreReviewKeys(files: FileChange[], previous: DiffsPayload, scope: string): FileChange[] {
+  const repeated = repeatedFilePaths(previous.files, files)
+  // In unversioned imports a truncated occurrence can acquire the exact content
+  // and blob of its neighbour after repair. Never borrow that neighbour's mark.
+  const eligible = previous.cacheVersion === undefined
+    ? files.filter(file => !(file.reviewKey && repeated.has(file.path)))
+    : files
+  const prior = groupByReviewContent(previous.files)
+  const inherited = new Map<FileChange, string>()
+  for (const [content, group] of groupByReviewContent(eligible)) {
+    const old = prior.get(content)
+    if (!old)
+      continue
+    for (const [i, file] of group.entries()) {
+      const counterpart = old.length === group.length ? old[i] : undefined
+      if (counterpart && (group.length === 1 || counterpart.sha === file.sha)) {
+        inherited.set(file, fileReviewKey(counterpart))
+      }
+      else if (old.every(candidate => fileReviewKey(candidate) === file.sha)) {
+        // An unscoped blob mark already covers every such occurrence.
+        inherited.set(file, file.sha)
+      }
+    }
   }
   return files.map((file, index) => {
-    // A corrected hunk can now look exactly like another occurrence, including
-    // its blob. Keep the key the parser assigned to this occurrence.
-    if (file.reviewKey && repeated.has(file.path))
-      return file
-    const matches = prior.get(reviewContent(file))
-    // A patch series can show the same hunk for different blobs at one path.
-    const match = matches?.find(old => old.sha === file.sha) ?? (repeated.has(file.path) ? undefined : matches?.[0])
-    const key = match ? fileReviewKey(match) : `${scope}:${index}`
+    const key = inherited.get(file) ?? `${scope}:${index}`
     return key === fileReviewKey(file) ? file : { ...file, reviewKey: key }
   })
 }
@@ -58,7 +77,7 @@ export function createPasteSource(text: string, title?: string): DiffSource {
         const scope = `paste:${contentHash}:v${CACHE_VERSION}`
         files = await parsePatch(text, scope)
         if (cached)
-          files = restoreReviewKeys(files, cached.files, scope)
+          files = restoreReviewKeys(files, cached, scope)
       }
       return {
         cacheVersion: CACHE_VERSION,

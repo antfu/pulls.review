@@ -38,6 +38,34 @@ describe('paste source', () => {
     expect(files[1]!.reviewKey).toBeUndefined()
   })
 
+  it('refreshes a version-one email and retains the reviewed real file after removing a quoted file', async () => {
+    const mail = [
+      'From abcd123 Mon Sep 17 00:00:00 2001',
+      'Subject: [PATCH] update README',
+      '',
+      'diff --git a/example.txt b/example.txt',
+      '@@ -1,5 +1,3 @@',
+      ' line',
+      '---',
+      ' README.md | 1 +',
+      ' 1 file changed, 1 insertion(+)',
+      '',
+      PATCH_TEXT,
+      '-- ',
+      '2.55.0',
+    ].join('\n')
+    const source = createPasteSource(mail)
+    const current = await source.fetch()
+    const real = current.files[0]!
+    const previous = {
+      ...current,
+      cacheVersion: 1,
+      files: [{ ...real, path: 'example.txt' }, { ...real, reviewKey: 'old-real-mark' }],
+    }
+    const refreshed = await source.fetch(previous)
+    expect(refreshed.files.map(file => [file.path, file.reviewKey])).toEqual([['README.md', 'old-real-mark']])
+  })
+
   it('uses a supplied title when given', async () => {
     expect((await createPasteSource(PATCH_TEXT, 'My diff').fetch()).title).toBe('My diff')
   })

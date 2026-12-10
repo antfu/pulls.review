@@ -5,6 +5,7 @@ import type { LlmRunner } from '../analyze/llm-runner'
 import { createCacheRepositories } from '@pulls.review/core/cache'
 import { createGithubPullRequestSource } from '@pulls.review/core/github'
 import { createPasteSource } from '@pulls.review/core/paste'
+import { computeContentHash } from '@pulls.review/core/patch-parser'
 import { fileReviewKey, serializeRef } from '@pulls.review/core/types'
 import { createStorage } from 'unstorage'
 import memoryDriver from 'unstorage/drivers/memory'
@@ -120,6 +121,27 @@ describe('createDiffsStore review marks', () => {
     expect(fileReviewKey(reimported.diff!.files[0]!)).toBe(migratedKey)
     expect(reimported.reviewed.size).toBe(0)
     expect(await cache.reviewMarks.get([file.sha])).toEqual(new Set([file.sha]))
+  })
+
+  it('keeps a reviewed mode change when the next email edits the same path', async () => {
+    const header = 'From 1234567 Mon Sep 17 00:00:00 2001\nSubject: [PATCH] change a.ts\n\n'
+    const mode = 'diff --git a/a.ts b/a.ts\nold mode 100644\nnew mode 100755\n'
+    const nextHeader = `${header}---\n a.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\n`
+    const rawMode = `${mode}-- \n2.55.0\n\n${nextHeader}`
+    const source = createPasteSource(header + rawMode + PATCH_TEXT)
+    const current = await source.fetch()
+    // The legacy parser hashed the original bytes up to the next Git file header.
+    const oldKey = await computeContentHash(rawMode)
+    await cache.diffs.putDiff(await source.key(), {
+      ...current,
+      cacheVersion: undefined,
+      files: [{ ...current.files[0]!, sha: oldKey }, current.files[1]!],
+    }, '')
+    await cache.reviewMarks.set([oldKey], true)
+    const store = createDiffsStore(source, { cache })
+    await store.load()
+    expect(store.diff!.files.map(fileReviewKey)).toEqual([oldKey, '111'])
+    expect(store.reviewed).toEqual(new Set([oldKey]))
   })
 
   it('preserves independent marks for repeated patches of the same path with different blobs', async () => {
