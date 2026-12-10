@@ -52,7 +52,7 @@ interface ParsedChunk extends HunkSection {
 }
 
 /** The declared old/new ranges delimit the body even when its text resembles a file header. */
-function hunkEnd(lines: string[], start: number, header: RegExpExecArray): number {
+function readHunkBody(lines: string[], start: number, header: RegExpExecArray): { end: number, complete: boolean } {
   let oldLeft = Number(header[2] ?? 1)
   let newLeft = Number(header[4] ?? 1)
   let i = start
@@ -77,31 +77,47 @@ function hunkEnd(lines: string[], start: number, header: RegExpExecArray): numbe
       break
     }
   }
-  return i
+  return { end: i, complete: oldLeft === 0 && newLeft === 0 }
 }
 
 const MAIL_HEADER_RE = /^From [\da-f]+ Mon Sep 17 00:00:00 2001$/m
 const GIT_FILE_BOUNDARY = /(?=^diff --git )/m
 
-/** A commit message can quote a diffstat and an incomplete hunk. Its counts cannot delimit the message. */
+// A deleted "--" and trailing context can literally spell a diffstat. A real
+// hunk must account for the entire tail, including the empty context line.
+function endsInCompleteHunk(part: string, separator: number): boolean {
+  const lastHunk = part.lastIndexOf('\n@@ ', separator)
+  if (lastHunk < 0)
+    return false
+  const lines = part.slice(lastHunk + 1).split('\n')
+  const header = HUNK_HEADER_RE.exec(lines[0]!)
+  if (!header)
+    return false
+  const { end, complete } = readHunkBody(lines, 1, header)
+  return complete && end === lines.length - 1
+}
+
+/** A message can quote both a diffstat and an incomplete selection of its files. */
 function stripQuotedMailDiffs(text: string): string {
   if (!text.startsWith('From ') || !MAIL_HEADER_RE.test(text))
     return text
 
   return text.split(/(?=^From [\da-f]+ Mon Sep 17 00:00:00 2001$)/m).map((message) => {
     const parts = message.split(GIT_FILE_BOUNDARY)
-    for (let i = 0; i < parts.length - 1; i++) {
+    for (let i = parts.length - 2; i >= 0; i--) {
       const part = parts[i]!
       const separator = part.lastIndexOf('\n---\n')
       if (separator < 0)
         continue
       const stat = part.slice(separator + 5)
-      const count = /^(?: [^\n]*\n)*? (\d+) files? changed\b[^\n]*\n(?: [^\n]*\n)*\n$/.exec(stat)
-      if (count && Number(count[1]) === parts.length - i - 1) {
-        // Retain the bytes before the first quoted header. They belong to the
-        // previous raw file chunk when computing its legacy content hash.
-        return parts[0] + parts.slice(i + 1).join('')
-      }
+      if (!/^(?: [^\n]*\n)+\n$/.test(stat) || endsInCompleteHunk(part, separator))
+        continue
+      const count = /^ (\d+) files? changed\b/m.exec(stat)
+      if (count && Number(count[1]) !== parts.length - i - 1)
+        continue
+      // Use the last envelope consistent with the actual files. Preserve the
+      // original prefix for the previous file's legacy content hash.
+      return parts[0] + parts.slice(i + 1).join('')
     }
     return message
   }).join('')
@@ -128,7 +144,7 @@ function splitFileChunks(text: string): { chunks: string[], isGitDiff: boolean }
     else if (start !== undefined) {
       const header = HUNK_HEADER_RE.exec(line)
       if (header)
-        i = hunkEnd(lines, i + 1, header) - 1
+        i = readHunkBody(lines, i + 1, header).end - 1
     }
   }
   // Keep the raw file chunk, including its final line ending, for existing content hashes.
@@ -151,7 +167,7 @@ function parseHunkSection(lines: string[], posix = false): HunkSection {
         boundedDifferently = true
       continue
     }
-    const end = hunkEnd(lines, i + 1, match)
+    const { end } = readHunkBody(lines, i + 1, match)
     const body = lines.slice(i + 1, end)
     // Older imports split even within a POSIX hunk at "--- " and trimmed
     // trailing blank context lines from each hunk.

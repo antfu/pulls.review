@@ -130,7 +130,8 @@ describe('parsePatch', () => {
       'An earlier suggestion was:',
       '---',
       ' example.txt | 2 +-',
-      ' 1 file changed, 1 insertion(+), 1 deletion(-)',
+      ' omitted.txt | 1 +',
+      ' 2 files changed, 2 insertions(+), 1 deletion(-)',
       '',
       'diff --git a/example.txt b/example.txt',
       '--- a/example.txt',
@@ -154,6 +155,33 @@ describe('parsePatch', () => {
     const files = await parsePatch(patch)
     expect(files.map(f => [f.path, f.additions, f.deletions])).toEqual([['note.txt', 1, 0]])
     expect(files[0]!.hunks[0]!.patch).toBe(' first\n+second')
+  })
+
+  it('keeps a real hunk whose trailing lines look like another mail diffstat', async () => {
+    const first = ['@@ -1,4 +1,3 @@', '---', ' b | 1 +', ' 1 file changed, 1 insertion(+)', ''].join('\n')
+    const patch = [
+      'From 1234567 Mon Sep 17 00:00:00 2001',
+      'Subject: [PATCH] update a and b',
+      '',
+      '---',
+      ' a | 1 -',
+      ' b | 1 +',
+      ' 2 files changed, 1 insertion(+), 1 deletion(-)',
+      '',
+      'diff --git a/a b/a',
+      '--- a/a',
+      '+++ b/a',
+      first,
+      'diff --git a/b b/b',
+      '--- a/b',
+      '+++ b/b',
+      '@@ -0,0 +1 @@',
+      '+actual',
+      '',
+    ].join('\n')
+    const files = await parsePatch(patch)
+    expect(files.map(file => [file.path, file.additions, file.deletions])).toEqual([['a', 0, 1], ['b', 1, 0]])
+    expect(files[0]!.hunks[0]!.patch).toBe(first.slice(first.indexOf('\n') + 1))
   })
 
   it('ignores recursive diff command lines between files', async () => {
