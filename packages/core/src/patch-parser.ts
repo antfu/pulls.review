@@ -97,19 +97,23 @@ function endsInCompleteHunk(part: string, separator: number): boolean {
   return complete && end === lines.length - 1
 }
 
-// Git lists files in patch order. Only compare plain names: a diffstat can
-// shorten paths, combine rename paths, or omit entries when limited in size.
-function contradictsStatPaths(stat: string, parts: string[], firstFile: number): boolean {
-  const entries = [...stat.matchAll(/^ ([^|\n]+)\| +(?:\d+|Bin\b)/gm)]
+// Git lists files in patch order. Names may be shortened or combined for
+// renames. The number beside a text file is exact even when its graph is scaled.
+function contradictsDiffstat(stat: string, parts: string[], firstFile: number): boolean {
+  const entries = [...stat.matchAll(/^ (.+) \| +(\d+|Bin)\b(.*)$/gm)]
   if (entries.length !== parts.length - firstFile)
     return false
   return entries.some((entry, offset) => {
     const name = entry[1]!.trimEnd()
-    if (!/^[\w./-]+$/.test(name) || name.startsWith('...'))
+    const file = parseGitChunk(parts[firstFile + offset]!)
+    if (file.path && !name.startsWith('...') && !name.includes(' => ') && unquoteGitPath(name) !== file.path.trimEnd())
+      return true
+    if (entry[2] === 'Bin' || file.isBinary)
       return false
-    const part = parts[firstFile + offset]!
-    const path = GIT_DIFF_HEADER_RE.exec(part.split('\n', 1)[0]!)?.[1]
-    return path !== undefined && path !== name
+    const { additions, deletions } = countChanges(file.hunks)
+    return Number(entry[2]) !== additions + deletions
+      || (entry[3]!.includes('+') && additions === 0)
+      || (entry[3]!.includes('-') && deletions === 0)
   })
 }
 
@@ -133,7 +137,7 @@ function stripQuotedMailDiffs(text: string): string {
       const count = /^ (\d+) files? changed\b/m.exec(stat)
       if (count && Number(count[1]) !== parts.length - i - 1)
         continue
-      if (possibleHunkTail && contradictsStatPaths(stat, parts, i + 1))
+      if (possibleHunkTail && contradictsDiffstat(stat, parts, i + 1))
         continue
       firstFile = i + 1
       // A clipped quote can consume the real separator exactly. Prefer an

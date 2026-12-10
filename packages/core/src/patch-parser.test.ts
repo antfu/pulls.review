@@ -158,6 +158,10 @@ describe('parsePatch', () => {
     expect(files[0]!.hunks[0]!.patch).toBe(' first\n+second')
     const withoutQuotedStat = patch.slice(0, patch.indexOf('---\n')) + patch.slice(patch.indexOf('diff --git '))
     expect((await parsePatch(withoutQuotedStat)).map(f => f.path)).toEqual(['note.txt'])
+    const spacedName = patch.replace('omitted.txt', 'omitted file.txt').replace('2 +-', '1 -')
+    expect((await parsePatch(spacedName)).map(f => f.path)).toEqual(['note.txt'])
+    const sameNames = patch.replace('omitted.txt', 'note.txt')
+    expect((await parsePatch(sameNames)).map(f => f.path)).toEqual(['note.txt'])
   })
 
   it('keeps a real hunk whose trailing lines look like another mail diffstat', async () => {
