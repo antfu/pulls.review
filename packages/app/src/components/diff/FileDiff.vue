@@ -7,6 +7,7 @@ import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayFilePath from '@antfu/design/components/Display/DisplayFilePath.vue'
 import { FileDiff as PierreFileDiff, VirtualizedFileDiff } from '@pierre/diffs'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { useIntersectionObserver } from '@vueuse/core'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { autoFetchFullFile } from '../../state/auto-fetch-full-file'
@@ -60,8 +61,8 @@ const containerRef = useTemplateRef<HTMLDivElement>('container')
 // Standalone (stories) there's no `DiffsPage` providing it, so state stays local.
 const collapseState = inject(fileCollapseKey, () => reactive(new Map<string, boolean>()), true)
 const collapsed = computed({
-  get: () => collapseState.get(props.file.sha) ?? (isReviewed.value || isNoisyFile(props.file.path)),
-  set: value => collapseState.set(props.file.sha, value),
+  get: () => collapseState.get(fileReviewKey(props.file)) ?? (isReviewed.value || isNoisyFile(props.file.path)),
+  set: value => collapseState.set(fileReviewKey(props.file), value),
 })
 let instance: PierreFileDiff | undefined
 
@@ -402,7 +403,7 @@ watch(isReviewed, (value) => {
 const headerRef = useTemplateRef<HTMLElement>('header')
 watch(collapsed, (value) => {
   const root = headerRef.value?.getRootNode() as ParentNode | undefined
-  const marker = value ? root?.querySelector(`[data-file-start="${props.file.sha}"]`) : undefined
+  const marker = value ? root?.querySelector(`[data-file-start="${fileReviewKey(props.file)}"]`) : undefined
   if (!marker)
     return
   const margin = Number.parseFloat(getComputedStyle(marker).scrollMarginTop) || 0
@@ -455,7 +456,7 @@ defineExpose({
           class="btn-action-sm my--1 cursor-pointer select-none"
           :class="reviewToggleClass"
         >
-          <ReviewCheckbox :status="status" @update="store.setReviewed([file.sha], $event)" />
+          <ReviewCheckbox :status="status" @update="store.setReviewed([fileReviewKey(file)], $event)" />
           <span>{{ $t('file.reviewed') }}</span>
         </label>
         <ActionIconButton
@@ -473,7 +474,7 @@ defineExpose({
         <span class="i-ph:warning-circle-duotone shrink-0" aria-hidden="true" />
         {{ $t('file.changedSinceReviewed') }}
       </span>
-      <ActionButton size="sm" @click="store.setReviewed([file.sha], true)">
+      <ActionButton size="sm" @click="store.setReviewed([fileReviewKey(file)], true)">
         {{ $t('file.markReviewed') }}
       </ActionButton>
     </div>

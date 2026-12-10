@@ -5,6 +5,7 @@ import type { ResolvedGroupWithChildren } from './group-utils'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { Markdown } from '@comark/vue'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { computed, inject, nextTick, reactive, ref } from 'vue'
 import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
@@ -44,7 +45,7 @@ const totalAdded = computed(() => stats.value.added)
 const totalDeleted = computed(() => stats.value.deleted)
 const reviewedCount = computed(() => {
   const files = [...props.group.files, ...props.group.children.flatMap(child => child.files)]
-  return files.filter(file => props.store.reviewed.has(file.sha)).length
+  return files.filter(file => props.store.reviewed.has(fileReviewKey(file))).length
 })
 
 // Each child group collapses independently of its parent and of its siblings.
@@ -272,11 +273,11 @@ function navigateToFile(sha: string) {
           />
         </div>
         <template v-if="!collapsed">
-          <template v-for="file of group.files" :key="file.sha">
+          <template v-for="file of group.files" :key="fileReviewKey(file)">
             <!-- Non-sticky anchor for scroll-spy (DiffsPage) and jump-to-file: the file header is sticky, so its own rect stays put once stuck. -->
-            <div :data-file-start="file.sha" class="scroll-mt-[var(--diffs-header-height)]" />
+            <div :data-file-start="fileReviewKey(file)" class="scroll-mt-[var(--diffs-header-height)]" />
             <FileDiff
-              :ref="el => setFileDiffRef(file.sha, el as InstanceType<typeof FileDiff> | null)"
+              :ref="el => setFileDiffRef(fileReviewKey(file), el as InstanceType<typeof FileDiff> | null)"
               :store="store"
               :file="file"
               :notes="group.notes.get(file.sha)"

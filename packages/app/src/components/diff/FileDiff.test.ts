@@ -1,10 +1,11 @@
 import type { FileChange } from '@pulls.review/core/types'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { i18n } from '../../i18n'
 import { autoFetchFullFile } from '../../state/auto-fetch-full-file'
 import { createMockDiffsStore } from '../../stores/mock-diffs-store'
+import { fileCollapseKey } from './file-collapse'
 import FileDiff from './FileDiff.vue'
 
 const pierreOptionsCalls: Array<Record<string, unknown>> = []
@@ -139,6 +140,20 @@ describe('collapsing on review', () => {
     await flushPromises()
     return marker
   }
+
+  it('keeps an unreviewed file expanded when another occurrence of its blob is marked', async (ctx) => {
+    const store = createMockDiffsStore({})
+    const global = { plugins: [i18n], provide: { [fileCollapseKey]: reactive(new Map<string, boolean>()) } }
+    const first = mount(FileDiff, { props: { store, file }, global })
+    ctx.onTestFinished(() => first.unmount())
+    const corrected = { ...file, path: 'other.ts', reviewKey: 'paste:other' }
+    wrapper = mount(FileDiff, { props: { store, file: corrected }, global })
+    await first.get('[role="checkbox"]').trigger('click')
+    await flushPromises()
+    expect(first.find('[aria-label="Expand file"]').exists()).toBe(true)
+    expect(wrapper.get('[role="checkbox"]').attributes('aria-checked')).toBe('false')
+    expect(wrapper.find('[aria-label="Collapse file"]').exists()).toBe(true)
+  })
 
   it('pins a file scrolled past its start back to the top', async () => {
     const marker = await markReviewedWithMarkerAt(-2000)
