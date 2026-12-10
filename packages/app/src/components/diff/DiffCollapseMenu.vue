@@ -3,6 +3,7 @@ import type { FileChange } from '@pulls.review/core/types'
 import type { DiffsStore } from '../../stores/types'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import OverlayDropdownItem from '@antfu/design/components/Overlay/OverlayDropdownItem.vue'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { DropdownMenuContent, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 import { computed, inject, ref, useTemplateRef } from 'vue'
 import { t } from '../../i18n'
@@ -39,7 +40,7 @@ const actions = [
 function run(action: typeof actions[number]) {
   for (const file of props.store.diff?.files ?? []) {
     if (action.applies(file))
-      collapseState.set(file.sha, action.collapse)
+      collapseState.set(fileReviewKey(file), action.collapse)
   }
   open.value = false
 }

@@ -54,8 +54,8 @@ const containerRef = useTemplateRef<HTMLDivElement>('container')
 // Standalone (stories) there's no `DiffsPage` providing it, so state stays local.
 const collapseState = inject(fileCollapseKey, () => reactive(new Map<string, boolean>()), true)
 const collapsed = computed({
-  get: () => collapseState.get(props.file.sha) ?? (isReviewed.value || isNoisyFile(props.file.path)),
-  set: value => collapseState.set(props.file.sha, value),
+  get: () => collapseState.get(fileReviewKey(props.file)) ?? (isReviewed.value || isNoisyFile(props.file.path)),
+  set: value => collapseState.set(fileReviewKey(props.file), value),
 })
 let instance: PierreFileDiff | undefined
 
