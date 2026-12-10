@@ -97,6 +97,22 @@ function endsInCompleteHunk(part: string, separator: number): boolean {
   return complete && end === lines.length - 1
 }
 
+// Git lists files in patch order. Only compare plain names: a diffstat can
+// shorten paths, combine rename paths, or omit entries when limited in size.
+function contradictsStatPaths(stat: string, parts: string[], firstFile: number): boolean {
+  const entries = [...stat.matchAll(/^ ([^|\n]+)\| +(?:\d+|Bin\b)/gm)]
+  if (entries.length !== parts.length - firstFile)
+    return false
+  return entries.some((entry, offset) => {
+    const name = entry[1]!.trimEnd()
+    if (!/^[\w./-]+$/.test(name) || name.startsWith('...'))
+      return false
+    const part = parts[firstFile + offset]!
+    const path = GIT_DIFF_HEADER_RE.exec(part.split('\n', 1)[0]!)?.[1]
+    return path !== undefined && path !== name
+  })
+}
+
 /** A message can quote both a diffstat and an incomplete selection of its files. */
 function stripQuotedMailDiffs(text: string): string {
   if (!text.startsWith('From ') || !MAIL_HEADER_RE.test(text))
@@ -104,22 +120,30 @@ function stripQuotedMailDiffs(text: string): string {
 
   return text.split(/(?=^From [\da-f]+ Mon Sep 17 00:00:00 2001$)/m).map((message) => {
     const parts = message.split(GIT_FILE_BOUNDARY)
+    let firstFile = 1
+    let possibleHunkTail = false
     for (let i = parts.length - 2; i >= 0; i--) {
       const part = parts[i]!
       const separator = part.lastIndexOf('\n---\n')
       if (separator < 0)
         continue
       const stat = part.slice(separator + 5)
-      if (!/^(?: [^\n]*\n)+\n$/.test(stat) || endsInCompleteHunk(part, separator))
+      if (!/^(?: [^\n]*\n)+\n$/.test(stat))
         continue
       const count = /^ (\d+) files? changed\b/m.exec(stat)
       if (count && Number(count[1]) !== parts.length - i - 1)
         continue
-      // Use the last envelope consistent with the actual files. Preserve the
-      // original prefix for the previous file's legacy content hash.
-      return parts[0] + parts.slice(i + 1).join('')
+      if (possibleHunkTail && contradictsStatPaths(stat, parts, i + 1))
+        continue
+      firstFile = i + 1
+      // A clipped quote can consume the real separator exactly. Prefer an
+      // earlier consistent envelope only if these lines could be patch data.
+      possibleHunkTail = endsInCompleteHunk(part, separator)
+      if (!possibleHunkTail)
+        break
     }
-    return message
+    // Preserve the original prefix for the previous file's legacy content hash.
+    return parts[0] + parts.slice(firstFile).join('')
   }).join('')
 }
 

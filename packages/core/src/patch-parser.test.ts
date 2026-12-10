@@ -122,6 +122,7 @@ describe('parsePatch', () => {
   it.each([
     ['complete', '@@ -1 +1 @@', '-old', '+example'],
     ['truncated', '@@ -1,5 +1,3 @@', ' line'],
+    ['truncated to exactly fit the following diffstat', '@@ -1,5 +1,4 @@', ' line'],
   ])('excludes a %s quoted hunk, the mail envelope and the signature', async (_name, ...quote) => {
     const patch = [
       'From 1234567 Mon Sep 17 00:00:00 2001',
@@ -155,6 +156,8 @@ describe('parsePatch', () => {
     const files = await parsePatch(patch)
     expect(files.map(f => [f.path, f.additions, f.deletions])).toEqual([['note.txt', 1, 0]])
     expect(files[0]!.hunks[0]!.patch).toBe(' first\n+second')
+    const withoutQuotedStat = patch.slice(0, patch.indexOf('---\n')) + patch.slice(patch.indexOf('diff --git '))
+    expect((await parsePatch(withoutQuotedStat)).map(f => f.path)).toEqual(['note.txt'])
   })
 
   it('keeps a real hunk whose trailing lines look like another mail diffstat', async () => {
