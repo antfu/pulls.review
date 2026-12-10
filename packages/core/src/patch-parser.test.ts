@@ -158,10 +158,38 @@ describe('parsePatch', () => {
     expect(files[0]!.hunks[0]!.patch).toBe(' first\n+second')
     const withoutQuotedStat = patch.slice(0, patch.indexOf('---\n')) + patch.slice(patch.indexOf('diff --git '))
     expect((await parsePatch(withoutQuotedStat)).map(f => f.path)).toEqual(['note.txt'])
-    const spacedName = patch.replace('omitted.txt', 'omitted file.txt').replace('2 +-', '1 -')
+    const spacedName = patch.replace('omitted.txt', 'omitted file.txt').replace('2 +-', '1 -').replace('2 insertions(+)', '1 insertion(+)')
     expect((await parsePatch(spacedName)).map(f => f.path)).toEqual(['note.txt'])
     const sameNames = patch.replace('omitted.txt', 'note.txt')
     expect((await parsePatch(sameNames)).map(f => f.path)).toEqual(['note.txt'])
+  })
+
+  it('checks insertion and deletion totals when two diffstats name the same files', async () => {
+    const prefix = [
+      'From 1234567 Mon Sep 17 00:00:00 2001',
+      'Subject: [PATCH] update note',
+      '',
+      '---',
+      ' example.txt | 1 -',
+      ' note.txt | 2 ++',
+      ' 2 files changed, 2 insertions(+), 1 deletion(-)',
+      '',
+    ].join('\n')
+    const diff = [
+      'diff --git a/example.txt b/example.txt',
+      '@@ -1,5 +1,4 @@',
+      ' line',
+      '---',
+      ' note.txt | 2 +-',
+      ' 1 file changed, 1 insertion(+), 1 deletion(-)',
+      '',
+      'diff --git a/note.txt b/note.txt',
+      '@@ -1 +1 @@',
+      '-old',
+      '+new',
+      '',
+    ].join('\n')
+    expect((await parsePatch(`${prefix}\n${diff}`)).map(file => file.path)).toEqual(['note.txt'])
   })
 
   it('keeps a real hunk whose trailing lines look like another mail diffstat', async () => {

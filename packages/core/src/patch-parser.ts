@@ -101,19 +101,28 @@ function endsInCompleteHunk(part: string, separator: number): boolean {
 // renames. The number beside a text file is exact even when its graph is scaled.
 function contradictsDiffstat(stat: string, parts: string[], firstFile: number): boolean {
   const entries = [...stat.matchAll(/^ (.+) \| +(\d+|Bin)\b(.*)$/gm)]
-  if (entries.length !== parts.length - firstFile)
-    return false
-  return entries.some((entry, offset) => {
+  const files = parts.slice(firstFile).map(part => {
+    const file = parseGitChunk(part)
+    return { ...file, ...countChanges(file.hunks) }
+  })
+  const summary = /^ \d+ files? changed(?:, (\d+) insertions?\(\+\))?(?:, (\d+) deletions?\(-\))?$/m.exec(stat)
+  if (summary) {
+    const inserted = files.reduce((total, file) => total + file.additions, 0)
+    const deleted = files.reduce((total, file) => total + file.deletions, 0)
+    if (Number(summary[1] ?? 0) !== inserted || Number(summary[2] ?? 0) !== deleted)
+      return true
+  }
+  return entries.length === files.length && entries.some((entry, offset) => {
     const name = entry[1]!.trimEnd()
-    const file = parseGitChunk(parts[firstFile + offset]!)
+    const file = files[offset]!
     if (file.path && !name.startsWith('...') && !name.includes(' => ') && unquoteGitPath(name) !== file.path.trimEnd())
       return true
     if (entry[2] === 'Bin' || file.isBinary)
-      return false
-    const { additions, deletions } = countChanges(file.hunks)
-    return Number(entry[2]) !== additions + deletions
-      || (entry[3]!.includes('+') && additions === 0)
-      || (entry[3]!.includes('-') && deletions === 0)
+      return (entry[2] === 'Bin') !== file.isBinary
+    const graph = entry[3]!.trim()
+    const plus = graph.lastIndexOf('+') + 1
+    return Number(entry[2]) !== file.additions + file.deletions
+      || plus > file.additions || graph.length - plus > file.deletions
   })
 }
 
