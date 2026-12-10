@@ -41,7 +41,9 @@ function restoreReviewKeys(files: FileChange[], previous: DiffsPayload, scope: s
       continue
     for (const [i, file] of group.entries()) {
       const counterpart = old.length === group.length ? old[i] : undefined
-      if (counterpart && (group.length === 1 || counterpart.sha === file.sha)) {
+      // Version one already distinguished corrected occurrences. In the same
+      // input their order survives, even when an index-less file's raw hash changes.
+      if (counterpart && (previous.cacheVersion === 1 || group.length === 1 || counterpart.sha === file.sha)) {
         inherited.set(file, fileReviewKey(counterpart))
       }
       else if (old.every(candidate => fileReviewKey(candidate) === file.sha)) {

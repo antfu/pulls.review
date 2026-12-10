@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { computeContentHash } from '../../patch-parser'
+import { fileReviewKey } from '../../types/diff'
 import { createPasteSource } from './index'
 
 const PATCH_TEXT = `diff --git a/README.md b/README.md
@@ -64,6 +66,26 @@ describe('paste source', () => {
     }
     const refreshed = await source.fetch(previous)
     expect(refreshed.files.map(file => [file.path, file.reviewKey])).toEqual([['README.md', 'old-real-mark']])
+  })
+
+  it('carries both version-one marks through two mode changes of the same file', async () => {
+    const header = 'From abcd123 Mon Sep 17 00:00:00 2001\nSubject: [PATCH] mode\n\n'
+    const stat = '---\n a | 0\n 1 file changed, 0 insertions(+), 0 deletions(-)\n\n'
+    const change = (from: string, to: string) => `diff --git a/a b/a\nold mode ${from}\nnew mode ${to}\n`
+    const first = change('100644', '100755')
+    const second = change('100755', '100644')
+    const source = createPasteSource(header + stat + first + header + stat + second)
+    const current = await source.fetch()
+    const previous = {
+      ...current,
+      cacheVersion: 1,
+      files: [
+        { ...current.files[0]!, sha: await computeContentHash(`${first}${header.split('\n')[0]}\n`) },
+        current.files[1]!,
+      ],
+    }
+    expect(previous.files[0]!.sha).not.toBe(current.files[0]!.sha)
+    expect((await source.fetch(previous)).files.map(fileReviewKey)).toEqual(previous.files.map(fileReviewKey))
   })
 
   it('uses a supplied title when given', async () => {
