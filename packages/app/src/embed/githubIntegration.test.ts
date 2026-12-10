@@ -1,15 +1,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { hijackReviewLinks, keepToggleTab, PANEL_OPEN_CLASS, parseReviewLink, setPanelOpenWidth, syncToggleTab, watchLocation } from './githubIntegration'
+import {
+  hijackReviewLinks,
+  keepToggleTab,
+  mountTabPanel,
+  PANEL_OPEN_CLASS,
+  parseReviewLink,
+  setPanelOpenWidth,
+  syncToggleTab,
+  TAB_ACTIVE_CLASS,
+  TAB_PANEL_ID,
+  unmountTabPanel,
+  watchLocation,
+} from './githubIntegration'
 
 const pr = { owner: 'antfu', repo: 'pulls.review', number: '38' }
 
 afterEach(() => {
   document.body.innerHTML = ''
   setPanelOpenWidth(undefined)
+  unmountTabPanel()
 })
 
 function renderTabBar() {
-  document.body.innerHTML = `<nav><a class="TabNavLink" href="/antfu/pulls.review/pull/38/files" id="prs-files-anchor-tab">Files changed</a></nav>`
+  document.body.innerHTML = `<nav><a aria-current="page" class="TabNavLink selected__abc" href="/antfu/pulls.review/pull/38">Conversation</a><a class="TabNavLink" href="/antfu/pulls.review/pull/38/files" id="prs-files-anchor-tab">Files changed</a></nav>`
 }
 
 describe('toggle tab', () => {
@@ -42,6 +55,89 @@ describe('toggle tab', () => {
     syncToggleTab({ label: 'Review Changes', hasSharedResult: false, sharedResultTitle: '' }, vi.fn())
     expect(document.getElementById('diffs-toggle-tab')).toBeNull()
   })
+
+  it('strips selected classes from "Files changed", reflects active state, and deactivates on sibling tab clicks', () => {
+    document.body.innerHTML = `
+      <nav>
+        <a id="conv-tab" href="/antfu/pulls.review/pull/38"><span>Conversation</span></a>
+        <a class="TabNavLink selected__NLIm71 selected" href="/antfu/pulls.review/pull/38/files" id="prs-files-anchor-tab">Files changed</a>
+      </nav>
+    `
+    const onSelect = vi.fn()
+    const onDeactivate = vi.fn()
+
+    syncToggleTab({ label: 'Review Changes', active: true, hasSharedResult: false, sharedResultTitle: '' }, onSelect, onDeactivate)
+    const button = document.getElementById('diffs-toggle-tab')!
+
+    expect(button.className).toBe('TabNavLink')
+    expect(button.getAttribute('aria-current')).toBe('page')
+
+    // Clicking our own tab selects it, without firing deactivate.
+    button.click()
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(onDeactivate).not.toHaveBeenCalled()
+
+    // Opening a sibling tab in a new browser tab (Cmd/Ctrl-click) keeps our tab active.
+    const convSpan = document.querySelector('#conv-tab span')!
+    convSpan.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, metaKey: true }))
+    expect(onDeactivate).not.toHaveBeenCalled()
+
+    // Normal click on a sibling tab deactivates our tab.
+    convSpan.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
+    expect(onDeactivate).toHaveBeenCalledOnce()
+
+    syncToggleTab({ label: 'Review Changes', active: false, hasSharedResult: false, sharedResultTitle: '' }, onSelect, onDeactivate)
+    expect(button.hasAttribute('aria-current')).toBe(false)
+  })
+})
+
+describe('tab panel mount', () => {
+  it('mounts inline inside GitHub SplitPageLayout and cleans up on unmount', () => {
+    document.body.innerHTML = `
+      <div id="diff-comparison-viewer-container">
+        <div class="wrapper">
+          <header data-component="SplitPageLayout.Header">
+            <nav><a id="prs-files-anchor-tab" href="/antfu/pulls.review/pull/38/files">Files changed</a></nav>
+          </header>
+          <div id="gh-tab-content">Conversation timeline</div>
+        </div>
+      </div>
+    `
+    const mount = mountTabPanel(['.test { color: red; }'])!
+    expect(mount).toBeDefined()
+    expect(mount.host.id).toBe(TAB_PANEL_ID)
+    expect(mount.host.previousElementSibling?.getAttribute('data-component')).toBe('SplitPageLayout.Header')
+    expect(mount.shadowRoot.querySelector('style')?.textContent).toBe('.test { color: red; }')
+    expect(document.body.classList.contains(TAB_ACTIVE_CLASS)).toBe(true)
+    // Pure CSS hides GitHub's React content sibling; its attributes stay untouched.
+    expect(document.getElementById('gh-tab-content')!.hasAttribute('data-pulls-review-tab-hidden')).toBe(false)
+
+    unmountTabPanel()
+    expect(document.body.classList.contains(TAB_ACTIVE_CLASS)).toBe(false)
+    expect(document.getElementById(TAB_PANEL_ID)).toBeNull()
+  })
+
+  it('hides fallback content siblings while leaving embed hosts intact, and reuses an existing mount', () => {
+    document.body.innerHTML = `
+      <nav id="tabs"><a id="prs-files-anchor-tab" href="/antfu/pulls.review/pull/38/files">Files changed</a></nav>
+      <div id="page">Conversation</div>
+      <div id="pulls-review-embed"></div>
+    `
+    const mount = mountTabPanel(['.a {}'])!
+    expect(mount.host.previousElementSibling?.id).toBe('tabs')
+    expect(document.getElementById('page')!.hasAttribute('data-pulls-review-tab-hidden')).toBe(true)
+    expect(document.getElementById('pulls-review-embed')!.hasAttribute('data-pulls-review-tab-hidden')).toBe(false)
+
+    // Re-attaching after detachment reuses the same ShadowRoot/container.
+    mount.host.remove()
+    const reattached = mountTabPanel(['.a {}'], mount)!
+    expect(reattached).toBe(mount)
+    expect(reattached.host.isConnected).toBe(true)
+
+    unmountTabPanel()
+    expect(document.getElementById('page')!.hasAttribute('data-pulls-review-tab-hidden')).toBe(false)
+    expect(document.getElementById(TAB_PANEL_ID)).toBeNull()
+  })
 })
 
 describe('keepToggleTab', () => {
@@ -73,6 +169,29 @@ describe('keepToggleTab', () => {
     document.body.append(document.createElement('div'))
     await settle()
     expect(document.getElementById('diffs-toggle-tab')).toBe(button)
+    stop()
+  })
+
+  it('re-syncs when the active inline tab panel disappears from the DOM', async () => {
+    document.body.innerHTML = `<nav><a id="prs-files-anchor-tab" href="/antfu/pulls.review/pull/38/files">Files changed</a></nav><div id="page"></div>`
+    let active = true
+    const onSync = vi.fn(() => {
+      syncToggleTab({ label: 'Review Changes', active, hasSharedResult: false, sharedResultTitle: '' }, vi.fn())
+      if (active && !document.getElementById(TAB_PANEL_ID))
+        mountTabPanel([])
+    })
+    onSync()
+    const stop = keepToggleTab(onSync, () => active)
+
+    document.getElementById(TAB_PANEL_ID)!.remove()
+    await settle()
+    expect(onSync).toHaveBeenCalledTimes(2)
+    expect(document.getElementById(TAB_PANEL_ID)).not.toBeNull()
+
+    active = false
+    unmountTabPanel()
+    await settle()
+    expect(onSync).toHaveBeenCalledTimes(2)
     stop()
   })
 })

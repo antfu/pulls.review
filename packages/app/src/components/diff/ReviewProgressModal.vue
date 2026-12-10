@@ -65,13 +65,13 @@ function jumpTo(sha: string) {
         </ActionButton>
       </div>
       <ul class="flex flex-col text-sm">
-        <li v-for="{ file, status } in rows" :key="file.sha" class="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-hover">
+        <li v-for="{ file, status } in rows" :key="fileReviewKey(file)" class="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-hover">
           <ReviewCheckbox
             :status="status"
             :aria-label="$t('file.markReviewed')"
             @update="store.setReviewed([fileReviewKey(file)], $event)"
           />
-          <button type="button" class="min-w-0 flex-1 text-left" @click="jumpTo(file.sha)">
+          <button type="button" class="min-w-0 flex-1 text-left" @click="jumpTo(fileReviewKey(file))">
             <DisplayFilePath :path="file.path" class="min-w-0" />
           </button>
           <span

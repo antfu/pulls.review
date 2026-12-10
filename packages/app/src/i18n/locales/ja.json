@@ -230,9 +230,12 @@
     "critical": "慎重にレビュー"
   },
   "file": {
+    "files": "ファイル",
+    "openFileTree": "ファイルツリーを開く",
     "layoutTree": "ファイルをツリーで表示",
     "layoutList": "ファイルをリストで表示",
     "markReviewed": "レビュー済みにする",
+    "reviewed": "レビュー済み",
     "markFolderReviewed": "{name} 内のすべてのファイルをレビュー済みにする",
     "changedSinceReviewed": "このファイルはレビュー済みでしたが、その後のコミットで変更されました",
     "resolved": "{n} 件解決済み",
@@ -379,7 +382,8 @@
       "description": "モデルプロバイダーを設定すると AI 生成の要約が有効になります。このブラウザにのみ保存され、選択したプロバイダーにのみ送信されます。",
       "provider": "プロバイダー",
       "baseUrl": "Base URL",
-      "baseUrlDescription": "OpenAI 互換の chat completions エンドポイント（OpenAI 本体、ローカルサーバーなど）。",
+      "baseUrlDescription": "API のベース URL（例: https://api.openai.com/v1）。",
+      "openaiProtocol": "API プロトコル",
       "apiKey": "API キー",
       "gatewayHint": "{link} のトークン。1 つのトークンで対応するすべてのベンダーにアクセスできます。",
       "anthropicHint": "{link}。このブラウザから直接呼び出します（gateway なし）。",

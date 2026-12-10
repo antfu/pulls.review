@@ -9,20 +9,22 @@ import FormCheckbox from '@antfu/design/components/Form/FormCheckbox.vue'
 import { Markdown } from '@comark/vue'
 import mermaid from '@comark/vue/plugins/mermaid'
 import { Virtualizer } from '@pierre/diffs'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { useElementBounding, useElementSize, useEventListener } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
+import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
 import { autoRefresh } from '../../state/auto-refresh'
 import { CHAT_PANEL_DOCK_MIN_WIDTH } from '../../state/chat-panel'
 import { GROUP_SIDEBAR_MAX_RATIO, GROUP_SIDEBAR_MIN_WIDTH, groupSidebarWidth, isWide, showGroupSidebar } from '../../state/group-nav'
-import { scrollBehavior } from '../../state/smooth-scroll'
 import { chatDraftKey } from '../chat/chat-quotes'
 import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
 import { diffVirtualizerKey } from './diff-virtualizer'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupSidebar from './DiffGroupSidebar.vue'
 import DiffsHeader from './DiffsHeader.vue'
-import { fileCollapseKey } from './file-collapse'
+import { fileCollapseKey, groupCollapseKey } from './file-collapse'
+import FileTreeDrawer from './FileTreeDrawer.vue'
 import ReviewSummaries from './ReviewSummaries.vue'
 import SharedAnalysisBanner from './SharedAnalysisBanner.vue'
 
@@ -30,6 +32,8 @@ const props = defineProps<{
   document?: Document | ShadowRoot
   store?: DiffsStore
   commitNav?: CommitNav
+  /** Scroll via the browser window even when mounted inside a ShadowRoot (full-tab embed mode). */
+  windowScroll?: boolean
 }>()
 
 // Compile-time: with LLM support off `store.llm` is never set, so the widget is dead code.
@@ -58,56 +62,65 @@ const groups = computed(() => props.store?.groups ?? [])
 // watches `root.firstElementChild` for scroll-height changes, hence the single inner
 // wrapper. `FileDiff`s mount first and connect early; the virtualizer queues them until `setup()`.
 const virtualizer = new Virtualizer()
+const fileCollapse = reactive(new Map<string, boolean>())
+// Each DiffGroup (and subgroup) collapses itself - all expanded by default.
+const collapsedGroups = reactive(new Set<string>())
 provide(diffVirtualizerKey, virtualizer)
-provide(fileCollapseKey, reactive(new Map<string, boolean>()))
+provide(fileCollapseKey, fileCollapse)
+provide(groupCollapseKey, collapsedGroups)
 const chatDraft = reactive<ChatDraft>({ open: false, quotes: [] })
 provide(chatDraftKey, chatDraft)
 const rootEl = useTemplateRef<HTMLElement>('root')
 onMounted(() => {
-  virtualizer.setup(props.document && !(props.document instanceof Document) ? rootEl.value! : document)
+  // Read from the DOM, not `props.document`: the embed derives its shadow root from a
+  // template ref that is only set after this mounts, so the prop is still the window's
+  // document here, and a window-mode virtualizer never sees the drawer scroll.
+  // In full-tab embed mode (`windowScroll`), the browser window scrolls the whole page
+  // even though this component still lives inside a ShadowRoot.
+  const root = rootEl.value!
+  virtualizer.setup(!props.windowScroll && root.getRootNode() instanceof ShadowRoot ? root : document)
 })
 onBeforeUnmount(() => virtualizer.cleanUp())
 
-// Each DiffGroup collapses itself (both its tree and its diffs together) - all
-// expanded by default.
-const collapsedGroups = ref(new Set<string>())
 function toggleGroup(key: string) {
-  const next = new Set(collapsedGroups.value)
-  if (next.has(key))
-    next.delete(key)
+  if (collapsedGroups.has(key))
+    collapsedGroups.delete(key)
   else
-    next.add(key)
-  collapsedGroups.value = next
+    collapsedGroups.add(key)
 }
 
+const fileDrawerOpen = ref(false)
+watch(isWide, (wide) => {
+  if (wide)
+    fileDrawerOpen.value = false
+})
+
+const totalFiles = computed(() => diff.value?.files.length ?? 0)
+const reviewedCount = computed(() => {
+  const store = props.store
+  if (!store || !diff.value)
+    return 0
+  return diff.value.files.filter(file => store.reviewed.has(fileReviewKey(file))).length
+})
+
 // `scroll` doesn't bubble, but a capture-phase listener still sees it on the way down
-// regardless - attaching on `props.document` (the embed's shadow root, where the actual
-// scrolling element is a descendant `overflow-auto` div) or the real `document` (the
-// main site, where the page itself scrolls) both work the same way.
+// regardless - attaching on `props.document` (the embed drawer's shadow root, where the
+// actual scrolling element is a descendant `overflow-auto` div) or the real `document`
+// (the main site and full-tab embed mode, where the page itself scrolls) both work the same way.
 const scrollY = ref(0)
-// Where the current downward run started; any upward scroll restarts it.
-let scrollDownFrom = 0
-const scrolledDownBy = ref(0)
-useEventListener(() => props.document ?? document, 'scroll', (event) => {
+useEventListener(() => props.windowScroll ? document : (props.document ?? document), 'scroll', (event) => {
   const y = event.target instanceof Element ? event.target.scrollTop : window.scrollY
-  if (y < scrollY.value)
-    scrollDownFrom = y
-  scrolledDownBy.value = y - scrollDownFrom
   scrollY.value = y
   updateVisibleGroups()
   updateVisibleFiles()
 }, { capture: true })
 
-// The sticky DiffsHeader's height drives every sticky offset below it: its real,
-// measured height is published as the `--diffs-header-height` CSS variable on the root
-// (DiffGroup asides and section scroll-margins read it) and reused here so a group only
-// counts as "visible" once it's scrolled past the header, not merely past the viewport top.
-const headerRef = useTemplateRef<{ $el: HTMLElement }>('header')
-const { height: headerHeight } = useElementBounding(() => headerRef.value?.$el)
-// Below `lg` the header eats a big share of the screen, so it slides away after a long
-// scroll down and comes back on any scroll up. Sticky offsets then collapse to the top.
-const headerHidden = computed(() => !isWide.value && scrolledDownBy.value > 300)
-const headerOffset = computed(() => headerHidden.value ? 0 : headerHeight.value)
+// The sticky bar's height drives every sticky offset below it: its real, measured height
+// is published as the `--diffs-header-height` CSS variable on the root (DiffGroup asides
+// and section scroll-margins read it) and reused here so a group only counts as "visible"
+// once it's scrolled past the sticky bar, not merely past the viewport top.
+const headerRef = useTemplateRef<InstanceType<typeof DiffsHeader>>('header')
+const { height: headerHeight } = useElementBounding(() => headerRef.value?.stickyEl)
 const DESCRIPTION_COLLAPSED_HEIGHT = 160
 const groupsVisable = ref<string[]>([])
 const descriptionId = useId()
@@ -128,7 +141,7 @@ function updateVisibleGroups() {
     if (!el)
       return false
     const rect = el.getBoundingClientRect()
-    return rect.bottom > headerOffset.value && rect.top < viewportHeight
+    return rect.bottom > headerHeight.value && rect.top < viewportHeight
   })
 }
 // Groups render async (v-for over `groups`), so the first measurement has to wait for
@@ -148,22 +161,35 @@ function updateVisibleFiles() {
     const bottom = next && next.parentElement === marker.parentElement
       ? next.getBoundingClientRect().top
       : marker.parentElement!.getBoundingClientRect().bottom
-    return bottom > headerOffset.value && top < viewportHeight
+    return bottom > headerHeight.value && top < viewportHeight
   }).map(marker => marker.dataset.fileStart!)
 }
 
-watch([groups, headerOffset], () => nextTick(() => {
+watch([groups, headerHeight], () => nextTick(() => {
   updateVisibleGroups()
   updateVisibleFiles()
 }), { immediate: true })
 
 function scrollToGroup(key: string) {
-  (props.document ?? document).getElementById(`group-${key}`)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+  collapsedGroups.delete(key)
+  nextTick(() => {
+    scrollToElement((props.document ?? document).getElementById(`group-${key}`))
+  })
+}
+
+function selectFileFromDrawer(sha: string, groupKey: string, parentKey?: string) {
+  if (parentKey)
+    collapsedGroups.delete(parentKey)
+  collapsedGroups.delete(groupKey)
+  fileCollapse.set(sha, false)
+  nextTick(() => {
+    scrollToFile(props.document ?? document, sha)
+  })
 }
 
 function selectDescription() {
   descriptionOpen.value = true
-  ;(props.document ?? document).getElementById(descriptionId)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+  scrollToElement((props.document ?? document).getElementById(descriptionId))
 }
 
 // Once dragged, the sidebar takes that width over its default `w-64` - capped, so the
@@ -186,7 +212,7 @@ const { resizing: resizingSidebar, onPointerDown: onSidebarResizeDown } = useDra
 
 const styles = computed(() => {
   return {
-    '--diffs-header-height': headerHeight.value ? `${headerOffset.value}px` : undefined,
+    '--diffs-header-height': headerHeight.value ? `${headerHeight.value}px` : undefined,
   }
 })
 
@@ -242,11 +268,39 @@ function refreshFromBanner() {
           :store="store!"
           :groups-visable="groupsVisable"
           :scroll-y="scrollY"
-          :hidden="headerHidden"
           :description-visible="descriptionVisible"
           :commit-nav="commitNav"
           @select-description="selectDescription"
+          @open-files="fileDrawerOpen = true"
         />
+
+        <FileTreeDrawer
+          v-if="!isWide"
+          v-model:open="fileDrawerOpen"
+          :document="document"
+          :store="store!"
+          :groups="groups"
+          :groups-visable="groupsVisable"
+          :files-visible="filesVisible"
+          :has-description="!!diff.description?.trim()"
+          :description-visible="descriptionVisible"
+          @select-group="scrollToGroup"
+          @select-file="selectFileFromDrawer"
+          @select-description="selectDescription"
+        />
+
+        <button
+          v-if="!isWide && !fileDrawerOpen"
+          type="button"
+          class="bg-base/95 fixed bottom-4 left-4 z-dropdown flex items-center gap-1.5 border border-base rounded-full px-3 py-2 text-xs color-base shadow-lg backdrop-blur-sm transition-colors hover:bg-active"
+          :aria-label="$t('file.openFileTree')"
+          :title="$t('file.openFileTree')"
+          @click="fileDrawerOpen = true"
+        >
+          <span class="i-ph:tree-view-duotone text-base" aria-hidden="true" />
+          <span>{{ $t('file.files') }}</span>
+          <span class="font-mono op-fade">{{ reviewedCount }}/{{ totalFiles }}</span>
+        </button>
 
         <!-- The sidebar sits at the viewport's left edge, outside the max-width column, so it doesn't narrow the diffs on wide screens. -->
         <div ref="sidebarRow" class="flex">

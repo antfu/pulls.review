@@ -46,7 +46,7 @@ function folderStatus(files: FileChange[]): 'reviewed' | 'partial' | 'unreviewed
 function rowClass(file: FileChange | undefined): string {
   if (!file)
     return ''
-  if (props.filesVisible.includes(file.sha))
+  if (props.filesVisible.includes(fileReviewKey(file)))
     return 'bg-active'
   return isTestFile(file.path) ? 'bg-green:8' : ''
 }
@@ -98,7 +98,7 @@ const virtualizer = useVirtualizer(computed(() => ({
             type="button"
             class="min-w-0 flex flex-1 items-center gap-1.5 text-left"
             :title="reviewStatus(store, row.row.file) === 'changed' ? $t('file.changedSinceReviewed') : undefined"
-            @click="emit('navigate', row.row.file.sha)"
+            @click="emit('navigate', fileReviewKey(row.row.file))"
           >
             <DisplayFilePath :path="row.row.name" :dim="layout === 'list'" class="min-w-0 flex-1" />
             <TestMark v-if="isTestFile(row.row.file.path)" class="text-sm" />

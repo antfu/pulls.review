@@ -1,7 +1,7 @@
 {
   "name": "pulls.review",
   "type": "module",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "description": "Review local git changes - the working tree, a commit or any range - grouped and summarized in the browser.",
   "author": "Anthony Fu <hi@antfu.me>",
   "license": "MIT",

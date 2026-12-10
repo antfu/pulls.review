@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { smoothScroll } from '../state/smooth-scroll'
-import { scrollToFile } from './scrollToFile'
+import { scrollToElement, scrollToFile } from './scrollToFile'
 
 const fixtures: Array<{ settle: () => void }> = []
 
@@ -183,5 +183,43 @@ describe('scrollToFile', () => {
     second.setTop(400)
     fixture.scrollEnd()
     expect(second.marker.scrollIntoView).toHaveBeenCalledTimes(1)
+  })
+
+  it('re-aims window-scrolled shadow roots on document scrollend', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = host.attachShadow({ mode: 'open' })
+    const marker = document.createElement('div')
+    marker.dataset.fileStart = 'tab-file'
+    marker.style.scrollMarginTop = '24px'
+    let markerTop = 500
+    marker.getBoundingClientRect = () => new DOMRect(0, markerTop, 400, 200)
+    marker.scrollIntoView = vi.fn()
+    root.append(marker)
+
+    scrollToFile(root, 'tab-file')
+    expect(marker.scrollIntoView).toHaveBeenCalledTimes(1)
+
+    markerTop = 90
+    document.dispatchEvent(new Event('scrollend'))
+    expect(marker.scrollIntoView).toHaveBeenCalledTimes(2)
+
+    markerTop = 24
+    document.dispatchEvent(new Event('scrollend'))
+    markerTop = 200
+    document.dispatchEvent(new Event('scrollend'))
+    expect(marker.scrollIntoView).toHaveBeenCalledTimes(2)
+  })
+
+  it('falls back to instant scrolling for targets more than 3 viewports away', () => {
+    // Embed viewport height is 600px -> 3 viewports = 1800px; delta = 3000 - 160 - 24 = 2816px > 1800px.
+    const fixture = mountMarker({ embedded: true, top: 3000 })
+    scrollToElement(fixture.marker)
+    expect(fixture.marker.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' })
+
+    // Once close (within 3 viewports), follow-up correction smoothly glides into place.
+    fixture.setTop(260)
+    fixture.scrollEnd()
+    expect(fixture.marker.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' })
   })
 })

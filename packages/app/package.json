@@ -1,7 +1,7 @@
 {
   "name": "@pulls.review/app",
   "type": "module",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "private": true,
   "description": "Review pull requests with grouped, summarized, and beautiful diffs.",
   "author": "Anthony Fu <hi@antfu.me>",
@@ -36,7 +36,6 @@
     "@iconify-json/twemoji": "catalog:icons",
     "@pierre/diffs": "catalog:frontend",
     "@pierre/theming": "catalog:frontend",
-    "@shikijs/engine-javascript": "catalog:frontend",
     "@storybook/vue3-vite": "catalog:storybook",
     "@tanstack/vue-virtual": "catalog:frontend",
     "@types/node": "catalog:dev",

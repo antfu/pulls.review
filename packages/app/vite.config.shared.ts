@@ -11,12 +11,8 @@ export const coreAlias = [
 export const alias = [
   ...coreAlias,
   {
-    find: /^shiki\/wasm$/,
-    replacement: fileURLToPath(new URL('./src/embed/shiki-wasm-noop.ts', import.meta.url)),
-  },
-  {
-    find: /^shiki$/,
-    replacement: fileURLToPath(new URL('./src/embed/shiki-langs-embed.ts', import.meta.url)),
+    find: /^(?:shiki|@shikijs\/themes|@pierre\/theme)(?:\/.*)?$/,
+    replacement: fileURLToPath(new URL('./src/embed/shiki-noop.ts', import.meta.url)),
   },
 ]
 

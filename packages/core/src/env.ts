@@ -45,7 +45,11 @@ export function llmSettingsFromEnv(env: Env, flags: { provider?: string, model?:
       return { ...llm, gatewayToken: apiKey ?? llm.gatewayToken, gatewayModel: model ?? llm.gatewayModel }
     case 'anthropic':
       return { ...llm, anthropicApiKey: apiKey ?? llm.anthropicApiKey, anthropicModel: model ?? llm.anthropicModel }
-    case 'openai-compatible':
-      return { ...llm, openaiApiKey: apiKey ?? llm.openaiApiKey, openaiModel: model ?? llm.openaiModel }
+    case 'openai-compatible': {
+      const openaiProtocol = first(env.PULLS_REVIEW_OPENAI_PROTOCOL)
+      if (openaiProtocol !== undefined && openaiProtocol !== 'chat-completions' && openaiProtocol !== 'responses')
+        throw new Error('Invalid PULLS_REVIEW_OPENAI_PROTOCOL: expected "chat-completions" or "responses".')
+      return { ...llm, openaiApiKey: apiKey ?? llm.openaiApiKey, openaiModel: model ?? llm.openaiModel, openaiProtocol }
+    }
   }
 }

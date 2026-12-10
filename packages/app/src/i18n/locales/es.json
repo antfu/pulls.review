@@ -230,9 +230,12 @@
     "critical": "Revisar con cuidado"
   },
   "file": {
+    "files": "Archivos",
+    "openFileTree": "Abrir árbol de archivos",
     "layoutTree": "Mostrar archivos como árbol",
     "layoutList": "Mostrar archivos como lista",
     "markReviewed": "Marcar como revisado",
+    "reviewed": "Revisado",
     "markFolderReviewed": "Marcar todos los archivos de {name} como revisados",
     "changedSinceReviewed": "Este archivo ya fue revisado, pero cambió en commits posteriores",
     "resolved": "{n} resueltos",
@@ -379,7 +382,8 @@
       "description": "Configura un proveedor de modelos para habilitar resúmenes generados por IA. Se guarda solo en este navegador y se envía únicamente al proveedor que elijas.",
       "provider": "Proveedor",
       "baseUrl": "URL base",
-      "baseUrlDescription": "Cualquier endpoint de chat completions compatible con OpenAI (OpenAI, un servidor local, etc.).",
+      "baseUrlDescription": "La URL base de la API, por ejemplo https://api.openai.com/v1.",
+      "openaiProtocol": "Protocolo de la API",
       "apiKey": "API key",
       "gatewayHint": "Un token de {link}, que llega a cualquiera de sus proveedores compatibles con un solo token.",
       "anthropicHint": "Una {link}, llamada directamente desde este navegador (sin gateway).",

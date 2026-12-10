@@ -8,9 +8,15 @@ import { createMockDiffsStore } from '../../stores/mock-diffs-store'
 import { fileCollapseKey } from './file-collapse'
 import FileDiff from './FileDiff.vue'
 
+const pierreOptionsCalls: Array<Record<string, unknown>> = []
+
 vi.mock('@pierre/diffs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@pierre/diffs')>()
   class FileDiff {
+    constructor(options: Record<string, unknown>) {
+      pierreOptionsCalls.push(options)
+    }
+
     render() {}
     cleanUp() {}
     setOptions() {}
@@ -61,6 +67,7 @@ let previousAutoFetch: boolean
 
 beforeEach(() => {
   previousAutoFetch = autoFetchFullFile.value
+  pierreOptionsCalls.length = 0
   TestIntersectionObserver.instances = []
   vi.stubGlobal('IntersectionObserver', TestIntersectionObserver)
 })
@@ -143,9 +150,9 @@ describe('collapsing on review', () => {
     wrapper = mount(FileDiff, { props: { store, file: corrected }, global })
     await first.get('[role="checkbox"]').trigger('click')
     await flushPromises()
-    expect(first.get('[aria-label="Expand file"]').exists()).toBe(true)
+    expect(first.find('[aria-label="Expand file"]').exists()).toBe(true)
     expect(wrapper.get('[role="checkbox"]').attributes('aria-checked')).toBe('false')
-    expect(wrapper.get('[aria-label="Collapse file"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="Collapse file"]').exists()).toBe(true)
   })
 
   it('pins a file scrolled past its start back to the top', async () => {
@@ -156,5 +163,14 @@ describe('collapsing on review', () => {
   it('leaves the scroll alone when the file starts in view', async () => {
     const marker = await markReviewedWithMarkerAt(300)
     expect(marker.scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
+describe('syntax highlighter', () => {
+  it('uses @pierre/highlights', async () => {
+    const store = createMockDiffsStore({})
+    wrapper = mount(FileDiff, { props: { store, file }, global: { plugins: [i18n] } })
+    await nextTick()
+    expect(pierreOptionsCalls.at(-1)?.preferredHighlighter).toBe('highlights')
   })
 })

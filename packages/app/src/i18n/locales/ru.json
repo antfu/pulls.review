@@ -230,9 +230,12 @@
     "critical": "Проверьте внимательно"
   },
   "file": {
+    "files": "Файлы",
+    "openFileTree": "Открыть дерево файлов",
     "layoutTree": "Показать файлы деревом",
     "layoutList": "Показать файлы списком",
     "markReviewed": "Отметить как проверенный",
+    "reviewed": "Проверен",
     "markFolderReviewed": "Отметить все файлы в {name} как проверенные",
     "changedSinceReviewed": "Этот файл уже был проверен, но изменился в последующих коммитах",
     "resolved": "{n} решено",
@@ -379,7 +382,8 @@
       "description": "Настройте провайдера моделей, чтобы включить сгенерированные ИИ описания. Хранится только в этом браузере и отправляется только выбранному провайдеру.",
       "provider": "Провайдер",
       "baseUrl": "Базовый URL",
-      "baseUrlDescription": "Любой OpenAI-совместимый endpoint chat completions (сам OpenAI, локальный сервер и т. д.).",
+      "baseUrlDescription": "Базовый URL API, например https://api.openai.com/v1.",
+      "openaiProtocol": "Протокол API",
       "apiKey": "API-ключ",
       "gatewayHint": "Токен {link}, дающий доступ ко всем поддерживаемым вендорам одним токеном.",
       "anthropicHint": "{link}, вызываемый напрямую из этого браузера (без gateway).",

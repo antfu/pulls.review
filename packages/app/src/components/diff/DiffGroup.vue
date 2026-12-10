@@ -6,18 +6,18 @@ import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.v
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { Markdown } from '@comark/vue'
 import { fileReviewKey } from '@pulls.review/core/types'
-import { computed, nextTick, ref } from 'vue'
-import { scrollToFile } from '../../composables/scrollToFile'
+import { computed, inject, nextTick, reactive, ref } from 'vue'
+import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
 import { useDragResize } from '../../composables/useDragResize'
 import { useFitText } from '../../composables/useFitText'
 import { fileListLayout } from '../../state/file-list'
 import { GROUP_ASIDE_MAX_RATIO, GROUP_ASIDE_MIN_WIDTH, groupAsideWidth } from '../../state/group-aside'
 import { showGroupSidebar } from '../../state/group-nav'
-import { scrollBehavior } from '../../state/smooth-scroll'
 import CriticalMark from './CriticalMark.vue'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupNav from './DiffGroupNav.vue'
 import DiffStats from './DiffStats.vue'
+import { groupCollapseKey } from './file-collapse'
 import FileDiff from './FileDiff.vue'
 import FileTree from './FileTree.vue'
 import { countGroupFiles, countGroupStats, groupIsCritical } from './group-utils'
@@ -49,14 +49,13 @@ const reviewedCount = computed(() => {
 })
 
 // Each child group collapses independently of its parent and of its siblings.
-const collapsedChildren = ref(new Set<string>())
+// Shared with `DiffsPage` when mounted there so drawer navigation can expand collapsed subgroups.
+const collapsedChildren = inject(groupCollapseKey, () => reactive(new Set<string>()), true)
 function toggleChild(key: string) {
-  const next = new Set(collapsedChildren.value)
-  if (next.has(key))
-    next.delete(key)
+  if (collapsedChildren.has(key))
+    collapsedChildren.delete(key)
   else
-    next.add(key)
-  collapsedChildren.value = next
+    collapsedChildren.add(key)
 }
 
 const labelBox = ref<HTMLElement>()
@@ -75,12 +74,12 @@ function setChildEl(key: string, instance: ComponentPublicInstance | null) {
     childEls.delete(key)
 }
 function scrollToChild(key: string) {
-  childEls.get(key)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+  scrollToElement(childEls.get(key))
 }
 
 function navigateToParent() {
   if (props.parentKey)
-    (props.document ?? document).getElementById(`group-${props.parentKey}`)?.scrollIntoView({ behavior: scrollBehavior.value, block: 'start' })
+    scrollToElement((props.document ?? document).getElementById(`group-${props.parentKey}`))
 }
 
 const progress = computed(() => totalFiles.value === 0 ? 1 : reviewedCount.value / totalFiles.value)
@@ -183,7 +182,11 @@ function navigateToFile(sha: string) {
     >
       <!-- --diffs-header-height is the page's real, measured sticky DiffsHeader height
            (set on the DiffsPage root), so the aside sticks just below it, not under it. -->
-      <aside ref="asideEl" class="top-[calc(var(--diffs-header-height)+10px)] min-w-70 flex shrink-0 flex-col gap-3 lg:sticky lg:max-h-[calc(100vh-var(--diffs-header-height)-20px)] lg:self-start">
+      <aside
+        ref="asideEl"
+        class="top-[calc(var(--diffs-header-height)+10px)] min-w-0 shrink-0 flex-col gap-3 lg:sticky lg:max-h-[calc(100vh-var(--diffs-header-height)-20px)] lg:min-w-70 lg:self-start"
+        :class="isChapter ? 'hidden lg:flex' : 'flex'"
+      >
         <header v-if="!isChapter" class="w-full flex flex-col bg-base">
           <button
             v-if="parentLabel"
@@ -237,8 +240,9 @@ function navigateToFile(sha: string) {
           <Suspense v-if="group.summary && !isChapter">
             <Markdown :value="group.summary" class="border-b border-base pb-2 pl2 text-sm op-fade" />
           </Suspense>
+          <!-- Below `lg`, the unified FileTreeDrawer replaces the inline per-group file tree. -->
           <FileTree
-            class="min-h-0 flex-1"
+            class="hidden min-h-0 flex-1 lg:block"
             :store="store"
             :files="group.files"
             :notes="group.notes"
@@ -269,11 +273,11 @@ function navigateToFile(sha: string) {
           />
         </div>
         <template v-if="!collapsed">
-          <template v-for="file of group.files" :key="file.sha">
+          <template v-for="file of group.files" :key="fileReviewKey(file)">
             <!-- Non-sticky anchor for scroll-spy (DiffsPage) and jump-to-file: the file header is sticky, so its own rect stays put once stuck. -->
-            <div :data-file-start="file.sha" class="scroll-mt-[var(--diffs-header-height)]" />
+            <div :data-file-start="fileReviewKey(file)" class="scroll-mt-[var(--diffs-header-height)]" />
             <FileDiff
-              :ref="el => setFileDiffRef(file.sha, el as InstanceType<typeof FileDiff> | null)"
+              :ref="el => setFileDiffRef(fileReviewKey(file), el as InstanceType<typeof FileDiff> | null)"
               :store="store"
               :file="file"
               :notes="group.notes.get(file.sha)"

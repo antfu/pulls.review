@@ -26,7 +26,8 @@ Environment:
   AI_GATEWAY_API_KEY     Vercel AI Gateway key                  (PULLS_REVIEW_API_KEY)
   ANTHROPIC_API_KEY      Anthropic key                          (PULLS_REVIEW_API_KEY)
   OPENAI_API_KEY         OpenAI-compatible key                  (PULLS_REVIEW_API_KEY)
-  OPENAI_BASE_URL        OpenAI-compatible endpoint             (PULLS_REVIEW_BASE_URL)
+  OPENAI_BASE_URL        OpenAI-compatible base URL             (PULLS_REVIEW_BASE_URL)
+  PULLS_REVIEW_OPENAI_PROTOCOL  chat-completions (default) | responses
 `
 
 function readEvent(path: string | undefined) {

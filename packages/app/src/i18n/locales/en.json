@@ -230,9 +230,12 @@
     "critical": "Review carefully"
   },
   "file": {
+    "files": "Files",
+    "openFileTree": "Open file tree",
     "layoutTree": "Show files as tree",
     "layoutList": "Show files as list",
     "markReviewed": "Mark as reviewed",
+    "reviewed": "Reviewed",
     "markFolderReviewed": "Mark all files in {name} as reviewed",
     "changedSinceReviewed": "This file was previously reviewed but changed in later commits",
     "resolved": "{n} resolved",
@@ -379,7 +382,8 @@
       "description": "Configure a model provider to enable AI-generated summaries. Stored only in this browser and sent only to the provider you select.",
       "provider": "Provider",
       "baseUrl": "Base URL",
-      "baseUrlDescription": "Any OpenAI-compatible chat completions endpoint (OpenAI itself, a local server, etc.).",
+      "baseUrlDescription": "The API base URL, for example https://api.openai.com/v1.",
+      "openaiProtocol": "API protocol",
       "apiKey": "API key",
       "gatewayHint": "A {link} token, reaching any of its supported vendors with a single token.",
       "anthropicHint": "An {link}, called directly from this browser (no gateway).",
