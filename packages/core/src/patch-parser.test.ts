@@ -119,7 +119,10 @@ describe('parsePatch', () => {
     expect(files[1]!.sha).toBe(await computeContentHash(POSIX_DIFF_FIXTURE))
   })
 
-  it('excludes the format-patch envelope and signature from review data', async () => {
+  it.each([
+    ['complete', '@@ -1 +1 @@', '-old', '+example'],
+    ['truncated', '@@ -1,5 +1,3 @@', ' line'],
+  ])('excludes a %s quoted hunk, the mail envelope and the signature', async (_name, ...quote) => {
     const patch = [
       'From 1234567 Mon Sep 17 00:00:00 2001',
       'Subject: [PATCH] add a note',
@@ -132,9 +135,7 @@ describe('parsePatch', () => {
       'diff --git a/example.txt b/example.txt',
       '--- a/example.txt',
       '+++ b/example.txt',
-      '@@ -1 +1 @@',
-      '-old',
-      '+example',
+      ...quote,
       '---',
       ' note.txt | 1 +',
       ' 1 file changed, 1 insertion(+)',

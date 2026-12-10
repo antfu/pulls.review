@@ -80,39 +80,37 @@ function hunkEnd(lines: string[], start: number, header: RegExpExecArray): numbe
   return i
 }
 
-/** A format-patch commit message can quote another diff before Git's separator and diffstat. */
-function stripMailPreambles(text: string): string {
-  const mailHeader = /(?=^From [\da-f]+ Mon Sep 17 00:00:00 2001$)/m
-  if (!text.startsWith('From ') || !mailHeader.test(text))
+const MAIL_HEADER_RE = /^From [\da-f]+ Mon Sep 17 00:00:00 2001$/m
+const GIT_FILE_BOUNDARY = /(?=^diff --git )/m
+
+/** A commit message can quote a diffstat and an incomplete hunk. Its counts cannot delimit the message. */
+function stripQuotedMailDiffs(text: string): string {
+  if (!text.startsWith('From ') || !MAIL_HEADER_RE.test(text))
     return text
 
-  return text.split(mailHeader).map((message) => {
-    const lines = message.split('\n')
-    let patchStart = 0
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i]!
-      const hunk = HUNK_HEADER_RE.exec(line)
-      if (hunk) {
-        i = hunkEnd(lines, i + 1, hunk) - 1
-      }
-      else if (line === '---' && lines[i + 1]?.startsWith(' ')) {
-        let end = i + 1
-        while (lines[end]?.startsWith(' '))
-          end++
-        if (lines[end] === '' && lines[end + 1]?.startsWith('diff --git '))
-          patchStart = end + 1
+  return text.split(/(?=^From [\da-f]+ Mon Sep 17 00:00:00 2001$)/m).map((message) => {
+    const parts = message.split(GIT_FILE_BOUNDARY)
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i]!
+      const separator = part.lastIndexOf('\n---\n')
+      if (separator < 0)
+        continue
+      const stat = part.slice(separator + 5)
+      const count = /^(?: [^\n]*\n)*? (\d+) files? changed\b[^\n]*\n(?: [^\n]*\n)*\n$/.exec(stat)
+      if (count && Number(count[1]) === parts.length - i - 1) {
+        // Retain the bytes before the first quoted header. They belong to the
+        // previous raw file chunk when computing its legacy content hash.
+        return parts[0] + parts.slice(i + 1).join('')
       }
     }
-    // The last separator outside a hunk belongs to this message. Earlier ones
-    // can be part of a quoted patch. Keep the mbox line between unsigned emails.
-    return patchStart ? [lines[0], ...lines.slice(patchStart)].join('\n') : message
+    return message
   }).join('')
 }
 
 function splitFileChunks(text: string): { chunks: string[], isGitDiff: boolean } {
-  text = stripMailPreambles(text)
+  text = stripQuotedMailDiffs(text)
   if (/^diff --git /m.test(text)) {
-    const chunks = text.split(/(?=^diff --git )/m).filter(chunk => chunk.startsWith('diff --git '))
+    const chunks = text.split(GIT_FILE_BOUNDARY).filter(chunk => chunk.startsWith('diff --git '))
     return { chunks, isGitDiff: true }
   }
 
@@ -258,7 +256,11 @@ function resolveGitStatusAndPath(preamble: GitPreamble, headerPath: string): { s
 }
 
 function parseGitChunk(chunk: string): ParsedChunk {
-  const lines = chunk.split('\n')
+  // The following email can include plain hunk excerpts before its first Git
+  // header. Keep its envelope line as a boundary, and leave the raw hash intact.
+  const envelope = MAIL_HEADER_RE.exec(chunk)
+  const body = envelope ? chunk.slice(0, envelope.index + envelope[0].length) : chunk
+  const lines = body.split('\n')
   const header = lines[0] ?? ''
   const quoted = QUOTED_GIT_DIFF_HEADER_RE.exec(header)?.[1]
   const headerPath = quoted === undefined ? GIT_DIFF_HEADER_RE.exec(header)?.[1] ?? '' : unquoteGitPath(`"${quoted}"`)
