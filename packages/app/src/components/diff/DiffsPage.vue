@@ -5,6 +5,7 @@ import type { ChatDraft } from '../chat/chat-quotes'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyState.vue'
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
+import FeedbackTip from '@antfu/design/components/Feedback/FeedbackTip.vue'
 import FormCheckbox from '@antfu/design/components/Form/FormCheckbox.vue'
 import { Markdown } from '@comark/vue'
 import mermaid from '@comark/vue/plugins/mermaid'
@@ -366,6 +367,16 @@ function refreshFromBanner() {
                 {{ descriptionOpen ? $t('pr.descriptionCollapse') : $t('pr.descriptionExpand') }}
               </button>
             </section>
+            <FeedbackTip v-if="store?.fileListIncomplete" type="warning" icon="i-ph:warning-circle-duotone">
+              {{ $t('pr.incompleteFileList') }}
+              <ActionButton size="sm" :loading="isLoading" @click="store.load()">
+                {{ $t('common.retry') }}
+              </ActionButton>
+            </FeedbackTip>
+            <FeedbackTip v-else-if="store?.analysisIncomplete" type="warning" icon="i-ph:warning-circle-duotone">
+              {{ $t('pr.incompleteAnalysis') }}
+            </FeedbackTip>
+
             <slot name="stale" :refresh="() => store?.refresh()">
               <div v-if="isStale" class="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber:20 rounded-lg bg-amber:10 bg-raised px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                 <span>{{ $t('pr.newCommits') }}</span>

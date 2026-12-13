@@ -109,6 +109,8 @@
     "loading": "Memuat pull request…",
     "loadFailed": "Pull request ini tidak dapat dimuat",
     "somethingWrong": "Terjadi kesalahan",
+    "incompleteFileList": "Daftar file lengkap gagal dimuat. Beberapa file mungkin tidak ada dalam tinjauan yang tersimpan di cache.",
+    "incompleteAnalysis": "Analisis AI tidak mencakup semua file dalam commit ini.",
     "newCommits": "Pull request ini memiliki commit baru sejak disimpan di cache.",
     "autoRefreshNextTime": "Muat ulang otomatis lain kali",
     "endOfDiff": "Anda telah mencapai akhir diff.",

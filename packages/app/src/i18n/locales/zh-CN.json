@@ -109,6 +109,8 @@
     "loading": "正在加载 pull request…",
     "loadFailed": "无法加载此 pull request",
     "somethingWrong": "出了点问题",
+    "incompleteFileList": "无法加载完整的文件列表，缓存的审阅内容可能缺少部分文件。",
+    "incompleteAnalysis": "AI 分析未覆盖本次提交中的所有文件。",
     "newCommits": "自缓存以来，此 pull request 有新的提交。",
     "autoRefreshNextTime": "下次自动刷新",
     "endOfDiff": "你已到达 diff 末尾。",

@@ -109,6 +109,8 @@
     "loading": "pull request を読み込み中…",
     "loadFailed": "この pull request を読み込めませんでした",
     "somethingWrong": "問題が発生しました",
+    "incompleteFileList": "ファイル一覧をすべて読み込めませんでした。キャッシュされたレビューに一部のファイルが含まれていない可能性があります。",
+    "incompleteAnalysis": "このコミットには AI 分析の対象に含まれていないファイルがあります。",
     "newCommits": "キャッシュ後にこの pull request に新しいコミットがあります。",
     "autoRefreshNextTime": "次回から自動更新",
     "endOfDiff": "diff の末尾に到達しました。",

@@ -34,6 +34,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
   const isLoading = ref(false)
   const error = ref<Error>()
   const isStale = ref(false)
+  const fileListIncomplete = ref(false)
   // `llm` even when `PR_LLM` is off: `grouped` falls back to rule-based until an AI
   // result exists, and the embed can still hold one loaded from a shared comment.
   const analyzeMode = ref<GroupSource>('llm')
@@ -79,6 +80,10 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     return analyzed !== undefined && current !== undefined && analyzed !== current && !aiResult.value?.sharedBy
   })
   const groups = computed(() => diff.value && grouped.value ? resolveGroups(grouped.value.groups, diff.value.files) : [])
+  // Pagination can reveal more files at the same SHA. resolveGroups appends a group
+  // for files the displayed analysis missed, including after reopening the cache.
+  const analysisIncomplete = computed(() =>
+    !!diff.value?.filesPaginated && grouped.value?.source === 'llm' && groups.value.length > grouped.value.groups.length)
 
   // The flag is a compile-time literal: with it off, this `import()` is dead code and the
   // whole LLM sub-store (runs, chat, the pi runtime behind them) stays out of the bundle.
@@ -242,7 +247,10 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       const key = await source.key()
       const cached = await cache.diffs.get(key)
       const upgrade = cached && source.upgradeCachedDiff?.(cached.diff)
-      if (cached && !upgrade) {
+      // Keep a failed upgrade retryable without replacing the saved review with a partial fetch.
+      const upgraded = await upgrade?.catch(() => undefined)
+      fileListIncomplete.value = !!upgrade && !upgraded
+      if (cached && !upgraded) {
         cachedReviewData = cached.reviews
         cachedSharedComment = cached.sharedComment
         await cache.diffs.touch(key)
@@ -250,7 +258,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         void checkStaleness(cached.headSha)
       }
       else {
-        await analyzeAndStore(key, await (upgrade ?? source.fetch()))
+        await analyzeAndStore(key, upgraded ?? await source.fetch())
       }
       // Threads and shared analyses load after (and independently of) the diff -
       // a failure there never blocks the diff view itself.
@@ -318,11 +326,13 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     isLoading,
     error,
     isStale,
+    fileListIncomplete,
     reviewed,
     changedSinceReviewed,
     groups,
     aiResult,
     analysisStale,
+    analysisIncomplete,
     analyzeMode,
     setAnalyzeMode,
     ui,

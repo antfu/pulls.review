@@ -109,6 +109,8 @@
     "loading": "Pull Request wird geladen…",
     "loadFailed": "Dieser Pull Request konnte nicht geladen werden",
     "somethingWrong": "Etwas ist schiefgelaufen",
+    "incompleteFileList": "Die vollständige Dateiliste konnte nicht geladen werden. In der zwischengespeicherten Review fehlen möglicherweise Dateien.",
+    "incompleteAnalysis": "Die KI-Analyse deckt nicht alle Dateien in diesem Commit ab.",
     "newCommits": "Dieser Pull Request hat seit dem Zwischenspeichern neue Commits.",
     "autoRefreshNextTime": "Nächstes Mal automatisch aktualisieren",
     "endOfDiff": "Du hast das Ende des Diffs erreicht.",
