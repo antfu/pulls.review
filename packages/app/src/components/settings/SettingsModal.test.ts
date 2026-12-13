@@ -62,6 +62,19 @@ describe('github settings', () => {
     await expect(credentials.githubToken()).resolves.toBe('test-cli-token')
   })
 
+  it('picks up a gh login when Settings reopens after an anonymous request', async () => {
+    const call = vi.fn().mockResolvedValue(undefined)
+    const credentials = createRpcCredentials({ call }, settingsCredentials)
+    const modal = openSettings(credentials.hasCliGithubToken)
+    await modal.setProps({ open: false })
+    await expect(credentials.githubToken()).resolves.toBeUndefined()
+
+    call.mockResolvedValue('test-cli-token')
+    await modal.setProps({ open: true })
+    await vi.waitFor(() => expect(modal.text()).toContain('Using the GitHub token provided by the local CLI.'))
+    await expect(credentials.githubToken()).resolves.toBe('test-cli-token')
+  })
+
   it('ignores an older CLI status result after reopening settings', async () => {
     const first = Promise.withResolvers<boolean>()
     const second = Promise.withResolvers<boolean>()

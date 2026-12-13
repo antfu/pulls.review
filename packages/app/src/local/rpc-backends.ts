@@ -36,6 +36,9 @@ export function createRpcCredentials(rpc: Pick<LocalRpc, 'call'>, fallback: Cred
       return await token ?? fallback.githubToken()
     },
     async hasCliGithubToken() {
+      // Reopening Settings after an anonymous request can pick up a new gh login.
+      if (token && !await token)
+        token = undefined
       return !!(await (token ?? readCliToken()))
     },
   }
