@@ -270,7 +270,7 @@ function submit() {
                   <template #trigger>
                     <ActionButton
                       variant="primary"
-                      class="rounded-l-none border-l border-white/30 px-1.5"
+                      class="border-l border-white/30 rounded-l-none px-1.5"
                       icon="i-ph:caret-down"
                       :aria-label="$t('merge.chooseMethod')"
                       :title="$t('merge.chooseMethod')"
