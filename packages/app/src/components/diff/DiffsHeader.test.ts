@@ -61,18 +61,34 @@ async function mountHeader(diffOverrides: Partial<DiffsPayload> = {}) {
 }
 
 describe('diffsHeader repository navigation and timestamps', () => {
-  it('links to both the pulls.review repository page and the GitHub repository', async () => {
+  it('keeps site navigation in the breadcrumb: home, then the repository page', async () => {
     const wrapper = await mountHeader()
 
-    const repoPrsLink = wrapper.find('a[href="/gh/moeru-ai/airi"]')
-    expect(repoPrsLink.exists()).toBe(true)
-    expect(repoPrsLink.text()).toContain('moeru-ai/airi')
-    expect(repoPrsLink.find('img').attributes('src')).toContain('github.com/moeru-ai.png')
+    const crumbs = wrapper.find('nav').findAll('a')
+    expect(crumbs.map(link => link.attributes('href'))).toEqual(['/', '/gh/moeru-ai/airi'])
+    expect(crumbs[1]!.text()).toContain('moeru-ai/airi')
+    expect(crumbs[1]!.find('img').attributes('src')).toContain('github.com/moeru-ai.png')
+    expect(crumbs.some(link => link.attributes('target') === '_blank')).toBe(false)
+  })
 
-    const githubRepoLink = wrapper.find('a[href="https://github.com/moeru-ai/airi"]')
-    expect(githubRepoLink.exists()).toBe(true)
-    expect(githubRepoLink.attributes('target')).toBe('_blank')
-    expect(githubRepoLink.attributes('rel')).toBe('noopener')
+  it('links the whole title to the pull request on GitHub', async () => {
+    const wrapper = await mountHeader()
+
+    const titleLink = wrapper.find('h1 a')
+    expect(titleLink.attributes('href')).toBe('https://github.com/moeru-ai/airi/pull/3856')
+    expect(titleLink.attributes('target')).toBe('_blank')
+    expect(titleLink.attributes('rel')).toBe('noopener')
+    expect(titleLink.text()).toContain('#3856')
+    expect(titleLink.text()).toContain(partiallyReviewed.diff.title)
+    expect(wrapper.findAll('h1 a')).toHaveLength(1)
+  })
+
+  it('does not make the pull request state icon a link', async () => {
+    const wrapper = await mountHeader({ pullRequest: { state: 'open' } })
+
+    const icon = wrapper.find('[title="open"]')
+    expect(icon.exists()).toBe(true)
+    expect(icon.element.closest('a')).toBeNull()
   })
 
   it('omits repository navigation for non-GitHub diffs', async () => {

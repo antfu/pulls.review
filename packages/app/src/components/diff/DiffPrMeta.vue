@@ -37,7 +37,7 @@ const mergeModalOpen = ref(false)
     <DiffStats v-if="!compact" :additions="additions" :deletions="deletions" />
     <button
       type="button"
-      class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 transition -mx-1.5 hover:bg-hover"
+      class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 transition hover:bg-hover"
       :title="$t('reviewProgress.title')"
       :aria-expanded="progressModalOpen"
       @click="progressModalOpen = true"
