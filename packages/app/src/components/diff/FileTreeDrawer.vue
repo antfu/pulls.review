@@ -7,6 +7,7 @@ import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.v
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import DisplayFileIcon from '@antfu/design/components/Display/DisplayFileIcon.vue'
 import DisplayFilePath from '@antfu/design/components/Display/DisplayFilePath.vue'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { computed, inject, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { isDark as defaultIsDark, isDarkKey } from '../../state/dark'
@@ -48,7 +49,7 @@ const isShadow = computed(() => props.document instanceof ShadowRoot)
 
 const files = computed(() => props.store.diff?.files ?? [])
 const totalFiles = computed(() => files.value.length)
-const reviewedCount = computed(() => files.value.filter(file => props.store.reviewed.has(file.sha)).length)
+const reviewedCount = computed(() => files.value.filter(file => props.store.reviewed.has(fileReviewKey(file))).length)
 const overallProgress = computed(() => totalFiles.value === 0 ? 1 : reviewedCount.value / totalFiles.value)
 
 const collapsedGroups = ref(new Set<string>())
@@ -83,14 +84,14 @@ const virtualizer = useVirtualizer(computed(() => {
 }))
 
 function folderStatus(folderFiles: FileChange[]): 'reviewed' | 'partial' | 'unreviewed' {
-  const count = folderFiles.filter(file => props.store.reviewed.has(file.sha)).length
+  const count = folderFiles.filter(file => props.store.reviewed.has(fileReviewKey(file))).length
   if (count === 0)
     return 'unreviewed'
   return count === folderFiles.length ? 'reviewed' : 'partial'
 }
 
 function fileRowClass(file: FileChange): string {
-  if (props.filesVisible.includes(file.sha))
+  if (props.filesVisible.includes(fileReviewKey(file)))
     return 'bg-active'
   return isTestFile(file.path) ? 'bg-green:8' : ''
 }
@@ -111,7 +112,7 @@ function onSelectGroup(key: string) {
 
 function onSelectFile(row: Extract<DrawerRow, { type: 'file' }>) {
   close()
-  emit('selectFile', row.file.sha, row.groupKey, row.parentKey)
+  emit('selectFile', fileReviewKey(row.file), row.groupKey, row.parentKey)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -136,7 +137,7 @@ function unlockBodyScroll() {
 
 function scrollToActiveRow() {
   const activeFileIndex = rows.value.findIndex(
-    row => row.type === 'file' && props.filesVisible.includes(row.file.sha),
+    row => row.type === 'file' && props.filesVisible.includes(fileReviewKey(row.file)),
   )
   const targetIndex = activeFileIndex >= 0
     ? activeFileIndex
@@ -288,7 +289,7 @@ onBeforeUnmount(() => {
                   <ReviewCheckbox
                     :status="folderStatus(entry.row.files)"
                     :aria-label="$t('file.markFolderReviewed', { name: entry.row.name })"
-                    @update="store.setReviewed(entry.row.files.map(file => file.sha), $event)"
+                    @update="store.setReviewed(entry.row.files.map(fileReviewKey), $event)"
                   />
                   <DisplayFileIcon directory :path="entry.row.name" class="shrink-0 op-fade" />
                   <span class="truncate op-fade">{{ entry.row.name }}</span>
@@ -303,7 +304,7 @@ onBeforeUnmount(() => {
                   <ReviewCheckbox
                     :status="reviewStatus(store, entry.row.file)"
                     :aria-label="$t('file.markReviewed')"
-                    @update="store.setReviewed([entry.row.file.sha], $event)"
+                    @update="store.setReviewed([fileReviewKey(entry.row.file)], $event)"
                   />
                   <button
                     type="button"

@@ -9,6 +9,7 @@ import FormCheckbox from '@antfu/design/components/Form/FormCheckbox.vue'
 import { Markdown } from '@comark/vue'
 import mermaid from '@comark/vue/plugins/mermaid'
 import { Virtualizer } from '@pierre/diffs'
+import { fileReviewKey } from '@pulls.review/core/types'
 import { useElementBounding, useElementSize, useEventListener } from '@vueuse/core'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import { scrollToElement, scrollToFile } from '../../composables/scrollToFile'
@@ -99,7 +100,7 @@ const reviewedCount = computed(() => {
   const store = props.store
   if (!store || !diff.value)
     return 0
-  return diff.value.files.filter(file => store.reviewed.has(file.sha)).length
+  return diff.value.files.filter(file => store.reviewed.has(fileReviewKey(file))).length
 })
 
 // `scroll` doesn't bubble, but a capture-phase listener still sees it on the way down
