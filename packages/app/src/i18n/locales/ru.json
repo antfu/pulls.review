@@ -118,7 +118,9 @@
     "sharedBy": "Просмотр ИИ-анализа, которым поделился",
     "sharedAnalysis": "Просмотр общего анализа",
     "reviewedOf": "/ {total} проверено",
-    "openInSite": "Открыть в pulls.review"
+    "openInSite": "Открыть в pulls.review",
+    "viewPullRequests": "Показать pull request",
+    "updatedAt": "обновлён {time}"
   },
   "commits": {
     "count": "{n} коммит | {n} коммитов",

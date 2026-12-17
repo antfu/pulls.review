@@ -61,11 +61,21 @@ export function repoRoute(owner: string, repo: string): string {
   return `/gh/${owner}/${repo}`
 }
 
+export function githubRepoUrl(owner: string, repo: string): string {
+  return `https://github.com/${owner}/${repo}`
+}
+
 /** Where a diff sits, e.g. its repo's PR list - `undefined` for a ref with no parent view. */
-export function parentForRef(ref: SourceRef): { route: string, label: string } | undefined {
+export function parentForRef(ref: SourceRef): { route: string, label: string, url: string, owner: string, repo: string } | undefined {
   return ref.kind === 'paste' || ref.kind === 'local'
     ? undefined
-    : { route: repoRoute(ref.owner, ref.repo), label: `${ref.owner}/${ref.repo}` }
+    : {
+        route: repoRoute(ref.owner, ref.repo),
+        label: `${ref.owner}/${ref.repo}`,
+        url: githubRepoUrl(ref.owner, ref.repo),
+        owner: ref.owner,
+        repo: ref.repo,
+      }
 }
 
 /**

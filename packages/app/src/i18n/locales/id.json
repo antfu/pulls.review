@@ -118,7 +118,9 @@
     "sharedBy": "Melihat analisis AI yang dibagikan oleh",
     "sharedAnalysis": "Melihat analisis bersama",
     "reviewedOf": "/ {total} ditinjau",
-    "openInSite": "Buka di pulls.review"
+    "openInSite": "Buka di pulls.review",
+    "viewPullRequests": "Lihat pull request",
+    "updatedAt": "diperbarui {time}"
   },
   "commits": {
     "count": "{n} commit | {n} commit",

@@ -118,7 +118,9 @@
     "sharedBy": "Viendo el análisis de IA compartido por",
     "sharedAnalysis": "Viendo el análisis compartido",
     "reviewedOf": "/ {total} revisados",
-    "openInSite": "Abrir en pulls.review"
+    "openInSite": "Abrir en pulls.review",
+    "viewPullRequests": "Ver pull requests",
+    "updatedAt": "actualizado {time}"
   },
   "commits": {
     "count": "{n} commit | {n} commits",

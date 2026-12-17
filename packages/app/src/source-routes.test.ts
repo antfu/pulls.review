@@ -13,7 +13,13 @@ describe('source routes', () => {
     { kind: 'github-commit', owner: 'antfu', repo: 'diffs', sha: 'a1b2c3d4' },
   ])('round-trips a $kind ref through its route', (ref) => {
     expect(refFromRoute(router.resolve(routeForRef(ref)))).toEqual(ref)
-    expect(parentForRef(ref)).toEqual({ route: '/gh/antfu/diffs', label: 'antfu/diffs' })
+    expect(parentForRef(ref)).toEqual({
+      route: '/gh/antfu/diffs',
+      label: 'antfu/diffs',
+      url: 'https://github.com/antfu/diffs',
+      owner: 'antfu',
+      repo: 'diffs',
+    })
   })
 
   it('does not take a non-numeric segment for a pull request', () => {
