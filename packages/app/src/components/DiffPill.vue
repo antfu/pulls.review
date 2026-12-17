@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { PullRequestState } from '@pulls.review/core/types'
+import type { RouteLocationRaw } from 'vue-router'
 import PrStatusIcon from './diff/PrStatusIcon.vue'
 
 defineProps<{
-  to: string
+  to: RouteLocationRaw
   /** Where the diff sits, e.g. `owner/repo`. */
   parent?: string
   label?: string

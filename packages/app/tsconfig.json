@@ -15,6 +15,12 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
+  "vueCompilerOptions": {
+    "plugins": [
+      "vue-router/volar/sfc-route-blocks",
+      { "name": "vue-router/volar/sfc-typed-router", "options": { "rootDir": "." } }
+    ]
+  },
   "include": [
     "src/**/*.ts",
     "src/**/*.vue",

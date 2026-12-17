@@ -20,10 +20,11 @@ export interface CommitNav {
  * list) stays mounted while the page swaps what it renders.
  */
 export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => DiffSource, options: DiffsStoreOptions) {
-  const route = useRoute()
+  // Only the diff pages call it, and each declares the `commit` query param.
+  const route = useRoute<'github-pr' | 'github-compare' | 'github-commit' | 'local-compare' | 'local-branch' | 'local-worktree' | 'local-commit'>()
   const router = useRouter()
 
-  const selected = computed(() => typeof route.query.commit === 'string' ? route.query.commit : undefined)
+  const selected = computed(() => route.params.commit)
 
   // Each commit store lives in its own scope so swapping commits disposes the previous one.
   const commitStore = shallowRef<DiffsStore>()
@@ -52,7 +53,7 @@ export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => Di
   })
 
   function select(sha?: string) {
-    router.push({ query: { ...route.query, commit: sha } })
+    router.push({ params: { commit: sha } })
   }
 
   return { store, commitNav, selected }

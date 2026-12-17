@@ -6,9 +6,7 @@ import PullsPage from '../../../../components/pulls/PullsPage.vue'
 import { useDocumentTitle } from '../../../../composables/useDocumentTitle'
 import { createPullRequestListStore } from '../../../../stores/pull-request-list-store'
 
-const route = useRoute()
-const owner = route.params.owner as string
-const repo = route.params.repo as string
+const { owner, repo } = useRoute().params
 
 const store = createPullRequestListStore({ owner, repo }, useAppContext())
 

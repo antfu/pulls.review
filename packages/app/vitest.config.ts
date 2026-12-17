@@ -1,6 +1,7 @@
 import Vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
-import { coreAlias, features } from './vite.config.shared'
+import VueRouter from 'vue-router/vite'
+import { coreAlias, features, vueRouterOptions } from './vite.config.shared'
 
 // Vitest surfaces defines through `process.env` as strings, so a defined `PR_EMBED` or
 // `PR_LOCAL` of `false` would arrive as the truthy string "false". Drop them so they read
@@ -8,7 +9,7 @@ import { coreAlias, features } from './vite.config.shared'
 const { 'import.meta.env.PR_EMBED': _embedOff, 'import.meta.env.PR_LOCAL': _localOff, ...define } = features({ llm: true, embed: false })
 
 export default defineConfig({
-  plugins: [Vue()],
+  plugins: [VueRouter({ ...vueRouterOptions, watch: false }), Vue()],
   resolve: { alias: coreAlias },
   define,
   test: {

@@ -21,7 +21,7 @@ import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { useRecentDiffs } from '../composables/useRecentDiffs'
 import { useRecentRepositories } from '../composables/useRecentRepositories'
 import { formatTimeAgo } from '../i18n/time-ago'
-import { routeForRef, routeFromGithubUrl } from '../source-routes'
+import { routeFromGithubUrl } from '../source-routes'
 
 const DEMO_PRS = [
   { owner: 'antfu', repo: 'pulls.review', number: 45, state: 'merged', title: 'feat: review any GitHub compare range or single commit' },
@@ -178,7 +178,7 @@ useDocumentTitle(() => t('landing.documentTitle'), ' - ')
           <DiffPill
             v-for="pr in DEMO_PRS"
             :key="`${pr.owner}/${pr.repo}#${pr.number}`"
-            :to="`${routeForRef({ kind: 'github-pr', owner: pr.owner, repo: pr.repo, number: String(pr.number) })}?from=${encodeURIComponent(DEMO_FROM)}`"
+            :to="{ name: 'github-pr', params: { owner: pr.owner, repo: pr.repo, number: String(pr.number), from: DEMO_FROM } }"
             :parent="`${pr.owner}/${pr.repo}`"
             :label="`#${pr.number}`"
             :state="pr.state"

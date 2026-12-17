@@ -5,7 +5,8 @@ import { createStorage } from 'unstorage'
 import memoryDriver from 'unstorage/drivers/memory'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory } from 'vue-router'
+import { createDynamicResolver, experimental_createRouter, MatcherPatternQueryParam } from 'vue-router/experimental'
 import { createDiffsStore } from '../stores/diffs-store'
 import { useCommitView } from './useCommitView'
 
@@ -39,7 +40,9 @@ async function setup(path: string, commits: DiffsPayload['commits'] = COMMITS) {
       return () => h('div')
     },
   })
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/diff', component: Page }] })
+  const resolver = createDynamicResolver()
+  resolver.addRoute({ name: 'diff', path: '/diff', query: [new MatcherPatternQueryParam('commit', 'commit', 'value')], components: { default: Page } })
+  const router = experimental_createRouter({ history: createMemoryHistory(), resolver })
   await router.push(path)
   mount(Page, { global: { plugins: [router] } })
   await vi.waitFor(() => expect(view.store.value.diff).toBeDefined())
@@ -82,5 +85,14 @@ describe('useCommitView', () => {
 
     router.back()
     await vi.waitFor(() => expect(view.store.value.diff?.title).toBe('parent'))
+  })
+
+  it('keeps the other query keys when it selects a commit', async () => {
+    const { view, router } = await setup('/diff?from=bot')
+
+    view.commitNav.value!.select('aaa')
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/diff?from=bot&commit=aaa'))
+    view.commitNav.value!.select()
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/diff?from=bot'))
   })
 })
