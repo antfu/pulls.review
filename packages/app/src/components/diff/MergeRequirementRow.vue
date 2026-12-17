@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <section class="flex flex-col gap-2 py-3">
+  <section class="flex flex-col gap-2 border-t border-base py-3">
     <div class="flex items-center gap-3">
       <span :class="REQUIREMENT_ICON[tone]" class="shrink-0 text-lg" aria-hidden="true" />
       <div class="min-w-0 flex flex-1 flex-col">

@@ -147,7 +147,7 @@ function submit() {
           </div>
         </div>
 
-        <div v-if="isOpen" class="flex flex-col border-t border-base divide-y divide-base">
+        <div v-if="isOpen" class="flex flex-col">
           <MergeRequirementRow
             v-for="row in requirements"
             :key="row.key"
