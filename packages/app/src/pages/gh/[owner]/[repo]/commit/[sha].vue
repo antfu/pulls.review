@@ -6,7 +6,7 @@ import GithubDiff from '../../../../../views/GithubDiff.vue'
 
 definePage({ name: 'github-commit', params: { query: { from: {}, commit: {} } } })
 
-const route = useRoute('github-commit')
+const route = useRoute()
 const sourceRef = computed<RoutableRef>(() => ({ kind: 'github-commit', owner: route.params.owner, repo: route.params.repo, sha: route.params.sha }))
 </script>
 

@@ -6,7 +6,7 @@ import GithubDiff from '../../../../../views/GithubDiff.vue'
 
 definePage({ name: 'github-compare', params: { query: { from: {}, commit: {} } } })
 
-const route = useRoute('github-compare')
+const route = useRoute()
 const sourceRef = computed<RoutableRef>(() => ({ kind: 'github-compare', owner: route.params.owner, repo: route.params.repo, ...route.params.range }))
 </script>
 

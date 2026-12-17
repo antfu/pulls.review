@@ -6,7 +6,7 @@ import PullsPage from '../../../../components/pulls/PullsPage.vue'
 import { useDocumentTitle } from '../../../../composables/useDocumentTitle'
 import { createPullRequestListStore } from '../../../../stores/pull-request-list-store'
 
-const route = useRoute('/gh/[owner]/[repo]/')
+const route = useRoute()
 
 // One store per repo: `App.vue` keys the page by path, so another repo remounts it.
 const store = createPullRequestListStore({ owner: route.params.owner, repo: route.params.repo }, useAppContext())

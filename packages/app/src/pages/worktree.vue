@@ -4,7 +4,7 @@ import LocalDiff from '../views/LocalDiff.vue'
 
 definePage({ name: 'local-worktree', meta: { local: true }, params: { query: { commit: {} } } })
 
-const route = useRoute('local-worktree')
+const route = useRoute()
 </script>
 
 <template>

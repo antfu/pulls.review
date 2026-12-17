@@ -9,7 +9,7 @@ definePage({
   params: { path: { number: 'int' }, query: { from: {}, commit: {} } },
 })
 
-const route = useRoute('github-pr')
+const route = useRoute()
 const sourceRef = computed<RoutableRef>(() => ({ kind: 'github-pr', owner: route.params.owner, repo: route.params.repo, number: String(route.params.number) }))
 </script>
 

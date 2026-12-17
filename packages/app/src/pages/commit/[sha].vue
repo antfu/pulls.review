@@ -6,7 +6,7 @@ import LocalDiff from '../../views/LocalDiff.vue'
 
 definePage({ name: 'local-commit', meta: { local: true }, params: { query: { commit: {} } } })
 
-const route = useRoute('local-commit')
+const route = useRoute()
 const page = computed<LocalPage>(() => ({ kind: 'commit', sha: route.params.sha }))
 </script>
 
