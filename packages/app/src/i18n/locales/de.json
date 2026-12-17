@@ -326,6 +326,88 @@
     "resolve": "Lösen",
     "ownPrCommentOnly": "Du kannst bei deinen eigenen Pull Requests weder freigeben noch Änderungen anfordern."
   },
+  "merge": {
+    "open": "Merge-Status",
+    "title": "Pull Request mergen",
+    "loading": "Merge-Status wird geladen…",
+    "summary": {
+      "merged": "Gemergt",
+      "closed": "Geschlossen",
+      "autoMerge": "Auto-Merge",
+      "ready": "Bereit",
+      "failing": "Blockiert",
+      "pending": "Prüfung läuft",
+      "notReady": "Nicht bereit"
+    },
+    "headline": {
+      "merged": "Gemergt",
+      "closed": "Ohne Merge geschlossen",
+      "autoMerge": "Auto-Merge ist an",
+      "ready": "Bereit zum Mergen",
+      "failing": "Mergen ist blockiert",
+      "pending": "Warten auf Checks",
+      "notReady": "Noch nicht bereit zum Mergen"
+    },
+    "mergedBy": "von {user}",
+    "autoMergeOn": "Dieser Pull Request wird gemergt ({method}), sobald alle Bedingungen erfüllt sind.",
+    "autoMergeBy": "{user} hat Auto-Merge aktiviert ({method}). Er wird gemergt, sobald alle Bedingungen erfüllt sind.",
+    "blocker": {
+      "draft": "Dieser Pull Request ist noch ein Entwurf",
+      "conflicts": "Dieser Branch hat Konflikte, die gelöst werden müssen",
+      "changes_requested": "Ein Reviewer hat Änderungen angefordert",
+      "review_required": "Ein zustimmendes Review ist erforderlich",
+      "checks_failing": "Erforderliche Checks schlagen fehl",
+      "checks_pending": "Erforderliche Checks sind noch nicht fertig",
+      "behind": "Dieser Branch ist hinter dem Basis-Branch zurück",
+      "protected": "Branch-Schutzregeln blockieren das Mergen, zum Beispiel offene Diskussionen",
+      "unknown": "GitHub prüft, ob gemergt werden kann…"
+    },
+    "updateBranch": "Branch aktualisieren",
+    "readyForReview": "Bereit für Review",
+    "checks": "Checks",
+    "count": {
+      "failure": "{n} fehlgeschlagen",
+      "pending": "{n} laufen",
+      "success": "{n} bestanden",
+      "neutral": "{n} neutral",
+      "skipped": "{n} übersprungen"
+    },
+    "checkState": {
+      "success": "Bestanden",
+      "failure": "Fehlgeschlagen",
+      "pending": "Läuft",
+      "neutral": "Neutral",
+      "skipped": "Übersprungen"
+    },
+    "required": "Erforderlich",
+    "details": "Details",
+    "loadingSteps": "Schritte werden geladen…",
+    "noFailedSteps": "Kein fehlgeschlagener Schritt gefunden. Öffne die Details für das vollständige Log.",
+    "rerunFailed": "Fehlgeschlagene erneut ausführen",
+    "noChecks": "Für den letzten Commit wurden keine Checks gemeldet.",
+    "method": {
+      "merge": "Merge-Commit",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Mergen",
+      "squash": "Squash und Merge",
+      "rebase": "Rebase und Merge"
+    },
+    "editMessage": "Commit-Nachricht bearbeiten",
+    "titlePlaceholder": "Commit-Titel (leer = Standard)",
+    "bodyPlaceholder": "Commit-Nachricht (leer = Standard)",
+    "deleteBranch": "Branch {branch} nach dem Mergen löschen",
+    "bypass": "Ohne Bedingungen mergen (Administrator)",
+    "enableAutoMerge": "Auto-Merge aktivieren",
+    "disableAutoMerge": "Auto-Merge deaktivieren",
+    "noPermission": "Du darfst in diesem Repository nicht mergen.",
+    "tokenCannotWrite": "Dein Token kann in dieses Repository nicht schreiben.",
+    "convertToDraft": "In Entwurf umwandeln",
+    "close": "Pull Request schließen",
+    "reopen": "Pull Request wieder öffnen"
+  },
   "chat": {
     "title": "Fragen zu diesem PR",
     "collapse": "Einklappen",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "Das Diff ist noch nicht fertig geladen.",
     "noViewer": "Der GitHub-Benutzer dieses Tokens konnte nicht ermittelt werden.",
     "tokenRejected": "GitHub hat dieses Token abgelehnt (401). Prüfe, ob es vollständig eingefügt wurde und nicht widerrufen ist.",
-    "tooLarge": "Die Analyse ist zu groß, um als Kommentar geteilt zu werden ({n} Zeichen)."
+    "tooLarge": "Die Analyse ist zu groß, um als Kommentar geteilt zu werden ({n} Zeichen).",
+    "permissionMissing": "Diesem Token fehlt die Berechtigung \"{permission}\"."
   },
   "local": {
     "loading": "Lokale Änderungen werden geladen…",

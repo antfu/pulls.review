@@ -75,9 +75,10 @@ analysis strategy later never touches the view layer:
   fetch), `fetch()` (normalized into the canonical `DiffsPayload`), and optional
   capability members - `fingerprint()` for staleness, `loadFile()` for full file
   content, `viewer()` for who the credentials act as, and the framework-free
-  `reviews: ReviewsApi` / `sharing: SharingApi` for review threads and shared
-  analyses (the app's sub-stores only wrap them; a refused write surfaces as
-  the `writeForbidden` diagnostic). `createDiffsStore(source, ...)` has one
+  `reviews: ReviewsApi` / `sharing: SharingApi` / `merging: MergingApi` for
+  review threads, shared analyses and the merge box (the app's sub-stores only
+  wrap them; a refused write surfaces as the `writeForbidden` diagnostic, or
+  `permissionMissing` when it needs a token permission beyond "Pull requests"). `createDiffsStore(source, ...)` has one
   load path and derives what it offers from those members, never from which
   kind of source it holds. Every payload carries a structured `ref`
   (`SourceRef`, a valibot variant by `kind`); `serializeRef(ref)` is the only
@@ -217,6 +218,29 @@ analysis strategy later never touches the view layer:
   keeps every view component Storybook-friendly and isomorphic across a real
   PR, a pasted patch, and mock data — a story just builds a different store.
 
+## The merge box (`MergingApi`)
+
+A GitHub PR's `merging` capability is what github.com shows at the bottom of a
+PR page: the CI checks of the head commit, whether the PR can merge and what
+blocks it, and the actions that move it - merge (merge commit, squash or
+rebase, with an optional commit message and branch deletion), auto-merge,
+update branch, re-run failed Actions jobs, draft toggle, close and reopen.
+
+- The state comes from one GraphQL query (`merge-graphql.ts`), plus one per
+  extra 100 checks, so it needs a token. Anonymous viewers get no merge box.
+  `normalizeMergeStatus` maps GitHub's enums into `MergeStatus`; blockers
+  name *why* `mergeStateStatus` says the PR is blocked, and only required
+  checks count, so a failing optional check leaves the PR mergeable, as on
+  GitHub.
+- A merge and an auto-merge send the head sha the viewer saw, so GitHub
+  refuses them if the branch moved since.
+- Writes that need more than "Pull requests" access (Contents for merging,
+  updating and deleting branches; Actions for re-runs) throw
+  `permissionMissing` naming the fine-grained permission. Unlike
+  `writeForbidden`, it does not turn off the review UI.
+- The header badge and its panel live on the site only: the github.com embed
+  sits next to GitHub's own merge box.
+
 ## Sharing an AI result through the PR (`plans/07-share-result.md`)
 
 An `llm`/`web-llm` `GroupedResult` MAY be posted as a Conversation (issue)
@@ -341,9 +365,6 @@ These are deferred, not rejected — the abstractions above exist so they can
 land later without a rewrite:
 
 - `web-llm` analyze adapter (stub only).
-- Merging PRs. (Review comment threads and formal review submission are
-  built — see `plans/05-comment-threads.md` — offered
-  only for a source with `reviews`.)
 - Any cross-repo/history dashboard (the per-repo open-PR list at
   `/gh/owner/repo` is a navigation aid into the deep-links, not that) or
   social/OG link previews (no backend to render them).

@@ -326,6 +326,88 @@
     "resolve": "Selesaikan",
     "ownPrCommentOnly": "Anda tidak dapat menyetujui atau meminta perubahan pada pull request Anda sendiri."
   },
+  "merge": {
+    "open": "Status merge",
+    "title": "Merge pull request",
+    "loading": "Memuat status merge…",
+    "summary": {
+      "merged": "Digabungkan",
+      "closed": "Ditutup",
+      "autoMerge": "Merge otomatis",
+      "ready": "Siap",
+      "failing": "Terblokir",
+      "pending": "Memeriksa",
+      "notReady": "Belum siap"
+    },
+    "headline": {
+      "merged": "Digabungkan",
+      "closed": "Ditutup tanpa merge",
+      "autoMerge": "Merge otomatis aktif",
+      "ready": "Siap di-merge",
+      "failing": "Merge terblokir",
+      "pending": "Menunggu pemeriksaan",
+      "notReady": "Belum bisa di-merge"
+    },
+    "mergedBy": "oleh {user}",
+    "autoMergeOn": "Pull request ini akan di-merge ({method}) setelah semua syarat terpenuhi.",
+    "autoMergeBy": "{user} mengaktifkan merge otomatis ({method}). Akan di-merge setelah semua syarat terpenuhi.",
+    "blocker": {
+      "draft": "Pull request ini masih draf",
+      "conflicts": "Branch ini punya konflik yang harus diselesaikan",
+      "changes_requested": "Reviewer meminta perubahan",
+      "review_required": "Perlu review yang menyetujui",
+      "checks_failing": "Pemeriksaan wajib gagal",
+      "checks_pending": "Pemeriksaan wajib belum selesai",
+      "behind": "Branch ini tertinggal dari branch dasar",
+      "protected": "Aturan proteksi branch memblokir merge, misalnya percakapan yang belum selesai",
+      "unknown": "GitHub sedang memeriksa apakah bisa di-merge…"
+    },
+    "updateBranch": "Perbarui branch",
+    "readyForReview": "Siap direview",
+    "checks": "Pemeriksaan",
+    "count": {
+      "failure": "{n} gagal",
+      "pending": "{n} berjalan",
+      "success": "{n} lulus",
+      "neutral": "{n} netral",
+      "skipped": "{n} dilewati"
+    },
+    "checkState": {
+      "success": "Lulus",
+      "failure": "Gagal",
+      "pending": "Berjalan",
+      "neutral": "Netral",
+      "skipped": "Dilewati"
+    },
+    "required": "Wajib",
+    "details": "Detail",
+    "loadingSteps": "Memuat langkah…",
+    "noFailedSteps": "Tidak ada langkah yang gagal. Buka detail untuk log lengkap.",
+    "rerunFailed": "Jalankan ulang yang gagal",
+    "noChecks": "Tidak ada pemeriksaan untuk commit terbaru.",
+    "method": {
+      "merge": "Commit merge",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Merge",
+      "squash": "Squash dan merge",
+      "rebase": "Rebase dan merge"
+    },
+    "editMessage": "Ubah pesan commit",
+    "titlePlaceholder": "Judul commit (kosong = bawaan)",
+    "bodyPlaceholder": "Pesan commit (kosong = bawaan)",
+    "deleteBranch": "Hapus branch {branch} setelah merge",
+    "bypass": "Merge tanpa menunggu syarat (administrator)",
+    "enableAutoMerge": "Aktifkan merge otomatis",
+    "disableAutoMerge": "Nonaktifkan merge otomatis",
+    "noPermission": "Anda tidak punya izin merge di repositori ini.",
+    "tokenCannotWrite": "Token Anda tidak bisa menulis ke repositori ini.",
+    "convertToDraft": "Ubah ke draf",
+    "close": "Tutup pull request",
+    "reopen": "Buka kembali pull request"
+  },
   "chat": {
     "title": "Tanya tentang PR ini",
     "collapse": "Lipat",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "Diff belum selesai dimuat.",
     "noViewer": "Pengguna GitHub untuk token ini tidak dapat ditentukan.",
     "tokenRejected": "GitHub menolak token ini (401). Pastikan token ditempel lengkap dan belum dicabut.",
-    "tooLarge": "Analisis terlalu besar untuk dibagikan sebagai komentar ({n} karakter)."
+    "tooLarge": "Analisis terlalu besar untuk dibagikan sebagai komentar ({n} karakter).",
+    "permissionMissing": "Token ini tidak punya izin \"{permission}\"."
   },
   "local": {
     "loading": "Memuat perubahan lokal…",

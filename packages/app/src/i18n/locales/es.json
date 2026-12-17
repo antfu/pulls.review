@@ -326,6 +326,88 @@
     "resolve": "Resolver",
     "ownPrCommentOnly": "No puedes aprobar ni solicitar cambios en tus propias pull requests."
   },
+  "merge": {
+    "open": "Estado de fusión",
+    "title": "Fusionar pull request",
+    "loading": "Cargando el estado de fusión…",
+    "summary": {
+      "merged": "Fusionado",
+      "closed": "Cerrado",
+      "autoMerge": "Fusión automática",
+      "ready": "Listo",
+      "failing": "Bloqueado",
+      "pending": "Comprobando",
+      "notReady": "No listo"
+    },
+    "headline": {
+      "merged": "Fusionado",
+      "closed": "Cerrado sin fusionar",
+      "autoMerge": "La fusión automática está activa",
+      "ready": "Listo para fusionar",
+      "failing": "La fusión está bloqueada",
+      "pending": "Esperando las comprobaciones",
+      "notReady": "Aún no se puede fusionar"
+    },
+    "mergedBy": "por {user}",
+    "autoMergeOn": "Este pull request se fusionará ({method}) cuando se cumplan todos los requisitos.",
+    "autoMergeBy": "{user} activó la fusión automática ({method}). Se fusionará cuando se cumplan todos los requisitos.",
+    "blocker": {
+      "draft": "Este pull request sigue siendo un borrador",
+      "conflicts": "Esta rama tiene conflictos que hay que resolver",
+      "changes_requested": "Un revisor pidió cambios",
+      "review_required": "Se necesita una revisión con aprobación",
+      "checks_failing": "Fallan comprobaciones obligatorias",
+      "checks_pending": "Las comprobaciones obligatorias no han terminado",
+      "behind": "Esta rama está desactualizada respecto a la rama base",
+      "protected": "Las reglas de protección de rama bloquean la fusión, por ejemplo conversaciones sin resolver",
+      "unknown": "GitHub está comprobando si se puede fusionar…"
+    },
+    "updateBranch": "Actualizar rama",
+    "readyForReview": "Listo para revisión",
+    "checks": "Comprobaciones",
+    "count": {
+      "failure": "{n} con fallos",
+      "pending": "{n} en curso",
+      "success": "{n} correctas",
+      "neutral": "{n} neutrales",
+      "skipped": "{n} omitidas"
+    },
+    "checkState": {
+      "success": "Correcta",
+      "failure": "Fallida",
+      "pending": "En curso",
+      "neutral": "Neutral",
+      "skipped": "Omitida"
+    },
+    "required": "Obligatoria",
+    "details": "Detalles",
+    "loadingSteps": "Cargando pasos…",
+    "noFailedSteps": "No se encontró ningún paso fallido. Abre los detalles para ver el registro completo.",
+    "rerunFailed": "Reejecutar fallidas",
+    "noChecks": "No hay comprobaciones para el último commit.",
+    "method": {
+      "merge": "Commit de fusión",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Fusionar",
+      "squash": "Squash y fusionar",
+      "rebase": "Rebase y fusionar"
+    },
+    "editMessage": "Editar mensaje del commit",
+    "titlePlaceholder": "Título del commit (vacío usa el predeterminado)",
+    "bodyPlaceholder": "Mensaje del commit (vacío usa el predeterminado)",
+    "deleteBranch": "Eliminar la rama {branch} después de fusionar",
+    "bypass": "Fusionar sin esperar los requisitos (administrador)",
+    "enableAutoMerge": "Activar fusión automática",
+    "disableAutoMerge": "Desactivar fusión automática",
+    "noPermission": "No tienes permiso para fusionar en este repositorio.",
+    "tokenCannotWrite": "Tu token no puede escribir en este repositorio.",
+    "convertToDraft": "Convertir en borrador",
+    "close": "Cerrar pull request",
+    "reopen": "Reabrir pull request"
+  },
   "chat": {
     "title": "Preguntar sobre este PR",
     "collapse": "Contraer",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "El diff aún no ha terminado de cargarse.",
     "noViewer": "No se pudo determinar el usuario de GitHub de este token.",
     "tokenRejected": "GitHub rechazó este token (401). Comprueba que se pegó completo y que no ha sido revocado.",
-    "tooLarge": "El análisis es demasiado grande para compartirlo como comentario ({n} caracteres)."
+    "tooLarge": "El análisis es demasiado grande para compartirlo como comentario ({n} caracteres).",
+    "permissionMissing": "A este token le falta el permiso \"{permission}\"."
   },
   "local": {
     "loading": "Cargando cambios locales…",

@@ -1,0 +1,199 @@
+import type { CheckStep, MergeCommitMessage, MergeMethod, MergeStatus } from '../../types/merge-status'
+import type { GithubClient } from './client'
+import type { GithubCheckContextNode, GithubCheckRunNode, GithubMergeStatusJson } from './merge-normalize'
+import { checkRunState, GITHUB_MERGE_METHOD, normalizeMergeStatus } from './merge-normalize'
+
+const CHECK_CONTEXT_FIELDS = `
+  __typename
+  ... on CheckRun {
+    id
+    name
+    status
+    conclusion
+    detailsUrl
+    isRequired(pullRequestNumber: $number)
+    checkSuite { app { name } workflowRun { databaseId workflow { name } } }
+  }
+  ... on StatusContext {
+    id
+    context
+    state
+    targetUrl
+    description
+    isRequired(pullRequestNumber: $number)
+  }`
+
+interface CheckContextsPage {
+  pageInfo: { hasNextPage: boolean, endCursor: string | null }
+  nodes: GithubCheckContextNode[]
+}
+
+interface StatusCheckRollupJson {
+  id: string
+  contexts: CheckContextsPage
+}
+
+interface MergeStatusQueryData {
+  repository: (Omit<GithubMergeStatusJson, 'pullRequest'> & {
+    pullRequest: (GithubMergeStatusJson['pullRequest'] & {
+      commits: { nodes: { commit: { statusCheckRollup: StatusCheckRollupJson | null } }[] }
+    }) | null
+  }) | null
+}
+
+const MERGE_STATUS_QUERY = `
+query MergeStatus($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    viewerPermission
+    mergeCommitAllowed
+    squashMergeAllowed
+    rebaseMergeAllowed
+    autoMergeAllowed
+    deleteBranchOnMerge
+    pullRequest(number: $number) {
+      id
+      state
+      isDraft
+      isCrossRepository
+      mergeable
+      mergeStateStatus
+      reviewDecision
+      headRefName
+      headRefOid
+      viewerCanUpdateBranch
+      viewerCanEnableAutoMerge
+      viewerCanDisableAutoMerge
+      viewerCanMergeAsAdmin
+      viewerCanUpdate
+      autoMergeRequest { mergeMethod enabledBy { login } }
+      mergedAt
+      mergedBy { login }
+      commits(last: 1) {
+        nodes {
+          commit {
+            statusCheckRollup {
+              id
+              contexts(first: 100) {
+                pageInfo { hasNextPage endCursor }
+                nodes { ${CHECK_CONTEXT_FIELDS} }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}`
+
+const MORE_CHECKS_QUERY = `
+query MoreChecks($rollup: ID!, $number: Int!, $cursor: String) {
+  node(id: $rollup) {
+    ... on StatusCheckRollup {
+      contexts(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ${CHECK_CONTEXT_FIELDS} }
+      }
+    }
+  }
+}`
+
+async function fetchAllChecks(client: GithubClient, rollup: StatusCheckRollupJson, number: number): Promise<GithubCheckContextNode[]> {
+  const checks = [...rollup.contexts.nodes]
+  let page = rollup.contexts.pageInfo
+  while (page.hasNextPage) {
+    const more: { node: { contexts: CheckContextsPage } | null } = await client.graphql(MORE_CHECKS_QUERY, { rollup: rollup.id, number, cursor: page.endCursor })
+    if (!more.node)
+      break
+    checks.push(...more.node.contexts.nodes)
+    page = more.node.contexts.pageInfo
+  }
+  return checks
+}
+
+/**
+ * The merge box state in one query, plus one more per extra 100 checks. GraphQL
+ * is the only API that has the merge state, required checks and the viewer's
+ * merge permissions together, so this needs a token like thread resolution does.
+ */
+export async function fetchMergeStatus(client: GithubClient, owner: string, repo: string, number: string): Promise<MergeStatus> {
+  const data: MergeStatusQueryData = await client.graphql(MERGE_STATUS_QUERY, { owner, repo, number: Number(number) })
+  const repository = data.repository
+  const pullRequest = repository?.pullRequest
+  if (!repository || !pullRequest)
+    throw new Error(`Pull request ${owner}/${repo}#${number} not found`)
+  const rollup = pullRequest.commits.nodes[0]?.commit.statusCheckRollup
+  const checks = rollup ? await fetchAllChecks(client, rollup, Number(number)) : []
+  return normalizeMergeStatus({ ...repository, pullRequest }, checks)
+}
+
+const CHECK_STEPS_QUERY = `
+query CheckSteps($id: ID!) {
+  node(id: $id) {
+    ... on CheckRun {
+      steps(first: 100) { nodes { number name status conclusion } }
+    }
+  }
+}`
+
+interface CheckStepsQueryData {
+  node: { steps: { nodes: { number: number, name: string, status: GithubCheckRunNode['status'], conclusion: GithubCheckRunNode['conclusion'] }[] } } | null
+}
+
+export async function fetchCheckSteps(client: GithubClient, checkId: string): Promise<CheckStep[]> {
+  const data: CheckStepsQueryData = await client.graphql(CHECK_STEPS_QUERY, { id: checkId })
+  return (data.node?.steps.nodes ?? []).map(step => ({ number: step.number, name: step.name, state: checkRunState(step.status, step.conclusion) }))
+}
+
+export interface AutoMergeInput extends MergeCommitMessage {
+  pullRequestId: string
+  method: MergeMethod
+  /** The head the viewer reviewed: GitHub refuses if the branch moved since. */
+  headSha: string
+}
+
+const ENABLE_AUTO_MERGE_MUTATION = `
+mutation EnableAutoMerge($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!, $expectedHeadOid: GitObjectID!, $commitHeadline: String, $commitBody: String) {
+  enablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId, mergeMethod: $mergeMethod, expectedHeadOid: $expectedHeadOid, commitHeadline: $commitHeadline, commitBody: $commitBody }) {
+    pullRequest { id }
+  }
+}`
+
+export async function enableAutoMerge(client: GithubClient, input: AutoMergeInput): Promise<void> {
+  await client.graphql(ENABLE_AUTO_MERGE_MUTATION, {
+    pullRequestId: input.pullRequestId,
+    mergeMethod: GITHUB_MERGE_METHOD[input.method],
+    expectedHeadOid: input.headSha,
+    commitHeadline: input.title ?? null,
+    commitBody: input.body ?? null,
+  })
+}
+
+const DISABLE_AUTO_MERGE_MUTATION = `
+mutation DisableAutoMerge($pullRequestId: ID!) {
+  disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) {
+    pullRequest { id }
+  }
+}`
+
+export async function disableAutoMerge(client: GithubClient, pullRequestId: string): Promise<void> {
+  await client.graphql(DISABLE_AUTO_MERGE_MUTATION, { pullRequestId })
+}
+
+const READY_FOR_REVIEW_MUTATION = `
+mutation ReadyForReview($pullRequestId: ID!) {
+  markPullRequestReadyForReview(input: { pullRequestId: $pullRequestId }) {
+    pullRequest { id }
+  }
+}`
+
+const CONVERT_TO_DRAFT_MUTATION = `
+mutation ConvertToDraft($pullRequestId: ID!) {
+  convertPullRequestToDraft(input: { pullRequestId: $pullRequestId }) {
+    pullRequest { id }
+  }
+}`
+
+/** Draft state has no REST endpoint. */
+export async function setDraft(client: GithubClient, pullRequestId: string, draft: boolean): Promise<void> {
+  await client.graphql(draft ? CONVERT_TO_DRAFT_MUTATION : READY_FOR_REVIEW_MUTATION, { pullRequestId })
+}

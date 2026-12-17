@@ -326,6 +326,88 @@
     "resolve": "标记为已解决",
     "ownPrCommentOnly": "你不能批准自己的拉取请求，也不能对其请求更改。"
   },
+  "merge": {
+    "open": "合并状态",
+    "title": "合并拉取请求",
+    "loading": "正在加载合并状态…",
+    "summary": {
+      "merged": "已合并",
+      "closed": "已关闭",
+      "autoMerge": "自动合并",
+      "ready": "可合并",
+      "failing": "已阻塞",
+      "pending": "检查中",
+      "notReady": "未就绪"
+    },
+    "headline": {
+      "merged": "已合并",
+      "closed": "已关闭，未合并",
+      "autoMerge": "已开启自动合并",
+      "ready": "可以合并",
+      "failing": "合并被阻塞",
+      "pending": "等待检查完成",
+      "notReady": "尚不能合并"
+    },
+    "mergedBy": "由 {user} 合并",
+    "autoMergeOn": "满足全部条件后，此拉取请求会自动合并（{method}）。",
+    "autoMergeBy": "{user} 开启了自动合并（{method}），满足全部条件后自动合并。",
+    "blocker": {
+      "draft": "此拉取请求仍是草稿",
+      "conflicts": "此分支有冲突，需要先解决",
+      "changes_requested": "审阅者要求修改",
+      "review_required": "需要一个批准的审阅",
+      "checks_failing": "必需的检查未通过",
+      "checks_pending": "必需的检查尚未完成",
+      "behind": "此分支落后于基础分支",
+      "protected": "分支保护规则阻止合并，例如还有未解决的讨论",
+      "unknown": "GitHub 正在检查能否合并…"
+    },
+    "updateBranch": "更新分支",
+    "readyForReview": "标记为可审阅",
+    "checks": "检查",
+    "count": {
+      "failure": "{n} 个失败",
+      "pending": "{n} 个进行中",
+      "success": "{n} 个通过",
+      "neutral": "{n} 个中性",
+      "skipped": "{n} 个跳过"
+    },
+    "checkState": {
+      "success": "通过",
+      "failure": "失败",
+      "pending": "进行中",
+      "neutral": "中性",
+      "skipped": "已跳过"
+    },
+    "required": "必需",
+    "details": "详情",
+    "loadingSteps": "正在加载步骤…",
+    "noFailedSteps": "没有找到失败的步骤，打开详情查看完整日志。",
+    "rerunFailed": "重跑失败项",
+    "noChecks": "最新提交没有上报任何检查。",
+    "method": {
+      "merge": "合并提交",
+      "squash": "压缩",
+      "rebase": "变基"
+    },
+    "mergeButton": {
+      "merge": "合并",
+      "squash": "压缩并合并",
+      "rebase": "变基并合并"
+    },
+    "editMessage": "编辑提交信息",
+    "titlePlaceholder": "提交标题（留空使用默认值）",
+    "bodyPlaceholder": "提交说明（留空使用默认值）",
+    "deleteBranch": "合并后删除分支 {branch}",
+    "bypass": "不等待条件直接合并（管理员）",
+    "enableAutoMerge": "开启自动合并",
+    "disableAutoMerge": "关闭自动合并",
+    "noPermission": "你没有在此仓库合并的权限。",
+    "tokenCannotWrite": "你的令牌无法写入此仓库。",
+    "convertToDraft": "转为草稿",
+    "close": "关闭拉取请求",
+    "reopen": "重新打开拉取请求"
+  },
   "chat": {
     "title": "询问此 PR",
     "collapse": "收起",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "diff 尚未加载完成。",
     "noViewer": "无法确定此 token 对应的 GitHub 用户。",
     "tokenRejected": "GitHub 拒绝了此 token（401）。请检查是否完整粘贴且未被撤销。",
-    "tooLarge": "分析内容过大，无法作为评论分享（{n} 个字符）。"
+    "tooLarge": "分析内容过大，无法作为评论分享（{n} 个字符）。",
+    "permissionMissing": "此令牌缺少“{permission}”权限。"
   },
   "local": {
     "loading": "正在加载本地更改…",

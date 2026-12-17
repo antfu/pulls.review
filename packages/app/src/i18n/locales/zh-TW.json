@@ -326,6 +326,88 @@
     "resolve": "標記為已解決",
     "ownPrCommentOnly": "你不能核准自己的拉取請求，也不能對其請求變更。"
   },
+  "merge": {
+    "open": "合併狀態",
+    "title": "合併拉取請求",
+    "loading": "正在載入合併狀態…",
+    "summary": {
+      "merged": "已合併",
+      "closed": "已關閉",
+      "autoMerge": "自動合併",
+      "ready": "可合併",
+      "failing": "已阻擋",
+      "pending": "檢查中",
+      "notReady": "未就緒"
+    },
+    "headline": {
+      "merged": "已合併",
+      "closed": "已關閉，未合併",
+      "autoMerge": "已開啟自動合併",
+      "ready": "可以合併",
+      "failing": "合併被阻擋",
+      "pending": "等待檢查完成",
+      "notReady": "尚不能合併"
+    },
+    "mergedBy": "由 {user} 合併",
+    "autoMergeOn": "滿足所有條件後，此拉取請求會自動合併（{method}）。",
+    "autoMergeBy": "{user} 開啟了自動合併（{method}），滿足所有條件後自動合併。",
+    "blocker": {
+      "draft": "此拉取請求仍是草稿",
+      "conflicts": "此分支有衝突，需要先解決",
+      "changes_requested": "審查者要求變更",
+      "review_required": "需要一個核准的審查",
+      "checks_failing": "必要的檢查未通過",
+      "checks_pending": "必要的檢查尚未完成",
+      "behind": "此分支落後於基礎分支",
+      "protected": "分支保護規則阻擋合併，例如仍有未解決的對話",
+      "unknown": "GitHub 正在檢查能否合併…"
+    },
+    "updateBranch": "更新分支",
+    "readyForReview": "標記為可審查",
+    "checks": "檢查",
+    "count": {
+      "failure": "{n} 個失敗",
+      "pending": "{n} 個進行中",
+      "success": "{n} 個通過",
+      "neutral": "{n} 個中性",
+      "skipped": "{n} 個略過"
+    },
+    "checkState": {
+      "success": "通過",
+      "failure": "失敗",
+      "pending": "進行中",
+      "neutral": "中性",
+      "skipped": "已略過"
+    },
+    "required": "必要",
+    "details": "詳細資料",
+    "loadingSteps": "正在載入步驟…",
+    "noFailedSteps": "沒有找到失敗的步驟，開啟詳細資料查看完整日誌。",
+    "rerunFailed": "重新執行失敗項",
+    "noChecks": "最新提交沒有回報任何檢查。",
+    "method": {
+      "merge": "合併提交",
+      "squash": "壓縮",
+      "rebase": "變基"
+    },
+    "mergeButton": {
+      "merge": "合併",
+      "squash": "壓縮並合併",
+      "rebase": "變基並合併"
+    },
+    "editMessage": "編輯提交訊息",
+    "titlePlaceholder": "提交標題（留空使用預設值）",
+    "bodyPlaceholder": "提交說明（留空使用預設值）",
+    "deleteBranch": "合併後刪除分支 {branch}",
+    "bypass": "不等待條件直接合併（管理員）",
+    "enableAutoMerge": "開啟自動合併",
+    "disableAutoMerge": "關閉自動合併",
+    "noPermission": "你沒有在此儲存庫合併的權限。",
+    "tokenCannotWrite": "你的權杖無法寫入此儲存庫。",
+    "convertToDraft": "轉為草稿",
+    "close": "關閉拉取請求",
+    "reopen": "重新開啟拉取請求"
+  },
   "chat": {
     "title": "詢問此 PR",
     "collapse": "收合",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "diff 尚未載入完成。",
     "noViewer": "無法判斷此 token 對應的 GitHub 使用者。",
     "tokenRejected": "GitHub 拒絕了此 token（401）。請確認已完整貼上且未被撤銷。",
-    "tooLarge": "分析內容過大，無法以留言分享（{n} 個字元）。"
+    "tooLarge": "分析內容過大，無法以留言分享（{n} 個字元）。",
+    "permissionMissing": "此權杖缺少「{permission}」權限。"
   },
   "local": {
     "loading": "正在載入本機變更…",

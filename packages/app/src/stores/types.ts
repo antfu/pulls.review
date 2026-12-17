@@ -1,5 +1,5 @@
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
-import type { CommentThread, DiffsPayload, FileChange, GroupedResult, GroupSource, PendingReview, ReviewDraftTarget, ReviewSummary, ReviewVerdict } from '@pulls.review/core/types'
+import type { CheckStep, CommentThread, DiffsPayload, FileChange, GroupedResult, GroupSource, MergeCommitMessage, MergeMethod, MergeStatus, PendingReview, ReviewDraftTarget, ReviewSummary, ReviewVerdict } from '@pulls.review/core/types'
 import type { ResolvedGroupWithChildren } from '../components/diff/group-utils'
 
 /** A step of the running analysis, already worded in the UI language. */
@@ -74,6 +74,37 @@ export interface DiffsStoreReviews {
   resolveThread: (threadId: string) => Promise<void>
   submitReview: (verdict: ReviewVerdict, body: string) => Promise<void>
   discardPendingReview: () => Promise<void>
+}
+
+/** A merge-box action in flight - one at a time, so the panel can show which. */
+export type MergeAction = 'merge' | 'autoMerge' | 'disableAutoMerge' | 'updateBranch' | 'rerun' | 'draft' | 'ready' | 'close' | 'reopen'
+
+/**
+ * The merge box of a GitHub pull request behind `DiffsStore.merge` (a source with
+ * `DiffSource.merging`): merge state, CI checks and the actions that move them.
+ * Like `reviews`, every action refetches, so the panel always shows the source.
+ */
+export interface DiffsStoreMerge {
+  /** `undefined` until the first fetch lands, or when it failed (`error`). */
+  readonly status: MergeStatus | undefined
+  readonly isLoading: boolean
+  /** The last fetch or action failed; cleared by the next one. */
+  readonly error: Error | undefined
+  readonly busy: MergeAction | undefined
+  /** The token may write here at all (same gating as `reviews.canWrite`). */
+  readonly canWrite: boolean
+  /** The viewer's last merge method, if the repository still allows it, else its first allowed one. */
+  readonly preferredMethod: MergeMethod | undefined
+  load: () => Promise<void>
+  checkSteps: (checkId: string) => Promise<CheckStep[]>
+  /** Merges at the head the viewer saw; `deleteBranch` also removes the head branch afterwards. */
+  merge: (method: MergeMethod, message: MergeCommitMessage, deleteBranch: boolean) => Promise<void>
+  enableAutoMerge: (method: MergeMethod, message: MergeCommitMessage) => Promise<void>
+  disableAutoMerge: () => Promise<void>
+  updateBranch: () => Promise<void>
+  rerunFailedChecks: () => Promise<void>
+  setDraft: (draft: boolean) => Promise<void>
+  setState: (state: 'open' | 'closed') => Promise<void>
 }
 
 /** A shared analysis found in the PR's Conversation comments, offered for loading. */
@@ -172,6 +203,8 @@ export interface DiffsStore {
   readonly llm?: DiffsStoreLlm
   /** `undefined` = this source has no review threads (paste/local, or capability off). */
   readonly reviews?: DiffsStoreReviews
+  /** `undefined` = this source has no merge box (anything but a GitHub pull request). */
+  readonly merge?: DiffsStoreMerge
   /** `undefined` = this source has no PR comments to share into / load from. */
   readonly shared?: DiffsStoreShared
   /** The source is live (its head can move), so refetching it can bring new changes. */

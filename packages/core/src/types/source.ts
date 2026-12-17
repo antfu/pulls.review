@@ -1,5 +1,6 @@
 import type { ReviewData, ReviewDraftTarget, ReviewVerdict } from './comment-threads'
 import type { DiffsPayload } from './diff'
+import type { CheckStep, MergeCommitMessage, MergeMethod, MergeStatus } from './merge-status'
 import type { SharedAnalysis, SharedAnalysisComment } from './shared-analysis'
 import * as v from 'valibot'
 import { parseTarget } from '../local/target'
@@ -70,6 +71,7 @@ export interface DiffSource {
   viewer?: () => Promise<Viewer | undefined>
   reviews?: ReviewsApi
   sharing?: SharingApi
+  merging?: MergingApi
   /** The credential a failed load can be retried with, so the view can offer to enter it. */
   auth?: 'github-token'
 }
@@ -95,6 +97,29 @@ export interface ReviewsApi {
   /** Submits `pendingReview` when given, else a review with no draft comments. */
   submitReview: (verdict: ReviewVerdict, body: string, pendingReview?: { id: number }) => Promise<void>
   discardPendingReview: (pendingReview: { id: number }) => Promise<void>
+}
+
+/**
+ * The merge box of a pull request: its merge state and CI checks, and the actions
+ * that move it (merge, auto-merge, update branch, re-run checks, draft, close).
+ * Writes throw `writeForbidden`, or `permissionMissing` when they need a token
+ * permission beyond "Pull requests" (Contents for merging, Actions for re-runs).
+ */
+export interface MergingApi {
+  fetch: () => Promise<MergeStatus>
+  /** The steps of one check run, by `MergeCheck.id`. */
+  checkSteps: (checkId: string) => Promise<CheckStep[]>
+  /** `headSha` is the head the viewer saw: the merge is refused if the branch moved since. */
+  merge: (input: MergeCommitMessage & { method: MergeMethod, headSha: string }) => Promise<void>
+  enableAutoMerge: (input: MergeCommitMessage & { pullRequestId: string, method: MergeMethod, headSha: string }) => Promise<void>
+  disableAutoMerge: (pullRequestId: string) => Promise<void>
+  /** Merges the base branch into the head branch. */
+  updateBranch: (headSha: string) => Promise<void>
+  deleteBranch: (headRef: string) => Promise<void>
+  /** Re-runs only the failed jobs of each workflow run. */
+  rerunFailedChecks: (runIds: number[]) => Promise<void>
+  setDraft: (pullRequestId: string, draft: boolean) => Promise<void>
+  setState: (state: 'open' | 'closed') => Promise<void>
 }
 
 /** Shared AI analyses posted alongside a diff, one per user (see plans/07). */

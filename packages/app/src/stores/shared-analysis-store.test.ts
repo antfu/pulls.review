@@ -231,8 +231,10 @@ describe('?from=', () => {
 })
 
 describe('share', () => {
+  // Sharing writes through REST only. GraphQL reads (the merge box) are POSTs too, so they are left out.
   function writes(fetchMock: MockedFunction<typeof fetch>) {
     return fetchMock.mock.calls
+      .filter(([url]) => !String(url).endsWith('/graphql'))
       .filter(([, init]) => init?.method === 'POST' || init?.method === 'PATCH')
       .map(([url, init]) => `${init!.method} ${String(url).replace('https://api.github.com/repos/antfu/diffs', '')}`)
   }
@@ -256,7 +258,7 @@ describe('share', () => {
     expect(store.shared!.error).toBeUndefined()
     expect(store.shared!.ownComment).toEqual({ id: 42, url: 'https://github.com/antfu/diffs/pull/1#issuecomment-42' })
     expect(writes(fetchMock)).toEqual(['POST /issues/1/comments', 'PATCH /issues/comments/42'])
-    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')![1]!.body)).body
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([url, init]) => String(url).endsWith('/issues/1/comments') && init?.method === 'POST')![1]!.body)).body
     expect(body).toContain('?from=octocat')
     expect((await cache.diffs.get(CACHE_KEY))!.sharedComment?.id).toBe(42)
   })

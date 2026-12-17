@@ -3,6 +3,7 @@ import type { GithubTokenMeta } from './token-meta'
 import { serializeRef } from '../../types/source'
 import { fetchDiffText, fetchFileContentAtRef, fetchMergeBase, fetchPullRequest, fetchPullRequestCommits, fetchPullRequestFiles } from './api'
 import { createGithubClient } from './client'
+import { createGithubMergingApi } from './merging'
 import { normalizePullRequest } from './normalize'
 import { createGithubCommitSource, createGithubCompareSource } from './refs'
 import { createGithubReviewsApi } from './reviews'
@@ -20,7 +21,7 @@ function scopesAllowWrite(scopes: string[]): boolean {
 }
 
 /** A GitHub PR offers every capability a source can. */
-export type GithubPullRequestSource = DiffSource & Required<Pick<DiffSource, 'fingerprint' | 'loadFile' | 'viewer' | 'reviews' | 'sharing'>>
+export type GithubPullRequestSource = DiffSource & Required<Pick<DiffSource, 'fingerprint' | 'loadFile' | 'viewer' | 'reviews' | 'sharing' | 'merging'>>
 
 export function createGithubPullRequestSource({ owner, repo, number }: { owner: string, repo: string, number: string }, credentials?: Credentials, { tokenMeta = fetchGithubTokenMeta }: GithubSourceOptions = {}): GithubPullRequestSource {
   const client = createGithubClient(credentials)
@@ -50,6 +51,7 @@ export function createGithubPullRequestSource({ owner, repo, number }: { owner: 
     },
     reviews: createGithubReviewsApi(client, { owner, repo, number }),
     sharing: createGithubSharingApi(client, { owner, repo, number }),
+    merging: createGithubMergingApi(client, { owner, repo, number }),
     auth: 'github-token',
   }
 }

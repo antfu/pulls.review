@@ -326,6 +326,88 @@
     "resolve": "Resolver",
     "ownPrCommentOnly": "Você não pode aprovar nem solicitar alterações nos seus próprios pull requests."
   },
+  "merge": {
+    "open": "Status do merge",
+    "title": "Fazer merge do pull request",
+    "loading": "Carregando o status do merge…",
+    "summary": {
+      "merged": "Mesclado",
+      "closed": "Fechado",
+      "autoMerge": "Merge automático",
+      "ready": "Pronto",
+      "failing": "Bloqueado",
+      "pending": "Verificando",
+      "notReady": "Não pronto"
+    },
+    "headline": {
+      "merged": "Mesclado",
+      "closed": "Fechado sem merge",
+      "autoMerge": "O merge automático está ativo",
+      "ready": "Pronto para merge",
+      "failing": "O merge está bloqueado",
+      "pending": "Aguardando as verificações",
+      "notReady": "Ainda não está pronto para merge"
+    },
+    "mergedBy": "por {user}",
+    "autoMergeOn": "Este pull request será mesclado ({method}) quando todos os requisitos forem atendidos.",
+    "autoMergeBy": "{user} ativou o merge automático ({method}). Ele será mesclado quando todos os requisitos forem atendidos.",
+    "blocker": {
+      "draft": "Este pull request ainda é um rascunho",
+      "conflicts": "Este branch tem conflitos que precisam ser resolvidos",
+      "changes_requested": "Um revisor pediu alterações",
+      "review_required": "É necessária uma revisão aprovando",
+      "checks_failing": "Verificações obrigatórias estão falhando",
+      "checks_pending": "Verificações obrigatórias ainda não terminaram",
+      "behind": "Este branch está desatualizado em relação ao branch base",
+      "protected": "Regras de proteção de branch bloqueiam o merge, por exemplo conversas não resolvidas",
+      "unknown": "O GitHub está verificando se é possível fazer o merge…"
+    },
+    "updateBranch": "Atualizar branch",
+    "readyForReview": "Pronto para revisão",
+    "checks": "Verificações",
+    "count": {
+      "failure": "{n} falhando",
+      "pending": "{n} em andamento",
+      "success": "{n} aprovadas",
+      "neutral": "{n} neutras",
+      "skipped": "{n} ignoradas"
+    },
+    "checkState": {
+      "success": "Aprovada",
+      "failure": "Falhou",
+      "pending": "Em andamento",
+      "neutral": "Neutra",
+      "skipped": "Ignorada"
+    },
+    "required": "Obrigatória",
+    "details": "Detalhes",
+    "loadingSteps": "Carregando etapas…",
+    "noFailedSteps": "Nenhuma etapa com falha encontrada. Abra os detalhes para ver o log completo.",
+    "rerunFailed": "Reexecutar falhas",
+    "noChecks": "Nenhuma verificação informada para o último commit.",
+    "method": {
+      "merge": "Commit de merge",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Fazer merge",
+      "squash": "Squash e merge",
+      "rebase": "Rebase e merge"
+    },
+    "editMessage": "Editar mensagem do commit",
+    "titlePlaceholder": "Título do commit (vazio usa o padrão)",
+    "bodyPlaceholder": "Mensagem do commit (vazio usa o padrão)",
+    "deleteBranch": "Excluir o branch {branch} após o merge",
+    "bypass": "Fazer merge sem aguardar os requisitos (administrador)",
+    "enableAutoMerge": "Ativar merge automático",
+    "disableAutoMerge": "Desativar merge automático",
+    "noPermission": "Você não tem permissão para fazer merge neste repositório.",
+    "tokenCannotWrite": "Seu token não pode escrever neste repositório.",
+    "convertToDraft": "Converter em rascunho",
+    "close": "Fechar pull request",
+    "reopen": "Reabrir pull request"
+  },
   "chat": {
     "title": "Perguntar sobre este PR",
     "collapse": "Recolher",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "O diff ainda não terminou de carregar.",
     "noViewer": "Não foi possível determinar o usuário do GitHub deste token.",
     "tokenRejected": "O GitHub rejeitou este token (401). Verifique se ele foi colado por completo e não foi revogado.",
-    "tooLarge": "A análise é grande demais para ser compartilhada como comentário ({n} caracteres)."
+    "tooLarge": "A análise é grande demais para ser compartilhada como comentário ({n} caracteres).",
+    "permissionMissing": "Este token não tem a permissão \"{permission}\"."
   },
   "local": {
     "loading": "Carregando alterações locais…",
