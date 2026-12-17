@@ -23,16 +23,17 @@ export async function readRepoInfo(rpc: LocalRpc): Promise<RepoInfo> {
   return v.parse(RepoInfoSchema, await rpc.call(LOCAL_RPC.repoInfo))
 }
 
-export function routeForPage(page: LocalPage): RouteLocationRaw {
+/** `commit` opens one commit of the page's diff on its own. */
+export function routeForPage(page: LocalPage, commit?: string): RouteLocationRaw {
   switch (page.kind) {
     case 'compare':
-      return { name: 'local-compare', params: { range: page.range } }
+      return { name: 'local-compare', params: { range: page.range, commit } }
     case 'branch':
-      return { name: 'local-branch', params: { branch: page.branch } }
+      return { name: 'local-branch', params: { branch: page.branch, commit } }
     case 'worktree':
-      return { name: 'local-worktree' }
+      return { name: 'local-worktree', params: { commit } }
     case 'commit':
-      return { name: 'local-commit', params: { sha: page.sha } }
+      return { name: 'local-commit', params: { sha: page.sha, commit } }
   }
 }
 

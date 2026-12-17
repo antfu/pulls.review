@@ -76,8 +76,8 @@ declare module 'vue-router/auto-routes' {
     'github-pr': RouteRecordInfo<
       'github-pr',
       '/gh/:owner/:repo/:number',
-      { 'commit'?: string | undefined, 'from'?: string | undefined, 'number': string, 'owner': string, 'repo': string },
-      { 'commit': string | undefined, 'from': string | undefined, 'number': string, 'owner': string, 'repo': string },
+      { 'commit'?: string | undefined, 'from'?: string | undefined, 'number': number, 'owner': string, 'repo': string },
+      { 'commit': string | undefined, 'from': string | undefined, 'number': number, 'owner': string, 'repo': string },
       | never
     >,
     'github-commit': RouteRecordInfo<

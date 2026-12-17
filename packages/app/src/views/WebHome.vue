@@ -178,7 +178,7 @@ useDocumentTitle(() => t('landing.documentTitle'), ' - ')
           <DiffPill
             v-for="pr in DEMO_PRS"
             :key="`${pr.owner}/${pr.repo}#${pr.number}`"
-            :to="{ name: 'github-pr', params: { owner: pr.owner, repo: pr.repo, number: String(pr.number), from: DEMO_FROM } }"
+            :to="{ name: 'github-pr', params: { owner: pr.owner, repo: pr.repo, number: pr.number, from: DEMO_FROM } }"
             :parent="`${pr.owner}/${pr.repo}`"
             :label="`#${pr.number}`"
             :state="pr.state"

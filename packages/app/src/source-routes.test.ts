@@ -35,7 +35,13 @@ describe('source routes', () => {
   })
 
   it('reads the shared analysis author and the selected commit from the query', () => {
-    expect(router.resolve('/gh/antfu/diffs/12?from=bot&commit=abc').params).toMatchObject({ number: '12', from: 'bot', commit: 'abc' })
+    expect(router.resolve('/gh/antfu/diffs/12?from=bot&commit=abc').params).toMatchObject({ number: 12, from: 'bot', commit: 'abc' })
+  })
+
+  it('keeps the shared analysis author when it opens or leaves a commit', () => {
+    const ref: RoutableRef = { kind: 'github-pr', owner: 'antfu', repo: 'diffs', number: '12' }
+    expect(router.resolve(routeForRef(ref, { from: 'bot', commit: 'aaa' })).fullPath).toBe('/gh/antfu/diffs/12?from=bot&commit=aaa')
+    expect(router.resolve(routeForRef(ref, { from: 'bot' })).fullPath).toBe('/gh/antfu/diffs/12?from=bot')
   })
 
   it('gives a paste no route and no parent', () => {

@@ -7,6 +7,12 @@ import { routeForPage } from './pages'
 const router = experimental_createRouter({ history: createMemoryHistory(), resolver })
 
 describe('local page routes', () => {
+  it('opens one commit of a page with ?commit=', () => {
+    expect(router.resolve(routeForPage({ kind: 'worktree' }, 'aaa')).fullPath).toBe('/worktree?commit=aaa')
+    expect(router.resolve(routeForPage({ kind: 'branch', branch: 'feat/x' }, 'aaa')).fullPath).toBe('/branch/feat/x?commit=aaa')
+    expect(router.resolve(routeForPage({ kind: 'worktree' })).fullPath).toBe('/worktree')
+  })
+
   it('preserves a valid branch name containing #', () => {
     const route = router.resolve(routeForPage({ kind: 'branch', branch: 'feature#topic' }))
     expect(route).toMatchObject({ hash: '', params: { branch: 'feature#topic' } })

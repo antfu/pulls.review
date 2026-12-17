@@ -10,16 +10,22 @@ import { parseGithubUrl } from '@pulls.review/core/github'
 /** Every ref kind with a page of its own in this build. */
 export type RoutableRef = Extract<SourceRef, { kind: 'github-pr' | 'github-compare' | 'github-commit' }>
 
-export function routeForRef(ref: RoutableRef): RouteLocationRaw
-export function routeForRef(ref: SourceRef): RouteLocationRaw | undefined
-export function routeForRef(ref: SourceRef): RouteLocationRaw | undefined {
+/** The query params every diff page declares. */
+export interface DiffQuery {
+  from?: string
+  commit?: string
+}
+
+export function routeForRef(ref: RoutableRef, query?: DiffQuery): RouteLocationRaw
+export function routeForRef(ref: SourceRef, query?: DiffQuery): RouteLocationRaw | undefined
+export function routeForRef(ref: SourceRef, query: DiffQuery = {}): RouteLocationRaw | undefined {
   switch (ref.kind) {
     case 'github-pr':
-      return { name: 'github-pr', params: { owner: ref.owner, repo: ref.repo, number: ref.number } }
+      return { name: 'github-pr', params: { owner: ref.owner, repo: ref.repo, number: Number(ref.number), ...query } }
     case 'github-compare':
-      return { name: 'github-compare', params: { owner: ref.owner, repo: ref.repo, range: { base: ref.base, head: ref.head } } }
+      return { name: 'github-compare', params: { owner: ref.owner, repo: ref.repo, range: { base: ref.base, head: ref.head }, ...query } }
     case 'github-commit':
-      return { name: 'github-commit', params: { owner: ref.owner, repo: ref.repo, sha: ref.sha } }
+      return { name: 'github-commit', params: { owner: ref.owner, repo: ref.repo, sha: ref.sha, ...query } }
     case 'paste':
       // Deliberately unroutable: a paste has no live source to reopen from a link.
       return undefined
