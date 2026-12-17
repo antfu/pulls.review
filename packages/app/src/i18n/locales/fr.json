@@ -356,15 +356,12 @@
       "conflicts": "Cette branche a des conflits à résoudre",
       "changes_requested": "Un relecteur a demandé des modifications",
       "review_required": "Une revue approuvée est requise",
-      "checks_failing": "Des vérifications requises échouent",
-      "checks_pending": "Des vérifications requises ne sont pas terminées",
       "behind": "Cette branche est en retard sur la branche de base",
       "protected": "Les règles de protection de branche bloquent la fusion, par exemple des conversations non résolues",
       "unknown": "GitHub vérifie si la fusion est possible…"
     },
     "updateBranch": "Mettre à jour la branche",
     "readyForReview": "Prête pour la revue",
-    "checks": "Vérifications",
     "count": {
       "failure": "{n} en échec",
       "pending": "{n} en cours",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Titre du commit (vide = par défaut)",
     "bodyPlaceholder": "Message du commit (vide = par défaut)",
     "deleteBranch": "Supprimer la branche {branch} après la fusion",
-    "bypass": "Fusionner sans attendre les conditions (administrateur)",
-    "enableAutoMerge": "Activer la fusion automatique",
+    "bypass": "Fusionner sans attendre les conditions (contourner les règles)",
     "disableAutoMerge": "Désactiver la fusion automatique",
     "noPermission": "Vous n'avez pas l'autorisation de fusionner dans ce dépôt.",
     "tokenCannotWrite": "Votre jeton ne peut pas écrire dans ce dépôt.",
     "convertToDraft": "Convertir en brouillon",
     "close": "Fermer la pull request",
-    "reopen": "Rouvrir la pull request"
+    "reopen": "Rouvrir la pull request",
+    "checksTitle": {
+      "failure": "{n} vérifications en échec",
+      "pending": "{n} vérifications en cours",
+      "success": "Toutes les vérifications ont réussi"
+    },
+    "showChecks": "Afficher les vérifications",
+    "hideChecks": "Masquer les vérifications",
+    "moreChecks": "Afficher {n} de plus",
+    "branchClean": "Aucun conflit avec la branche de base",
+    "more": "Plus d'actions",
+    "chooseMethod": "Choisir la méthode de fusion",
+    "enableAutoMergeWith": "Fusion automatique ({method})",
+    "useDefaultMessage": "Utiliser le message par défaut"
   },
   "chat": {
     "title": "Poser une question sur cette PR",

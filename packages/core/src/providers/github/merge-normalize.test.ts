@@ -21,6 +21,7 @@ function repository(pullRequest: Partial<GithubMergeStatusJson['pullRequest']> =
       reviewDecision: null,
       headRefName: 'feat/x',
       headRefOid: 'abc',
+      baseRefName: 'main',
       viewerCanUpdateBranch: false,
       viewerCanEnableAutoMerge: true,
       viewerCanDisableAutoMerge: false,
@@ -114,5 +115,12 @@ describe('normalizeMergeStatus', () => {
     )
     expect(status.autoMerge).toEqual({ method: 'squash', enabledBy: 'octocat' })
     expect(status.viewer.canMerge).toBe(false)
+    expect(status.viewer.canBypass).toBe(false)
+  })
+
+  it('lets a ruleset bypass actor merge past unmet requirements, like a classic-protection admin', () => {
+    const blocked = repository({ mergeStateStatus: 'BLOCKED' })
+    expect(normalizeMergeStatus(blocked, [], true).viewer.canBypass).toBe(true)
+    expect(normalizeMergeStatus(repository({ mergeStateStatus: 'BLOCKED', viewerCanMergeAsAdmin: true }), []).viewer.canBypass).toBe(true)
   })
 })

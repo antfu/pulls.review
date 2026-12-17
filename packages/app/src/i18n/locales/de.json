@@ -356,15 +356,12 @@
       "conflicts": "Dieser Branch hat Konflikte, die gelöst werden müssen",
       "changes_requested": "Ein Reviewer hat Änderungen angefordert",
       "review_required": "Ein zustimmendes Review ist erforderlich",
-      "checks_failing": "Erforderliche Checks schlagen fehl",
-      "checks_pending": "Erforderliche Checks sind noch nicht fertig",
       "behind": "Dieser Branch ist hinter dem Basis-Branch zurück",
       "protected": "Branch-Schutzregeln blockieren das Mergen, zum Beispiel offene Diskussionen",
       "unknown": "GitHub prüft, ob gemergt werden kann…"
     },
     "updateBranch": "Branch aktualisieren",
     "readyForReview": "Bereit für Review",
-    "checks": "Checks",
     "count": {
       "failure": "{n} fehlgeschlagen",
       "pending": "{n} laufen",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Commit-Titel (leer = Standard)",
     "bodyPlaceholder": "Commit-Nachricht (leer = Standard)",
     "deleteBranch": "Branch {branch} nach dem Mergen löschen",
-    "bypass": "Ohne Bedingungen mergen (Administrator)",
-    "enableAutoMerge": "Auto-Merge aktivieren",
+    "bypass": "Ohne Bedingungen mergen (Regeln umgehen)",
     "disableAutoMerge": "Auto-Merge deaktivieren",
     "noPermission": "Du darfst in diesem Repository nicht mergen.",
     "tokenCannotWrite": "Dein Token kann in dieses Repository nicht schreiben.",
     "convertToDraft": "In Entwurf umwandeln",
     "close": "Pull Request schließen",
-    "reopen": "Pull Request wieder öffnen"
+    "reopen": "Pull Request wieder öffnen",
+    "checksTitle": {
+      "failure": "{n} Checks fehlgeschlagen",
+      "pending": "{n} Checks laufen",
+      "success": "Alle Checks bestanden"
+    },
+    "showChecks": "Checks anzeigen",
+    "hideChecks": "Checks ausblenden",
+    "moreChecks": "{n} weitere anzeigen",
+    "branchClean": "Keine Konflikte mit dem Basis-Branch",
+    "more": "Weitere Aktionen",
+    "chooseMethod": "Merge-Methode wählen",
+    "enableAutoMergeWith": "Auto-Merge ({method})",
+    "useDefaultMessage": "Standardnachricht verwenden"
   },
   "chat": {
     "title": "Fragen zu diesem PR",

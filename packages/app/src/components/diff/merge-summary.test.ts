@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mockBlockedStatus, mockCheck, mockMergedStatus, mockMergeStatus, mockPendingStatus } from '../../../test/fixtures/mock-merge'
-import { countChecks, isSettling, mergeSummary } from './merge-summary'
+import { countChecks, isSettling, mergeRequirements, mergeSummary } from './merge-summary'
 
 describe('mergeSummary', () => {
   it('names the state the header badge shows', () => {
@@ -29,5 +29,29 @@ describe('isSettling', () => {
     expect(isSettling(mockMergeStatus({ ready: false, blockers: ['unknown'] }))).toBe(true)
     expect(isSettling(mockMergeStatus())).toBe(false)
     expect(isSettling({ ...mockMergedStatus, checks: [mockCheck('late', 'pending')] })).toBe(false)
+  })
+})
+
+describe('mergeRequirements', () => {
+  it('lists review, checks and branch rows the way GitHub does', () => {
+    expect(mergeRequirements(mockBlockedStatus)).toEqual([
+      { key: 'review', tone: 'pending', blocker: 'review_required' },
+      { key: 'checks', tone: 'failure' },
+      { key: 'branch', tone: 'pending', blocker: 'behind' },
+    ])
+  })
+
+  it('shows a clean branch and passing checks as success', () => {
+    expect(mergeRequirements(mockMergeStatus())).toEqual([
+      { key: 'checks', tone: 'success' },
+      { key: 'branch', tone: 'success' },
+    ])
+  })
+
+  it('puts the draft first and drops the checks row when there are none', () => {
+    expect(mergeRequirements(mockMergeStatus({ checks: [], ready: false, blockers: ['draft', 'conflicts'] }))).toEqual([
+      { key: 'draft', tone: 'neutral', blocker: 'draft' },
+      { key: 'branch', tone: 'failure', blocker: 'conflicts' },
+    ])
   })
 })
