@@ -2,8 +2,10 @@
 import type { DiffsStore } from '../../stores/types'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { computed, ref } from 'vue'
+import DiffMergeButton from './DiffMergeButton.vue'
 import DiffReviewButton from './DiffReviewButton.vue'
 import DiffStats from './DiffStats.vue'
+import MergePanelModal from './MergePanelModal.vue'
 import ReviewProgressModal from './ReviewProgressModal.vue'
 import ReviewSubmitModal from './ReviewSubmitModal.vue'
 
@@ -24,6 +26,10 @@ const progress = computed(() => totalFiles.value === 0 ? 1 : reviewedCount.value
 const reviews = computed(() => props.store.reviews)
 const reviewModalOpen = ref(false)
 const progressModalOpen = ref(false)
+
+// On github.com the page's own merge box sits right next to the embed, so only the site shows one.
+const merge = computed(() => import.meta.env.PR_EMBED ? undefined : props.store.merge)
+const mergeModalOpen = ref(false)
 </script>
 
 <template>
@@ -46,12 +52,24 @@ const progressModalOpen = ref(false)
       :compact="compact"
       @review="reviewModalOpen = true"
     />
+    <DiffMergeButton
+      v-if="merge"
+      :merge="merge"
+      :compact="compact"
+      @open="mergeModalOpen = true"
+    />
 
     <ReviewSubmitModal
       v-if="reviews"
       v-model:open="reviewModalOpen"
       :reviews="reviews"
       :author-login="store.diff?.author?.name"
+      :document="document"
+    />
+    <MergePanelModal
+      v-if="merge"
+      v-model:open="mergeModalOpen"
+      :merge="merge"
       :document="document"
     />
     <ReviewProgressModal

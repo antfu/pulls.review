@@ -8,6 +8,7 @@ import { resolveGroups } from '../components/diff/group-utils'
 import { i18n, t } from '../i18n'
 import { autoRefresh } from '../state/auto-refresh'
 import { layout } from '../state/layout'
+import { createMergeStore } from './merge-store'
 import { createReviewsStore } from './reviews-store'
 import { createSharedAnalysisStore } from './shared-analysis-store'
 import { createWriteAccess } from './write-access'
@@ -60,6 +61,10 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
         getCacheKey: () => cacheKey.value,
         cachedData: () => cachedReviewData,
       })
+    : undefined
+
+  const merge = source.merging
+    ? createMergeStore(source.merging, { access, onStateChange: () => refresh() })
     : undefined
 
   // Falls back to the always-instant rule-based grouping while the selected mode
@@ -254,6 +259,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       // Threads and shared analyses load after (and independently of) the diff -
       // a failure there never blocks the diff view itself.
       void reviews?.load()
+      void merge?.load()
       void shared?.discover(opts.from)
       await llmReady
     }
@@ -272,6 +278,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
       await fetchFresh()
       isStale.value = false
       void reviews?.load()
+      void merge?.load()
       void shared?.discover()
     }
     catch (err) {
@@ -327,6 +334,7 @@ export function createDiffsStore(source: DiffSource, opts: DiffsStoreOptions): D
     ui,
     llm,
     reviews,
+    merge,
     shared: shared?.store,
     fileContent,
     canRefresh: !!source.fingerprint,

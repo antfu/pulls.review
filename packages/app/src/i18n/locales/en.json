@@ -326,6 +326,88 @@
     "replyPlaceholder": "Reply…",
     "resolve": "Resolve"
   },
+  "merge": {
+    "open": "Merge status",
+    "title": "Merge pull request",
+    "loading": "Loading merge status…",
+    "summary": {
+      "merged": "Merged",
+      "closed": "Closed",
+      "autoMerge": "Auto-merge",
+      "ready": "Ready",
+      "failing": "Blocked",
+      "pending": "Checking",
+      "notReady": "Not ready"
+    },
+    "headline": {
+      "merged": "Merged",
+      "closed": "Closed without merging",
+      "autoMerge": "Auto-merge is on",
+      "ready": "Ready to merge",
+      "failing": "Merging is blocked",
+      "pending": "Waiting for checks",
+      "notReady": "Not ready to merge"
+    },
+    "mergedBy": "by {user}",
+    "autoMergeOn": "This pull request merges ({method}) once every requirement is met.",
+    "autoMergeBy": "{user} turned on auto-merge ({method}). It merges once every requirement is met.",
+    "blocker": {
+      "draft": "This pull request is still a draft",
+      "conflicts": "This branch has conflicts that must be resolved",
+      "changes_requested": "A reviewer requested changes",
+      "review_required": "An approving review is required",
+      "checks_failing": "Required checks are failing",
+      "checks_pending": "Required checks have not finished",
+      "behind": "This branch is out of date with the base branch",
+      "protected": "Branch protection blocks merging, for example unresolved conversations",
+      "unknown": "GitHub is checking whether this can merge…"
+    },
+    "updateBranch": "Update branch",
+    "readyForReview": "Ready for review",
+    "checks": "Checks",
+    "count": {
+      "failure": "{n} failing",
+      "pending": "{n} running",
+      "success": "{n} passed",
+      "neutral": "{n} neutral",
+      "skipped": "{n} skipped"
+    },
+    "checkState": {
+      "success": "Passed",
+      "failure": "Failed",
+      "pending": "Running",
+      "neutral": "Neutral",
+      "skipped": "Skipped"
+    },
+    "required": "Required",
+    "details": "Details",
+    "loadingSteps": "Loading steps…",
+    "noFailedSteps": "No failed step found. Open the details for the full log.",
+    "rerunFailed": "Re-run failed",
+    "noChecks": "No checks reported for the latest commit.",
+    "method": {
+      "merge": "Merge commit",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Merge",
+      "squash": "Squash and merge",
+      "rebase": "Rebase and merge"
+    },
+    "editMessage": "Edit commit message",
+    "titlePlaceholder": "Commit title (empty uses the default)",
+    "bodyPlaceholder": "Commit message (empty uses the default)",
+    "deleteBranch": "Delete branch {branch} after merging",
+    "bypass": "Merge without waiting for requirements (administrator)",
+    "enableAutoMerge": "Enable auto-merge",
+    "disableAutoMerge": "Disable auto-merge",
+    "noPermission": "You do not have permission to merge in this repository.",
+    "tokenCannotWrite": "Your token cannot write to this repository.",
+    "convertToDraft": "Convert to draft",
+    "close": "Close pull request",
+    "reopen": "Reopen pull request"
+  },
   "chat": {
     "title": "Ask about this PR",
     "collapse": "Collapse",
@@ -441,7 +523,8 @@
     "diffNotLoaded": "The diff has not finished loading yet.",
     "noViewer": "Could not determine the GitHub user of this token.",
     "tokenRejected": "GitHub rejected this token (401). Check that it was pasted completely and has not been revoked.",
-    "tooLarge": "The analysis is too large to share as a comment ({n} characters)."
+    "tooLarge": "The analysis is too large to share as a comment ({n} characters).",
+    "permissionMissing": "This token is missing the \"{permission}\" permission."
   },
   "local": {
     "loading": "Loading local changes…",

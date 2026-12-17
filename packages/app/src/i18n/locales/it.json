@@ -326,6 +326,88 @@
     "resolve": "Risolvi",
     "ownPrCommentOnly": "Non puoi approvare né richiedere modifiche sulle tue pull request."
   },
+  "merge": {
+    "open": "Stato del merge",
+    "title": "Esegui il merge della pull request",
+    "loading": "Caricamento dello stato del merge…",
+    "summary": {
+      "merged": "Unita",
+      "closed": "Chiusa",
+      "autoMerge": "Merge automatico",
+      "ready": "Pronta",
+      "failing": "Bloccata",
+      "pending": "Controlli in corso",
+      "notReady": "Non pronta"
+    },
+    "headline": {
+      "merged": "Unita",
+      "closed": "Chiusa senza merge",
+      "autoMerge": "Il merge automatico è attivo",
+      "ready": "Pronta per il merge",
+      "failing": "Il merge è bloccato",
+      "pending": "In attesa dei controlli",
+      "notReady": "Non ancora pronta per il merge"
+    },
+    "mergedBy": "da {user}",
+    "autoMergeOn": "Questa pull request verrà unita ({method}) quando tutti i requisiti saranno soddisfatti.",
+    "autoMergeBy": "{user} ha attivato il merge automatico ({method}). Verrà unita quando tutti i requisiti saranno soddisfatti.",
+    "blocker": {
+      "draft": "Questa pull request è ancora una bozza",
+      "conflicts": "Questo branch ha conflitti da risolvere",
+      "changes_requested": "Un revisore ha richiesto modifiche",
+      "review_required": "Serve una revisione di approvazione",
+      "checks_failing": "Alcuni controlli obbligatori falliscono",
+      "checks_pending": "I controlli obbligatori non sono finiti",
+      "behind": "Questo branch non è aggiornato rispetto al branch base",
+      "protected": "Le regole di protezione del branch bloccano il merge, per esempio conversazioni non risolte",
+      "unknown": "GitHub sta verificando se è possibile il merge…"
+    },
+    "updateBranch": "Aggiorna branch",
+    "readyForReview": "Pronta per la revisione",
+    "checks": "Controlli",
+    "count": {
+      "failure": "{n} falliti",
+      "pending": "{n} in corso",
+      "success": "{n} superati",
+      "neutral": "{n} neutri",
+      "skipped": "{n} saltati"
+    },
+    "checkState": {
+      "success": "Superato",
+      "failure": "Fallito",
+      "pending": "In corso",
+      "neutral": "Neutro",
+      "skipped": "Saltato"
+    },
+    "required": "Obbligatorio",
+    "details": "Dettagli",
+    "loadingSteps": "Caricamento dei passaggi…",
+    "noFailedSteps": "Nessun passaggio fallito trovato. Apri i dettagli per il log completo.",
+    "rerunFailed": "Riesegui i falliti",
+    "noChecks": "Nessun controllo segnalato per l'ultimo commit.",
+    "method": {
+      "merge": "Commit di merge",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Merge",
+      "squash": "Squash e merge",
+      "rebase": "Rebase e merge"
+    },
+    "editMessage": "Modifica il messaggio di commit",
+    "titlePlaceholder": "Titolo del commit (vuoto = predefinito)",
+    "bodyPlaceholder": "Messaggio del commit (vuoto = predefinito)",
+    "deleteBranch": "Elimina il branch {branch} dopo il merge",
+    "bypass": "Esegui il merge senza attendere i requisiti (amministratore)",
+    "enableAutoMerge": "Attiva merge automatico",
+    "disableAutoMerge": "Disattiva merge automatico",
+    "noPermission": "Non hai il permesso di eseguire merge in questo repository.",
+    "tokenCannotWrite": "Il tuo token non può scrivere in questo repository.",
+    "convertToDraft": "Converti in bozza",
+    "close": "Chiudi la pull request",
+    "reopen": "Riapri la pull request"
+  },
   "chat": {
     "title": "Chiedi su questa PR",
     "collapse": "Riduci",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "Il diff non ha ancora finito di caricarsi.",
     "noViewer": "Impossibile determinare l'utente GitHub di questo token.",
     "tokenRejected": "GitHub ha rifiutato questo token (401). Controlla che sia stato incollato per intero e che non sia stato revocato.",
-    "tooLarge": "L'analisi è troppo grande per essere condivisa come commento ({n} caratteri)."
+    "tooLarge": "L'analisi è troppo grande per essere condivisa come commento ({n} caratteri).",
+    "permissionMissing": "A questo token manca il permesso \"{permission}\"."
   },
   "local": {
     "loading": "Caricamento delle modifiche locali…",

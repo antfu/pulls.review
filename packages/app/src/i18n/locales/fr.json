@@ -326,6 +326,88 @@
     "resolve": "Résoudre",
     "ownPrCommentOnly": "Vous ne pouvez pas approuver ni demander de modifications sur vos propres pull requests."
   },
+  "merge": {
+    "open": "État de fusion",
+    "title": "Fusionner la pull request",
+    "loading": "Chargement de l'état de fusion…",
+    "summary": {
+      "merged": "Fusionnée",
+      "closed": "Fermée",
+      "autoMerge": "Fusion auto",
+      "ready": "Prête",
+      "failing": "Bloquée",
+      "pending": "Vérification",
+      "notReady": "Pas prête"
+    },
+    "headline": {
+      "merged": "Fusionnée",
+      "closed": "Fermée sans fusion",
+      "autoMerge": "La fusion automatique est activée",
+      "ready": "Prête à fusionner",
+      "failing": "La fusion est bloquée",
+      "pending": "En attente des vérifications",
+      "notReady": "Pas encore prête à fusionner"
+    },
+    "mergedBy": "par {user}",
+    "autoMergeOn": "Cette pull request sera fusionnée ({method}) dès que toutes les conditions seront remplies.",
+    "autoMergeBy": "{user} a activé la fusion automatique ({method}). Elle sera fusionnée dès que toutes les conditions seront remplies.",
+    "blocker": {
+      "draft": "Cette pull request est encore un brouillon",
+      "conflicts": "Cette branche a des conflits à résoudre",
+      "changes_requested": "Un relecteur a demandé des modifications",
+      "review_required": "Une revue approuvée est requise",
+      "checks_failing": "Des vérifications requises échouent",
+      "checks_pending": "Des vérifications requises ne sont pas terminées",
+      "behind": "Cette branche est en retard sur la branche de base",
+      "protected": "Les règles de protection de branche bloquent la fusion, par exemple des conversations non résolues",
+      "unknown": "GitHub vérifie si la fusion est possible…"
+    },
+    "updateBranch": "Mettre à jour la branche",
+    "readyForReview": "Prête pour la revue",
+    "checks": "Vérifications",
+    "count": {
+      "failure": "{n} en échec",
+      "pending": "{n} en cours",
+      "success": "{n} réussies",
+      "neutral": "{n} neutres",
+      "skipped": "{n} ignorées"
+    },
+    "checkState": {
+      "success": "Réussie",
+      "failure": "Échec",
+      "pending": "En cours",
+      "neutral": "Neutre",
+      "skipped": "Ignorée"
+    },
+    "required": "Requise",
+    "details": "Détails",
+    "loadingSteps": "Chargement des étapes…",
+    "noFailedSteps": "Aucune étape en échec trouvée. Ouvrez les détails pour le journal complet.",
+    "rerunFailed": "Relancer les échecs",
+    "noChecks": "Aucune vérification n'est signalée pour le dernier commit.",
+    "method": {
+      "merge": "Commit de fusion",
+      "squash": "Squash",
+      "rebase": "Rebase"
+    },
+    "mergeButton": {
+      "merge": "Fusionner",
+      "squash": "Squash et fusionner",
+      "rebase": "Rebase et fusionner"
+    },
+    "editMessage": "Modifier le message de commit",
+    "titlePlaceholder": "Titre du commit (vide = par défaut)",
+    "bodyPlaceholder": "Message du commit (vide = par défaut)",
+    "deleteBranch": "Supprimer la branche {branch} après la fusion",
+    "bypass": "Fusionner sans attendre les conditions (administrateur)",
+    "enableAutoMerge": "Activer la fusion automatique",
+    "disableAutoMerge": "Désactiver la fusion automatique",
+    "noPermission": "Vous n'avez pas l'autorisation de fusionner dans ce dépôt.",
+    "tokenCannotWrite": "Votre jeton ne peut pas écrire dans ce dépôt.",
+    "convertToDraft": "Convertir en brouillon",
+    "close": "Fermer la pull request",
+    "reopen": "Rouvrir la pull request"
+  },
   "chat": {
     "title": "Poser une question sur cette PR",
     "collapse": "Réduire",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "Le diff n'a pas fini de se charger.",
     "noViewer": "Impossible de déterminer l'utilisateur GitHub de ce token.",
     "tokenRejected": "GitHub a refusé ce token (401). Vérifiez qu'il a été collé en entier et qu'il n'a pas été révoqué.",
-    "tooLarge": "L'analyse est trop volumineuse pour être partagée en commentaire ({n} caractères)."
+    "tooLarge": "L'analyse est trop volumineuse pour être partagée en commentaire ({n} caractères).",
+    "permissionMissing": "Ce jeton n'a pas l'autorisation « {permission} »."
   },
   "local": {
     "loading": "Chargement des modifications locales…",

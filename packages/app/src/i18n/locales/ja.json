@@ -326,6 +326,88 @@
     "resolve": "解決済みにする",
     "ownPrCommentOnly": "自分のプルリクエストを承認したり、変更を依頼したりすることはできません。"
   },
+  "merge": {
+    "open": "マージ状況",
+    "title": "プルリクエストをマージ",
+    "loading": "マージ状況を読み込み中…",
+    "summary": {
+      "merged": "マージ済み",
+      "closed": "クローズ",
+      "autoMerge": "自動マージ",
+      "ready": "マージ可能",
+      "failing": "ブロック中",
+      "pending": "チェック中",
+      "notReady": "準備中"
+    },
+    "headline": {
+      "merged": "マージ済み",
+      "closed": "マージせずにクローズ",
+      "autoMerge": "自動マージが有効",
+      "ready": "マージできます",
+      "failing": "マージがブロックされています",
+      "pending": "チェックの完了待ち",
+      "notReady": "まだマージできません"
+    },
+    "mergedBy": "{user} がマージ",
+    "autoMergeOn": "すべての条件を満たすと、このプルリクエストは自動でマージされます（{method}）。",
+    "autoMergeBy": "{user} が自動マージを有効にしました（{method}）。すべての条件を満たすとマージされます。",
+    "blocker": {
+      "draft": "このプルリクエストはまだドラフトです",
+      "conflicts": "このブランチにはコンフリクトがあり、解決が必要です",
+      "changes_requested": "レビュアーが変更をリクエストしました",
+      "review_required": "承認レビューが必要です",
+      "checks_failing": "必須チェックが失敗しています",
+      "checks_pending": "必須チェックが完了していません",
+      "behind": "このブランチはベースブランチより古くなっています",
+      "protected": "ブランチ保護によりマージがブロックされています（未解決の会話など）",
+      "unknown": "GitHub がマージ可能か確認しています…"
+    },
+    "updateBranch": "ブランチを更新",
+    "readyForReview": "レビュー可能にする",
+    "checks": "チェック",
+    "count": {
+      "failure": "失敗 {n}",
+      "pending": "実行中 {n}",
+      "success": "成功 {n}",
+      "neutral": "ニュートラル {n}",
+      "skipped": "スキップ {n}"
+    },
+    "checkState": {
+      "success": "成功",
+      "failure": "失敗",
+      "pending": "実行中",
+      "neutral": "ニュートラル",
+      "skipped": "スキップ"
+    },
+    "required": "必須",
+    "details": "詳細",
+    "loadingSteps": "ステップを読み込み中…",
+    "noFailedSteps": "失敗したステップは見つかりません。詳細から完全なログを開いてください。",
+    "rerunFailed": "失敗分を再実行",
+    "noChecks": "最新のコミットにチェックは報告されていません。",
+    "method": {
+      "merge": "マージコミット",
+      "squash": "スカッシュ",
+      "rebase": "リベース"
+    },
+    "mergeButton": {
+      "merge": "マージ",
+      "squash": "スカッシュしてマージ",
+      "rebase": "リベースしてマージ"
+    },
+    "editMessage": "コミットメッセージを編集",
+    "titlePlaceholder": "コミットタイトル（空欄ならデフォルト）",
+    "bodyPlaceholder": "コミットメッセージ（空欄ならデフォルト）",
+    "deleteBranch": "マージ後にブランチ {branch} を削除",
+    "bypass": "条件を待たずにマージ（管理者）",
+    "enableAutoMerge": "自動マージを有効にする",
+    "disableAutoMerge": "自動マージを無効にする",
+    "noPermission": "このリポジトリでマージする権限がありません。",
+    "tokenCannotWrite": "このトークンはこのリポジトリに書き込めません。",
+    "convertToDraft": "ドラフトに変更",
+    "close": "プルリクエストをクローズ",
+    "reopen": "プルリクエストを再オープン"
+  },
   "chat": {
     "title": "この PR について質問",
     "collapse": "折りたたむ",
@@ -432,7 +514,8 @@
     "diffNotLoaded": "diff の読み込みがまだ完了していません。",
     "noViewer": "このトークンの GitHub ユーザーを特定できませんでした。",
     "tokenRejected": "GitHub がこのトークンを拒否しました（401）。完全に貼り付けられているか、取り消されていないか確認してください。",
-    "tooLarge": "分析が大きすぎてコメントとして共有できません（{n} 文字）。"
+    "tooLarge": "分析が大きすぎてコメントとして共有できません（{n} 文字）。",
+    "permissionMissing": "このトークンには「{permission}」の権限がありません。"
   },
   "local": {
     "loading": "ローカルの変更を読み込み中…",

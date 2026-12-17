@@ -8,6 +8,7 @@ const DIAGNOSTIC_MESSAGES = {
   agentSessionLost: (data: Record<string, unknown>) => t('analyze.agentSessionLost', data),
   tokenRejected: (data: Record<string, unknown>) => t('errors.tokenRejected', data),
   commentTooLarge: (data: Record<string, unknown>) => t('errors.tooLarge', data),
+  permissionMissing: (data: Record<string, unknown>) => t('errors.permissionMissing', data),
 } as const
 
 function isTranslated(name: string): name is keyof typeof DIAGNOSTIC_MESSAGES {

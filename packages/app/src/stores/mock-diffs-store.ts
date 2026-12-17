@@ -1,8 +1,51 @@
 import type { AgentMessage } from '@earendil-works/pi-agent-core'
-import type { CommentThread, DiffsPayload, GroupedResult, GroupSource, PendingReview, ReviewDraftTarget, ReviewSummary, ReviewVerdict } from '@pulls.review/core/types'
-import type { DiffsStore, DiffsStoreReviews, DiffsStoreShared, LlmProgress, SharedAnalysisCandidate } from './types'
+import type { CheckStep, CommentThread, DiffsPayload, GroupedResult, GroupSource, MergeMethod, MergeStatus, PendingReview, ReviewDraftTarget, ReviewSummary, ReviewVerdict } from '@pulls.review/core/types'
+import type { DiffsStore, DiffsStoreMerge, DiffsStoreReviews, DiffsStoreShared, LlmProgress, MergeAction, SharedAnalysisCandidate } from './types'
 import { computed, reactive, ref, shallowRef } from 'vue'
 import { resolveGroups } from '../components/diff/group-utils'
+
+export interface MockMergeInput {
+  status?: MergeStatus
+  isLoading?: boolean
+  error?: Error
+  busy?: MergeAction
+  canWrite?: boolean
+  /** Steps every check run expands to. */
+  steps?: CheckStep[]
+}
+
+/**
+ * In-memory `DiffsStoreMerge` mirroring `createMergeStore`: actions edit the local
+ * status so stories stay interactive without any network.
+ */
+export function createMockMergeStore(input: MockMergeInput = {}): DiffsStoreMerge {
+  const status = ref(input.status)
+  const busy = ref(input.busy)
+  const preferredMethod = computed<MergeMethod | undefined>(() => status.value?.methods[0])
+
+  function patch(changes: Partial<MergeStatus>) {
+    if (status.value)
+      status.value = { ...status.value, ...changes }
+  }
+
+  return reactive({
+    status,
+    isLoading: input.isLoading ?? false,
+    error: input.error,
+    busy,
+    canWrite: input.canWrite ?? true,
+    preferredMethod,
+    load: async () => {},
+    checkSteps: async () => input.steps ?? [],
+    merge: async () => patch({ state: 'merged', ready: false, blockers: [], mergedBy: 'octocat', mergedAt: new Date().toISOString() }),
+    enableAutoMerge: async (method: MergeMethod) => patch({ autoMerge: { method, enabledBy: 'octocat' } }),
+    disableAutoMerge: async () => patch({ autoMerge: undefined }),
+    updateBranch: async () => patch({ blockers: status.value?.blockers.filter(blocker => blocker !== 'behind') ?? [] }),
+    rerunFailedChecks: async () => patch({ checks: status.value?.checks.map(check => check.state === 'failure' ? { ...check, state: 'pending' as const } : check) ?? [] }),
+    setDraft: async (draft: boolean) => patch({ draft }),
+    setState: async (state: 'open' | 'closed') => patch({ state }),
+  }) as DiffsStoreMerge
+}
 
 export interface MockReviewsInput {
   threads?: CommentThread[]
@@ -172,6 +215,8 @@ export function createMockDiffsStore(input: {
   layout?: 'split' | 'unified'
   /** Enables the reviews sub-store (absent = a source with no review lifecycle). */
   reviews?: MockReviewsInput
+  /** Enables the merge box (absent = anything but a GitHub pull request). */
+  merge?: MockMergeInput
   /** Enables the shared-analysis sub-store (absent = a source with no PR comments). */
   shared?: MockSharedInput
   /** Enables "load full file": every file loads these contents (absent = a source that can't, like a paste). */
@@ -283,6 +328,7 @@ export function createMockDiffsStore(input: {
         })
       : undefined,
     reviews: input.reviews ? createMockReviewsStore(input.reviews) : undefined,
+    merge: input.merge ? createMockMergeStore(input.merge) : undefined,
     shared: input.shared
       ? createMockSharedStore(input.shared, (result) => {
           grouped.value = result
