@@ -118,7 +118,9 @@
     "sharedBy": "다음 사용자가 공유한 AI 분석을 보고 있습니다:",
     "sharedAnalysis": "공유된 분석을 보고 있습니다",
     "reviewedOf": "/ {total} 리뷰 완료",
-    "openInSite": "pulls.review에서 열기"
+    "openInSite": "pulls.review에서 열기",
+    "viewPullRequests": "pull request 목록 보기",
+    "updatedAt": "{time}에 업데이트됨"
   },
   "commits": {
     "count": "커밋 {n}개 | 커밋 {n}개",

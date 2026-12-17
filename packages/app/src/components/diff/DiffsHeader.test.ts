@@ -1,0 +1,144 @@
+import type { DiffsPayload, GroupedResult } from '@pulls.review/core/types'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import partiallyReviewed from '../../../test/fixtures/synthetic/partially-reviewed.json'
+import { i18n } from '../../i18n'
+import { createMockDiffsStore } from '../../stores/mock-diffs-store'
+import DiffsHeader from './DiffsHeader.vue'
+
+const wrappers: ReturnType<typeof mount>[] = []
+
+afterEach(() => {
+  wrappers.splice(0).forEach(wrapper => wrapper.unmount())
+  vi.useRealTimers()
+})
+
+async function mountHeader(diffOverrides: Partial<DiffsPayload> = {}) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: { template: '<div />' } },
+      { path: '/gh/:owner/:repo', component: { template: '<div />' } },
+      { path: '/gh/:owner/:repo/:number', component: { template: '<div />' } },
+    ],
+  })
+  await router.push('/gh/moeru-ai/airi/3856')
+  await router.isReady()
+
+  const baseDiff = partiallyReviewed.diff as DiffsPayload
+  const diff: DiffsPayload = {
+    ...baseDiff,
+    ref: { kind: 'github-pr', owner: 'moeru-ai', repo: 'airi', number: '3856' },
+    url: 'https://github.com/moeru-ai/airi/pull/3856',
+    label: '#3856',
+    ...diffOverrides,
+  }
+  const store = createMockDiffsStore({
+    diff,
+    grouped: partiallyReviewed.grouped as GroupedResult,
+  })
+
+  const wrapper = mount(DiffsHeader, {
+    props: {
+      store,
+      groupsVisable: [],
+      scrollY: 0,
+    },
+    global: {
+      plugins: [i18n, router],
+      stubs: {
+        NavControls: true,
+        DiffGroupNav: true,
+        DiffPrMeta: true,
+        DiffAnalyzeButton: true,
+        DiffShareButton: true,
+      },
+    },
+  })
+  wrappers.push(wrapper)
+  return wrapper
+}
+
+describe('diffsHeader repository navigation and timestamps', () => {
+  it('links to both the pulls.review repository page and the GitHub repository', async () => {
+    const wrapper = await mountHeader()
+
+    const repoPrsLink = wrapper.find('a[href="/gh/moeru-ai/airi"]')
+    expect(repoPrsLink.exists()).toBe(true)
+    expect(repoPrsLink.text()).toContain('moeru-ai/airi')
+    expect(repoPrsLink.find('img').attributes('src')).toContain('github.com/moeru-ai.png')
+
+    const githubRepoLink = wrapper.find('a[href="https://github.com/moeru-ai/airi"]')
+    expect(githubRepoLink.exists()).toBe(true)
+    expect(githubRepoLink.attributes('target')).toBe('_blank')
+    expect(githubRepoLink.attributes('rel')).toBe('noopener')
+  })
+
+  it('omits repository navigation for non-GitHub diffs', async () => {
+    const wrapper = await mountHeader({
+      ref: { kind: 'paste', hash: 'abc123' },
+      url: undefined,
+      label: undefined,
+    })
+
+    expect(wrapper.find('a[href^="/gh/"]').exists()).toBe(false)
+    expect(wrapper.find('a[href^="https://github.com/moeru-ai/airi"]').exists()).toBe(false)
+  })
+
+  it('shows created time and hides redundant updated time when close to created time', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-17T12:00:00Z'))
+
+    const wrapper = await mountHeader({
+      createdAt: '2026-12-17T09:00:00Z',
+      updatedAt: '2026-12-17T09:00:30Z',
+    })
+
+    const times = wrapper.findAll('time')
+    expect(times).toHaveLength(1)
+    expect(times[0]!.attributes('datetime')).toBe('2026-12-17T09:00:00.000Z')
+    expect(times[0]!.text()).toBe('3 hours ago')
+  })
+
+  it('shows both created and updated times when updated meaningfully later', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-17T12:00:00Z'))
+
+    const wrapper = await mountHeader({
+      createdAt: '2026-12-14T12:00:00Z',
+      updatedAt: '2026-12-17T11:40:00Z',
+    })
+
+    const times = wrapper.findAll('time')
+    expect(times).toHaveLength(2)
+    expect(times[0]!.attributes('datetime')).toBe('2026-12-14T12:00:00.000Z')
+    expect(times[0]!.text()).toBe('3 days ago')
+    expect(times[1]!.attributes('datetime')).toBe('2026-12-17T11:40:00.000Z')
+    expect(times[1]!.text()).toBe('20 minutes ago')
+    expect(wrapper.text()).toContain('updated 20 minutes ago')
+  })
+
+  it('omits updated time when created and updated format to the same relative string', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-17T12:00:00Z'))
+
+    const wrapper = await mountHeader({
+      createdAt: '2026-12-15T10:00:00Z',
+      updatedAt: '2026-12-15T12:00:00Z',
+    })
+
+    const times = wrapper.findAll('time')
+    expect(times).toHaveLength(1)
+    expect(times[0]!.text()).toBe('2 days ago')
+  })
+
+  it('renders no timestamp when dates are missing or invalid', async () => {
+    const wrapper = await mountHeader({
+      createdAt: 'not-a-date',
+      updatedAt: undefined,
+    })
+
+    expect(wrapper.findAll('time')).toHaveLength(0)
+  })
+})

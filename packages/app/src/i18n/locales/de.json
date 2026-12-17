@@ -118,7 +118,9 @@
     "sharedBy": "Geteilte KI-Analyse von",
     "sharedAnalysis": "Geteilte Analyse",
     "reviewedOf": "/ {total} reviewt",
-    "openInSite": "In pulls.review öffnen"
+    "openInSite": "In pulls.review öffnen",
+    "viewPullRequests": "Pull Requests anzeigen",
+    "updatedAt": "aktualisiert {time}"
   },
   "commits": {
     "count": "{n} Commit | {n} Commits",

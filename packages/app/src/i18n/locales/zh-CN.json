@@ -118,7 +118,9 @@
     "sharedBy": "正在查看由以下用户分享的 AI 分析",
     "sharedAnalysis": "正在查看共享的分析",
     "reviewedOf": "/ {total} 已审阅",
-    "openInSite": "在 pulls.review 中打开"
+    "openInSite": "在 pulls.review 中打开",
+    "viewPullRequests": "查看仓库的 pull request",
+    "updatedAt": "更新于 {time}"
   },
   "commits": {
     "count": "{n} 个提交 | {n} 个提交",

@@ -4,12 +4,15 @@ import type { CommitNav } from '../../composables/useCommitView'
 import type { DiffsStore } from '../../stores/types'
 import ActionIconButton from '@antfu/design/components/Action/ActionIconButton.vue'
 import ActionToggleGroup from '@antfu/design/components/Action/ActionToggleGroup.vue'
+import DisplayDate from '@antfu/design/components/Display/DisplayDate.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { ACTIONS_BOT_LOGIN } from '@pulls.review/core/github'
 import { computed, useTemplateRef, watch } from 'vue'
+import { vTooltip } from 'vue-afloat'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { scrollToElement } from '../../composables/scrollToFile'
+import { formatTimeAgo } from '../../i18n/time-ago'
 import { parentForRef } from '../../source-routes'
 import { isWide, showGroupSidebar } from '../../state/group-nav'
 import { scrollBehavior } from '../../state/smooth-scroll'
@@ -45,7 +48,7 @@ defineEmits<{
   openFiles: []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 // `store.diff` is guaranteed set - `DiffsPage` only renders this component once it is.
 const meta = computed(() => props.store.diff!)
@@ -64,6 +67,25 @@ const analyzeOptions = computed(() => [
 const canShareResult = computed(() => props.store.shared && props.store.llm && aiResult.value && !aiResult.value.sharedBy)
 
 const parent = computed(() => parentForRef(meta.value.ref))
+
+function parseTimestamp(value?: string): number | undefined {
+  if (!value)
+    return undefined
+  const ms = Date.parse(value)
+  return Number.isFinite(ms) ? ms : undefined
+}
+
+const createdMs = computed(() => parseTimestamp(meta.value.createdAt))
+const updatedMs = computed(() => parseTimestamp(meta.value.updatedAt))
+const createdAgo = computed(() => createdMs.value !== undefined ? formatTimeAgo(new Date(createdMs.value), locale.value) : undefined)
+const updatedAgo = computed(() => updatedMs.value !== undefined ? formatTimeAgo(new Date(updatedMs.value), locale.value) : undefined)
+const showUpdatedAt = computed(() => {
+  if (updatedMs.value === undefined || !updatedAgo.value)
+    return false
+  if (createdMs.value === undefined)
+    return true
+  return updatedMs.value - createdMs.value >= 60_000 && updatedAgo.value !== createdAgo.value
+})
 
 // Only a GitHub account comes with an avatar - a commit author unlinked to one is a bare git name with no profile.
 const authorUrl = computed(() => {
@@ -171,14 +193,45 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
       </div>
 
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <RouterLink v-if="parent && !isEmbedded" :to="parent.route" class="flex items-center gap-1.5 op-fade hover:underline">
-          <span>{{ parent.label }}</span>
-        </RouterLink>
+        <span v-if="parent && !isEmbedded" class="flex items-center gap-1">
+          <RouterLink
+            v-tooltip="$t('pr.viewPullRequests')"
+            :to="parent.route"
+            class="flex items-center gap-1.5 op-fade transition hover:underline hover:op-100"
+          >
+            <GithubAvatar :login="parent.owner" :size="16" />
+            <span>{{ parent.label }}</span>
+          </RouterLink>
+          <ActionIconButton
+            :href="parent.url"
+            target="_blank"
+            rel="noopener"
+            compact
+            icon="i-carbon-logo-github"
+            :label="$t('common.githubRepository')"
+            :tooltip="$t('common.githubRepository')"
+            class="text-sm op-fade hover:op-100"
+          />
+        </span>
         <span v-if="meta.author" class="flex items-center gap-1.5">
           <span class="op-fade">{{ $t('pr.by') }}</span>
           <GithubAvatar :login="meta.author.name" :avatar-url="meta.author.avatarUrl" :size="16" />
           <a v-if="authorUrl" :href="authorUrl" target="_blank" rel="noopener" class="op-fade hover:underline">{{ meta.author.name }}</a>
           <span v-else class="op-fade">{{ meta.author.name }}</span>
+        </span>
+        <span v-if="createdAgo || showUpdatedAt" class="flex items-center gap-1.5 op-fade">
+          <span class="i-ph:clock-duotone shrink-0" aria-hidden="true" />
+          <DisplayDate v-if="createdAgo && meta.createdAt" :date="meta.createdAt">
+            {{ createdAgo }}
+          </DisplayDate>
+          <span v-if="createdAgo && showUpdatedAt" aria-hidden="true">·</span>
+          <i18n-t v-if="showUpdatedAt && meta.updatedAt" keypath="pr.updatedAt" tag="span" scope="global">
+            <template #time>
+              <DisplayDate :date="meta.updatedAt">
+                {{ updatedAgo }}
+              </DisplayDate>
+            </template>
+          </i18n-t>
         </span>
         <span v-if="meta.base && meta.head && !isEmbedded" class="max-w-full flex flex-wrap items-center gap-1 font-mono">
           <span class="max-w-full truncate border border-base rounded bg-code px-2 py-0.5 text-xs font-mono">{{ meta.base.ref }}</span>
