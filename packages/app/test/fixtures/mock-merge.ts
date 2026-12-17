@@ -23,6 +23,7 @@ export function mockMergeStatus(overrides: Partial<MergeStatus> = {}): MergeStat
     draft: false,
     headSha: 'abc1234',
     headRef: 'feat/merge-box',
+    baseRef: 'main',
     crossRepository: false,
     ready: true,
     blockers: [],
@@ -36,7 +37,7 @@ export function mockMergeStatus(overrides: Partial<MergeStatus> = {}): MergeStat
     autoMergeAllowed: true,
     viewer: {
       canMerge: true,
-      canMergeAsAdmin: false,
+      canBypass: false,
       canUpdateBranch: true,
       canEnableAutoMerge: true,
       canDisableAutoMerge: true,

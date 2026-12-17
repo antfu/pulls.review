@@ -37,7 +37,7 @@ export const AutoMergeEnabled: Story = {
 export const AdminCanBypass: Story = {
   args: {
     merge: createMockMergeStore({
-      status: { ...mockBlockedStatus, viewer: { ...mockBlockedStatus.viewer, canMergeAsAdmin: true } },
+      status: { ...mockBlockedStatus, viewer: { ...mockBlockedStatus.viewer, canBypass: true } },
     }),
   },
 }

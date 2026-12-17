@@ -47,6 +47,7 @@ export interface GithubMergeStatusJson {
     reviewDecision: 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED' | null
     headRefName: string
     headRefOid: string
+    baseRefName: string
     viewerCanUpdateBranch: boolean
     viewerCanEnableAutoMerge: boolean
     viewerCanDisableAutoMerge: boolean
@@ -159,7 +160,12 @@ function blockersOf(pr: GithubMergeStatusJson['pullRequest'], checks: MergeCheck
 
 const WRITE_PERMISSIONS = new Set<GithubMergeStatusJson['viewerPermission']>(['ADMIN', 'MAINTAIN', 'WRITE'])
 
-export function normalizeMergeStatus(repository: GithubMergeStatusJson, checkNodes: GithubCheckContextNode[]): MergeStatus {
+/**
+ * `canBypassRules`: the viewer may bypass every ruleset on the base branch. GraphQL's
+ * `viewerCanMergeAsAdmin` only covers classic branch protection, so rulesets are read
+ * separately (`fetchCanBypassRules`).
+ */
+export function normalizeMergeStatus(repository: GithubMergeStatusJson, checkNodes: GithubCheckContextNode[], canBypassRules = false): MergeStatus {
   const pr = repository.pullRequest
   const checks = sortChecks(checkNodes.map(normalizeCheck))
   const blockers = pr.state === 'OPEN' ? blockersOf(pr, checks) : []
@@ -177,6 +183,7 @@ export function normalizeMergeStatus(repository: GithubMergeStatusJson, checkNod
     draft: pr.isDraft,
     headSha: pr.headRefOid,
     headRef: pr.headRefName,
+    baseRef: pr.baseRefName,
     crossRepository: pr.isCrossRepository,
     ready: pr.state === 'OPEN' && blockers.length === 0,
     blockers,
@@ -189,7 +196,7 @@ export function normalizeMergeStatus(repository: GithubMergeStatusJson, checkNod
     mergedAt: pr.mergedAt ?? undefined,
     viewer: {
       canMerge: WRITE_PERMISSIONS.has(repository.viewerPermission),
-      canMergeAsAdmin: pr.viewerCanMergeAsAdmin,
+      canBypass: pr.viewerCanMergeAsAdmin || canBypassRules,
       canUpdateBranch: pr.viewerCanUpdateBranch,
       canEnableAutoMerge: pr.viewerCanEnableAutoMerge,
       canDisableAutoMerge: pr.viewerCanDisableAutoMerge,

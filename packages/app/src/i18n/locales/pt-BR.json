@@ -356,15 +356,12 @@
       "conflicts": "Este branch tem conflitos que precisam ser resolvidos",
       "changes_requested": "Um revisor pediu alterações",
       "review_required": "É necessária uma revisão aprovando",
-      "checks_failing": "Verificações obrigatórias estão falhando",
-      "checks_pending": "Verificações obrigatórias ainda não terminaram",
       "behind": "Este branch está desatualizado em relação ao branch base",
       "protected": "Regras de proteção de branch bloqueiam o merge, por exemplo conversas não resolvidas",
       "unknown": "O GitHub está verificando se é possível fazer o merge…"
     },
     "updateBranch": "Atualizar branch",
     "readyForReview": "Pronto para revisão",
-    "checks": "Verificações",
     "count": {
       "failure": "{n} falhando",
       "pending": "{n} em andamento",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Título do commit (vazio usa o padrão)",
     "bodyPlaceholder": "Mensagem do commit (vazio usa o padrão)",
     "deleteBranch": "Excluir o branch {branch} após o merge",
-    "bypass": "Fazer merge sem aguardar os requisitos (administrador)",
-    "enableAutoMerge": "Ativar merge automático",
+    "bypass": "Fazer merge sem aguardar os requisitos (ignorar regras)",
     "disableAutoMerge": "Desativar merge automático",
     "noPermission": "Você não tem permissão para fazer merge neste repositório.",
     "tokenCannotWrite": "Seu token não pode escrever neste repositório.",
     "convertToDraft": "Converter em rascunho",
     "close": "Fechar pull request",
-    "reopen": "Reabrir pull request"
+    "reopen": "Reabrir pull request",
+    "checksTitle": {
+      "failure": "{n} verificações falhando",
+      "pending": "{n} verificações em andamento",
+      "success": "Todas as verificações passaram"
+    },
+    "showChecks": "Mostrar verificações",
+    "hideChecks": "Ocultar verificações",
+    "moreChecks": "Mostrar mais {n}",
+    "branchClean": "Sem conflitos com o branch base",
+    "more": "Mais ações",
+    "chooseMethod": "Escolher método de merge",
+    "enableAutoMergeWith": "Merge automático ({method})",
+    "useDefaultMessage": "Usar a mensagem padrão"
   },
   "chat": {
     "title": "Perguntar sobre este PR",

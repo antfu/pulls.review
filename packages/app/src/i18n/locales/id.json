@@ -356,15 +356,12 @@
       "conflicts": "Branch ini punya konflik yang harus diselesaikan",
       "changes_requested": "Reviewer meminta perubahan",
       "review_required": "Perlu review yang menyetujui",
-      "checks_failing": "Pemeriksaan wajib gagal",
-      "checks_pending": "Pemeriksaan wajib belum selesai",
       "behind": "Branch ini tertinggal dari branch dasar",
       "protected": "Aturan proteksi branch memblokir merge, misalnya percakapan yang belum selesai",
       "unknown": "GitHub sedang memeriksa apakah bisa di-merge…"
     },
     "updateBranch": "Perbarui branch",
     "readyForReview": "Siap direview",
-    "checks": "Pemeriksaan",
     "count": {
       "failure": "{n} gagal",
       "pending": "{n} berjalan",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Judul commit (kosong = bawaan)",
     "bodyPlaceholder": "Pesan commit (kosong = bawaan)",
     "deleteBranch": "Hapus branch {branch} setelah merge",
-    "bypass": "Merge tanpa menunggu syarat (administrator)",
-    "enableAutoMerge": "Aktifkan merge otomatis",
+    "bypass": "Merge tanpa menunggu syarat (lewati aturan)",
     "disableAutoMerge": "Nonaktifkan merge otomatis",
     "noPermission": "Anda tidak punya izin merge di repositori ini.",
     "tokenCannotWrite": "Token Anda tidak bisa menulis ke repositori ini.",
     "convertToDraft": "Ubah ke draf",
     "close": "Tutup pull request",
-    "reopen": "Buka kembali pull request"
+    "reopen": "Buka kembali pull request",
+    "checksTitle": {
+      "failure": "{n} pemeriksaan gagal",
+      "pending": "{n} pemeriksaan berjalan",
+      "success": "Semua pemeriksaan lulus"
+    },
+    "showChecks": "Tampilkan pemeriksaan",
+    "hideChecks": "Sembunyikan pemeriksaan",
+    "moreChecks": "Tampilkan {n} lagi",
+    "branchClean": "Tidak ada konflik dengan branch dasar",
+    "more": "Tindakan lain",
+    "chooseMethod": "Pilih metode merge",
+    "enableAutoMergeWith": "Merge otomatis ({method})",
+    "useDefaultMessage": "Pakai pesan bawaan"
   },
   "chat": {
     "title": "Tanya tentang PR ini",

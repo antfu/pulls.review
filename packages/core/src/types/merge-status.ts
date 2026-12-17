@@ -62,6 +62,7 @@ export const MergeStatusSchema = v.object({
   draft: v.boolean(),
   headSha: v.string(),
   headRef: v.string(),
+  baseRef: v.string(),
   /** The head branch lives in a fork, so this repository can't delete it. */
   crossRepository: v.boolean(),
   /** Nothing blocks a merge; failing checks that aren't required leave this `true`. */
@@ -82,7 +83,11 @@ export const MergeStatusSchema = v.object({
   /** What the viewer's repository role allows; a token can still be refused a write. */
   viewer: v.object({
     canMerge: v.boolean(),
-    canMergeAsAdmin: v.boolean(),
+    /**
+     * May merge while requirements are unmet: an admin under classic branch protection,
+     * or a bypass actor of every ruleset on the base branch.
+     */
+    canBypass: v.boolean(),
     canUpdateBranch: v.boolean(),
     canEnableAutoMerge: v.boolean(),
     canDisableAutoMerge: v.boolean(),

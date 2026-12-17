@@ -356,15 +356,12 @@
       "conflicts": "此分支有衝突，需要先解決",
       "changes_requested": "審查者要求變更",
       "review_required": "需要一個核准的審查",
-      "checks_failing": "必要的檢查未通過",
-      "checks_pending": "必要的檢查尚未完成",
       "behind": "此分支落後於基礎分支",
       "protected": "分支保護規則阻擋合併，例如仍有未解決的對話",
       "unknown": "GitHub 正在檢查能否合併…"
     },
     "updateBranch": "更新分支",
     "readyForReview": "標記為可審查",
-    "checks": "檢查",
     "count": {
       "failure": "{n} 個失敗",
       "pending": "{n} 個進行中",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "提交標題（留空使用預設值）",
     "bodyPlaceholder": "提交說明（留空使用預設值）",
     "deleteBranch": "合併後刪除分支 {branch}",
-    "bypass": "不等待條件直接合併（管理員）",
-    "enableAutoMerge": "開啟自動合併",
+    "bypass": "不等待條件直接合併（略過規則）",
     "disableAutoMerge": "關閉自動合併",
     "noPermission": "你沒有在此儲存庫合併的權限。",
     "tokenCannotWrite": "你的權杖無法寫入此儲存庫。",
     "convertToDraft": "轉為草稿",
     "close": "關閉拉取請求",
-    "reopen": "重新開啟拉取請求"
+    "reopen": "重新開啟拉取請求",
+    "checksTitle": {
+      "failure": "{n} 個檢查失敗",
+      "pending": "{n} 個檢查進行中",
+      "success": "所有檢查已通過"
+    },
+    "showChecks": "展開檢查",
+    "hideChecks": "收合檢查",
+    "moreChecks": "再顯示 {n} 項",
+    "branchClean": "與基礎分支沒有衝突",
+    "more": "更多操作",
+    "chooseMethod": "選擇合併方式",
+    "enableAutoMergeWith": "自動合併（{method}）",
+    "useDefaultMessage": "使用預設訊息"
   },
   "chat": {
     "title": "詢問此 PR",

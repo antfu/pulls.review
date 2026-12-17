@@ -356,15 +356,12 @@
       "conflicts": "このブランチにはコンフリクトがあり、解決が必要です",
       "changes_requested": "レビュアーが変更をリクエストしました",
       "review_required": "承認レビューが必要です",
-      "checks_failing": "必須チェックが失敗しています",
-      "checks_pending": "必須チェックが完了していません",
       "behind": "このブランチはベースブランチより古くなっています",
       "protected": "ブランチ保護によりマージがブロックされています（未解決の会話など）",
       "unknown": "GitHub がマージ可能か確認しています…"
     },
     "updateBranch": "ブランチを更新",
     "readyForReview": "レビュー可能にする",
-    "checks": "チェック",
     "count": {
       "failure": "失敗 {n}",
       "pending": "実行中 {n}",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "コミットタイトル（空欄ならデフォルト）",
     "bodyPlaceholder": "コミットメッセージ（空欄ならデフォルト）",
     "deleteBranch": "マージ後にブランチ {branch} を削除",
-    "bypass": "条件を待たずにマージ（管理者）",
-    "enableAutoMerge": "自動マージを有効にする",
+    "bypass": "条件を待たずにマージ（ルールをバイパス）",
     "disableAutoMerge": "自動マージを無効にする",
     "noPermission": "このリポジトリでマージする権限がありません。",
     "tokenCannotWrite": "このトークンはこのリポジトリに書き込めません。",
     "convertToDraft": "ドラフトに変更",
     "close": "プルリクエストをクローズ",
-    "reopen": "プルリクエストを再オープン"
+    "reopen": "プルリクエストを再オープン",
+    "checksTitle": {
+      "failure": "{n} 件のチェックが失敗",
+      "pending": "{n} 件のチェックを実行中",
+      "success": "すべてのチェックに成功"
+    },
+    "showChecks": "チェックを表示",
+    "hideChecks": "チェックを隠す",
+    "moreChecks": "さらに {n} 件を表示",
+    "branchClean": "ベースブランチとのコンフリクトはありません",
+    "more": "その他の操作",
+    "chooseMethod": "マージ方法を選択",
+    "enableAutoMergeWith": "自動マージ（{method}）",
+    "useDefaultMessage": "デフォルトのメッセージを使う"
   },
   "chat": {
     "title": "この PR について質問",

@@ -356,15 +356,12 @@
       "conflicts": "이 브랜치에 해결해야 할 충돌이 있습니다",
       "changes_requested": "리뷰어가 변경을 요청했습니다",
       "review_required": "승인 리뷰가 필요합니다",
-      "checks_failing": "필수 검사가 실패했습니다",
-      "checks_pending": "필수 검사가 아직 끝나지 않았습니다",
       "behind": "이 브랜치가 기본 브랜치보다 뒤처져 있습니다",
       "protected": "브랜치 보호 규칙이 병합을 막고 있습니다(예: 해결되지 않은 대화)",
       "unknown": "GitHub에서 병합 가능 여부를 확인하는 중…"
     },
     "updateBranch": "브랜치 업데이트",
     "readyForReview": "리뷰 준비 완료",
-    "checks": "검사",
     "count": {
       "failure": "실패 {n}",
       "pending": "진행 중 {n}",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "커밋 제목(비워 두면 기본값)",
     "bodyPlaceholder": "커밋 메시지(비워 두면 기본값)",
     "deleteBranch": "병합 후 {branch} 브랜치 삭제",
-    "bypass": "조건을 기다리지 않고 병합(관리자)",
-    "enableAutoMerge": "자동 병합 켜기",
+    "bypass": "조건을 기다리지 않고 병합(규칙 우회)",
     "disableAutoMerge": "자동 병합 끄기",
     "noPermission": "이 저장소에서 병합할 권한이 없습니다.",
     "tokenCannotWrite": "이 토큰으로는 이 저장소에 쓸 수 없습니다.",
     "convertToDraft": "초안으로 전환",
     "close": "풀 리퀘스트 닫기",
-    "reopen": "풀 리퀘스트 다시 열기"
+    "reopen": "풀 리퀘스트 다시 열기",
+    "checksTitle": {
+      "failure": "검사 {n}개 실패",
+      "pending": "검사 {n}개 진행 중",
+      "success": "모든 검사 통과"
+    },
+    "showChecks": "검사 보기",
+    "hideChecks": "검사 숨기기",
+    "moreChecks": "{n}개 더 보기",
+    "branchClean": "기본 브랜치와 충돌 없음",
+    "more": "추가 작업",
+    "chooseMethod": "병합 방식 선택",
+    "enableAutoMergeWith": "자동 병합({method})",
+    "useDefaultMessage": "기본 메시지 사용"
   },
   "chat": {
     "title": "이 PR에 대해 질문",

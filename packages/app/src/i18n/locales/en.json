@@ -356,15 +356,12 @@
       "conflicts": "This branch has conflicts that must be resolved",
       "changes_requested": "A reviewer requested changes",
       "review_required": "An approving review is required",
-      "checks_failing": "Required checks are failing",
-      "checks_pending": "Required checks have not finished",
       "behind": "This branch is out of date with the base branch",
       "protected": "Branch protection blocks merging, for example unresolved conversations",
       "unknown": "GitHub is checking whether this can merge…"
     },
     "updateBranch": "Update branch",
     "readyForReview": "Ready for review",
-    "checks": "Checks",
     "count": {
       "failure": "{n} failing",
       "pending": "{n} running",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Commit title (empty uses the default)",
     "bodyPlaceholder": "Commit message (empty uses the default)",
     "deleteBranch": "Delete branch {branch} after merging",
-    "bypass": "Merge without waiting for requirements (administrator)",
-    "enableAutoMerge": "Enable auto-merge",
+    "bypass": "Merge without waiting for requirements (bypass rules)",
     "disableAutoMerge": "Disable auto-merge",
     "noPermission": "You do not have permission to merge in this repository.",
     "tokenCannotWrite": "Your token cannot write to this repository.",
     "convertToDraft": "Convert to draft",
     "close": "Close pull request",
-    "reopen": "Reopen pull request"
+    "reopen": "Reopen pull request",
+    "checksTitle": {
+      "failure": "{n} failing check | {n} failing checks",
+      "pending": "{n} check running | {n} checks running",
+      "success": "All checks passed"
+    },
+    "showChecks": "Show checks",
+    "hideChecks": "Hide checks",
+    "moreChecks": "Show {n} more",
+    "branchClean": "No conflicts with the base branch",
+    "more": "More actions",
+    "chooseMethod": "Choose merge method",
+    "enableAutoMergeWith": "Auto-merge ({method})",
+    "useDefaultMessage": "Use default message"
   },
   "chat": {
     "title": "Ask about this PR",

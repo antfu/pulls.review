@@ -356,15 +356,12 @@
       "conflicts": "Esta rama tiene conflictos que hay que resolver",
       "changes_requested": "Un revisor pidió cambios",
       "review_required": "Se necesita una revisión con aprobación",
-      "checks_failing": "Fallan comprobaciones obligatorias",
-      "checks_pending": "Las comprobaciones obligatorias no han terminado",
       "behind": "Esta rama está desactualizada respecto a la rama base",
       "protected": "Las reglas de protección de rama bloquean la fusión, por ejemplo conversaciones sin resolver",
       "unknown": "GitHub está comprobando si se puede fusionar…"
     },
     "updateBranch": "Actualizar rama",
     "readyForReview": "Listo para revisión",
-    "checks": "Comprobaciones",
     "count": {
       "failure": "{n} con fallos",
       "pending": "{n} en curso",
@@ -399,14 +396,26 @@
     "titlePlaceholder": "Título del commit (vacío usa el predeterminado)",
     "bodyPlaceholder": "Mensaje del commit (vacío usa el predeterminado)",
     "deleteBranch": "Eliminar la rama {branch} después de fusionar",
-    "bypass": "Fusionar sin esperar los requisitos (administrador)",
-    "enableAutoMerge": "Activar fusión automática",
+    "bypass": "Fusionar sin esperar los requisitos (omitir reglas)",
     "disableAutoMerge": "Desactivar fusión automática",
     "noPermission": "No tienes permiso para fusionar en este repositorio.",
     "tokenCannotWrite": "Tu token no puede escribir en este repositorio.",
     "convertToDraft": "Convertir en borrador",
     "close": "Cerrar pull request",
-    "reopen": "Reabrir pull request"
+    "reopen": "Reabrir pull request",
+    "checksTitle": {
+      "failure": "{n} comprobaciones con fallos",
+      "pending": "{n} comprobaciones en curso",
+      "success": "Todas las comprobaciones son correctas"
+    },
+    "showChecks": "Mostrar comprobaciones",
+    "hideChecks": "Ocultar comprobaciones",
+    "moreChecks": "Mostrar {n} más",
+    "branchClean": "Sin conflictos con la rama base",
+    "more": "Más acciones",
+    "chooseMethod": "Elegir método de fusión",
+    "enableAutoMergeWith": "Fusión automática ({method})",
+    "useDefaultMessage": "Usar el mensaje predeterminado"
   },
   "chat": {
     "title": "Preguntar sobre este PR",

@@ -60,6 +60,7 @@ query MergeStatus($owner: String!, $repo: String!, $number: Int!) {
       reviewDecision
       headRefName
       headRefOid
+      baseRefName
       viewerCanUpdateBranch
       viewerCanEnableAutoMerge
       viewerCanDisableAutoMerge
@@ -122,8 +123,43 @@ export async function fetchMergeStatus(client: GithubClient, owner: string, repo
   if (!repository || !pullRequest)
     throw new Error(`Pull request ${owner}/${repo}#${number} not found`)
   const rollup = pullRequest.commits.nodes[0]?.commit.statusCheckRollup
-  const checks = rollup ? await fetchAllChecks(client, rollup, Number(number)) : []
-  return normalizeMergeStatus({ ...repository, pullRequest }, checks)
+  const [checks, canBypassRules] = await Promise.all([
+    rollup ? fetchAllChecks(client, rollup, Number(number)) : [],
+    fetchCanBypassRules(client, owner, repo, pullRequest.baseRefName),
+  ])
+  return normalizeMergeStatus({ ...repository, pullRequest }, checks, canBypassRules)
+}
+
+interface BranchRuleJson {
+  ruleset_id: number
+}
+
+interface RulesetJson {
+  enforcement: 'active' | 'evaluate' | 'disabled'
+  /** `pull_requests_only` still lets the viewer merge a pull request past the rules. */
+  current_user_can_bypass?: 'always' | 'pull_requests_only' | 'never' | 'exempt'
+}
+
+const BYPASS_ON_MERGE = new Set<RulesetJson['current_user_can_bypass']>(['always', 'pull_requests_only', 'exempt'])
+
+/**
+ * Whether the viewer can merge past every active ruleset on `branch`, as GitHub's own
+ * "bypass rules" checkbox does. `false` when no ruleset applies (classic protection is
+ * `viewerCanMergeAsAdmin`'s job) or when the rulesets can't be read.
+ */
+export async function fetchCanBypassRules(client: GithubClient, owner: string, repo: string, branch: string): Promise<boolean> {
+  try {
+    const rules: BranchRuleJson[] = await client.paginate(`/repos/${owner}/${repo}/rules/branches/${branch.split('/').map(encodeURIComponent).join('/')}`)
+    const ids = [...new Set(rules.map(rule => rule.ruleset_id))]
+    if (ids.length === 0)
+      return false
+    const rulesets: RulesetJson[] = await Promise.all(ids.map(async id => (await client.request(`/repos/${owner}/${repo}/rulesets/${id}`)).json()))
+    const active = rulesets.filter(ruleset => ruleset.enforcement === 'active')
+    return active.length > 0 && active.every(ruleset => BYPASS_ON_MERGE.has(ruleset.current_user_can_bypass))
+  }
+  catch {
+    return false
+  }
 }
 
 const CHECK_STEPS_QUERY = `
