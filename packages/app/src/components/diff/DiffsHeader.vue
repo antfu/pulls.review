@@ -174,7 +174,7 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
             <a v-if="meta.url" :href="meta.url" target="_blank" rel="noopener" class="hover:underline">
               {{ meta.title }}
               <span v-if="meta.label" class="ml-1 text-sm font-normal op-fade lg:text-base">{{ meta.label }}</span>
-              <span class="i-ph:arrow-square-out ml-1 align-middle text-[0.75em] op-mute" aria-hidden="true" />
+              <span class="i-ph:arrow-square-out ml-1 inline-block align-middle text-[0.75em] op-mute" aria-hidden="true" />
             </a>
             <template v-else>
               {{ meta.title }}
