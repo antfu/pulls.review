@@ -10,8 +10,8 @@ import { useIntervalFn } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppModal from '../AppModal.vue'
-import MergeCheckRow from './MergeCheckRow.vue'
 import { countChecks, isSettling, MERGE_SUMMARY_ICON, mergeSummary } from './merge-summary'
+import MergeCheckRow from './MergeCheckRow.vue'
 
 const props = defineProps<{
   open: boolean

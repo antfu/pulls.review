@@ -97,6 +97,19 @@ query MoreChecks($rollup: ID!, $number: Int!, $cursor: String) {
   }
 }`
 
+async function fetchAllChecks(client: GithubClient, rollup: StatusCheckRollupJson, number: number): Promise<GithubCheckContextNode[]> {
+  const checks = [...rollup.contexts.nodes]
+  let page = rollup.contexts.pageInfo
+  while (page.hasNextPage) {
+    const more: { node: { contexts: CheckContextsPage } | null } = await client.graphql(MORE_CHECKS_QUERY, { rollup: rollup.id, number, cursor: page.endCursor })
+    if (!more.node)
+      break
+    checks.push(...more.node.contexts.nodes)
+    page = more.node.contexts.pageInfo
+  }
+  return checks
+}
+
 /**
  * The merge box state in one query, plus one more per extra 100 checks. GraphQL
  * is the only API that has the merge state, required checks and the viewer's
@@ -109,15 +122,7 @@ export async function fetchMergeStatus(client: GithubClient, owner: string, repo
   if (!repository || !pullRequest)
     throw new Error(`Pull request ${owner}/${repo}#${number} not found`)
   const rollup = pullRequest.commits.nodes[0]?.commit.statusCheckRollup
-  const checks = rollup ? [...rollup.contexts.nodes] : []
-  let page = rollup?.contexts.pageInfo
-  while (rollup && page?.hasNextPage) {
-    const more: { node: { contexts: CheckContextsPage } | null } = await client.graphql(MORE_CHECKS_QUERY, { rollup: rollup.id, number: Number(number), cursor: page.endCursor })
-    if (!more.node)
-      break
-    checks.push(...more.node.contexts.nodes)
-    page = more.node.contexts.pageInfo
-  }
+  const checks = rollup ? await fetchAllChecks(client, rollup, Number(number)) : []
   return normalizeMergeStatus({ ...repository, pullRequest }, checks)
 }
 

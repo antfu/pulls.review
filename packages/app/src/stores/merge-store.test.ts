@@ -22,7 +22,7 @@ function fakeApi(overrides: Partial<MergingApi> = {}): MergingApi {
   }
 }
 
-function makeStore(api: MergingApi, login: string | undefined = 'octocat') {
+function makeStore(api: MergingApi, login: string | undefined) {
   const onStateChange = vi.fn(async () => {})
   const access = createWriteAccess(async () => login ? { login, canWrite: true } : undefined)
   return { store: createMergeStore(api, { access, onStateChange }), onStateChange }
@@ -44,7 +44,7 @@ describe('createMergeStore', () => {
 
   it('merges at the head the viewer saw, deletes the branch, and refreshes the diff', async () => {
     const api = fakeApi()
-    const { store, onStateChange } = makeStore(api)
+    const { store, onStateChange } = makeStore(api, 'octocat')
     await store.load()
     await store.merge('squash', { title: '  ', body: 'Body' }, true)
     expect(api.merge).toHaveBeenCalledWith({ method: 'squash', headSha: 'abc1234', title: undefined, body: 'Body' })
@@ -56,15 +56,19 @@ describe('createMergeStore', () => {
 
   it('never deletes a fork branch or one the repository deletes itself', async () => {
     const api = fakeApi({ fetch: vi.fn(async () => mockMergeStatus({ crossRepository: true })) })
-    const { store } = makeStore(api)
+    const { store } = makeStore(api, 'octocat')
     await store.load()
     await store.merge('merge', {}, true)
     expect(api.deleteBranch).not.toHaveBeenCalled()
   })
 
   it('keeps a merge that succeeded when deleting the branch fails', async () => {
-    const api = fakeApi({ deleteBranch: vi.fn(async () => { throw new Error('Reference does not exist') }) })
-    const { store, onStateChange } = makeStore(api)
+    const api = fakeApi({
+      deleteBranch: vi.fn(async () => {
+        throw new Error('Reference does not exist')
+      }),
+    })
+    const { store, onStateChange } = makeStore(api, 'octocat')
     await store.load()
     await store.merge('merge', {}, true)
     expect(store.error?.message).toBe('Reference does not exist')
@@ -72,8 +76,12 @@ describe('createMergeStore', () => {
   })
 
   it('reports a missing token permission without turning off every write', async () => {
-    const api = fakeApi({ merge: vi.fn(async () => { throw diagnostics.permissionMissing({ reason: 'Resource not accessible by personal access token', permission: 'contents' }) }) })
-    const { store, onStateChange } = makeStore(api)
+    const api = fakeApi({
+      merge: vi.fn(async () => {
+        throw diagnostics.permissionMissing({ reason: 'Resource not accessible by personal access token', permission: 'contents' })
+      }),
+    })
+    const { store, onStateChange } = makeStore(api, 'octocat')
     await store.load()
     await store.merge('merge', {}, false)
     expect(store.error?.message).toContain('Contents: Read and write')
@@ -91,7 +99,7 @@ describe('createMergeStore', () => {
         ],
       })),
     })
-    const { store } = makeStore(api)
+    const { store } = makeStore(api, 'octocat')
     await store.load()
     await store.rerunFailedChecks()
     expect(api.rerunFailedChecks).toHaveBeenCalledWith([7])
@@ -99,7 +107,7 @@ describe('createMergeStore', () => {
 
   it('offers the last used method only where the repository allows it', async () => {
     lastMergeMethod.value = 'rebase'
-    const { store } = makeStore(fakeApi({ fetch: vi.fn(async () => mockMergeStatus({ methods: ['squash', 'merge'] })) }))
+    const { store } = makeStore(fakeApi({ fetch: vi.fn(async () => mockMergeStatus({ methods: ['squash', 'merge'] })) }), 'octocat')
     await store.load()
     expect(store.preferredMethod).toBe('squash')
   })

@@ -231,8 +231,10 @@ describe('?from=', () => {
 })
 
 describe('share', () => {
+  // Sharing writes through REST only. GraphQL reads (the merge box) are POSTs too, so they are left out.
   function writes(fetchMock: MockedFunction<typeof fetch>) {
     return fetchMock.mock.calls
+      .filter(([url]) => !String(url).endsWith('/graphql'))
       .filter(([, init]) => init?.method === 'POST' || init?.method === 'PATCH')
       .map(([url, init]) => `${init!.method} ${String(url).replace('https://api.github.com/repos/antfu/diffs', '')}`)
   }
