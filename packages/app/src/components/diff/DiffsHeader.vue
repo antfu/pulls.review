@@ -267,12 +267,10 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           <span class="i-ph:warning-circle-duotone shrink-0" aria-hidden="true" />
           {{ $t('share.staleTitle') }}
         </span>
-        <!-- Actions sit at the row's end as one group. On wide screens without the sidebar they move to the tab row. -->
+        <!-- On narrow screens the AI actions end this row. On wide screens they follow the groups: after the tabs, or under the sidebar list. -->
         <DiffHeaderActions v-if="!isWide" class="ml-auto" :store="store" :document="document" />
         <div v-else-if="showGroupSidebar" class="ml-auto flex items-center gap-2">
-          <DiffPrMeta :store="store" :document="document">
-            <DiffHeaderActions :store="store" :document="document" />
-          </DiffPrMeta>
+          <DiffPrMeta :store="store" :document="document" />
         </div>
       </div>
       <div v-if="isWide && !showGroupSidebar" class="flex items-center gap-2 pt-2 text-sm">
@@ -286,10 +284,10 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           @select="scrollToGroup"
           @select-description="$emit('selectDescription')"
         >
+          <!-- The AI actions follow the tabs: the analysis is what splits the diff into them. -->
+          <DiffHeaderActions class="self-center" :store="store" :document="document" />
           <div class="ml-auto flex items-center gap-2 self-end pt-2">
-            <DiffPrMeta :store="store" :document="document">
-              <DiffHeaderActions :store="store" :document="document" />
-            </DiffPrMeta>
+            <DiffPrMeta :store="store" :document="document" />
           </div>
         </DiffGroupNav>
       </div>

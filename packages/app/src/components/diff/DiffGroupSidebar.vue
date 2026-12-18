@@ -99,5 +99,6 @@ const rows = computed(() => props.groups.flatMap(group => [
         @click="toggleCollapsed(group.key)"
       />
     </div>
+    <slot />
   </nav>
 </template>

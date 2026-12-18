@@ -24,8 +24,16 @@ const icon = computed(() => {
   if (llm.value.isAnalyzing)
     return 'i-ph:spinner-duotone animate-spin'
   if (llm.value.error)
-    return `i-ph:warning-circle-duotone ${hasAiResult.value ? 'text-red-500' : 'text-red-100'}`
+    return 'i-ph:warning-circle-duotone text-red-500'
   return 'i-ph:sparkle-duotone'
+})
+
+// The page's one coloured action until the AI has grouped the diff, then a quiet way to rerun it.
+// A run in progress or a failure uses the plain button, so its status reads first.
+const variant = computed(() => {
+  if (hasStatus.value)
+    return 'action'
+  return hasAiResult.value ? 'text' : 'primary'
 })
 
 const label = computed(() => {
@@ -57,6 +65,7 @@ function onClick() {
     v-if="!llm.isSetup"
     class="shrink-0"
     size="sm"
+    variant="primary"
     icon="i-ph:key-duotone"
     @click="openSettings('ai')"
   >
@@ -66,6 +75,7 @@ function onClick() {
     v-else-if="!hasAiResult || hasStatus || store.analyzeMode !== 'rule-based'"
     class="shrink-0"
     size="sm"
+    :variant="variant"
     :icon="icon"
     :title="title"
     @click="onClick"
