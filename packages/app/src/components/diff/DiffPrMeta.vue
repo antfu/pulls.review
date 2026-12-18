@@ -47,8 +47,6 @@ const mergeModalOpen = ref(false)
       <span v-if="compact" class="text-xs font-mono">{{ reviewedCount }}<span class="opacity-50">/{{ totalFiles }}</span></span>
       <span v-else>{{ reviewedCount }} <span class="text-xs opacity-50">{{ $t('pr.reviewedOf', { total: totalFiles }) }}</span></span>
     </ActionButton>
-    <!-- Facts come first, then every action as one run: the caller's actions, review, merge. -->
-    <slot />
     <DiffReviewButton
       v-if="reviews?.canWrite"
       :pending-comment-count="reviews.pendingCommentCount"
