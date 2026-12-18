@@ -270,8 +270,9 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
         <!-- Actions sit at the row's end as one group. On wide screens without the sidebar they move to the tab row. -->
         <DiffHeaderActions v-if="!isWide" class="ml-auto" :store="store" :document="document" />
         <div v-else-if="showGroupSidebar" class="ml-auto flex items-center gap-2">
-          <DiffHeaderActions :store="store" :document="document" />
-          <DiffPrMeta :store="store" :document="document" />
+          <DiffPrMeta :store="store" :document="document">
+            <DiffHeaderActions :store="store" :document="document" />
+          </DiffPrMeta>
         </div>
       </div>
       <div v-if="isWide && !showGroupSidebar" class="flex items-center gap-2 pt-2 text-sm">
@@ -286,8 +287,9 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           @select-description="$emit('selectDescription')"
         >
           <div class="ml-auto flex items-center gap-2 self-end pt-2">
-            <DiffHeaderActions :store="store" :document="document" />
-            <DiffPrMeta :store="store" :document="document" />
+            <DiffPrMeta :store="store" :document="document">
+              <DiffHeaderActions :store="store" :document="document" />
+            </DiffPrMeta>
           </div>
         </DiffGroupNav>
       </div>
