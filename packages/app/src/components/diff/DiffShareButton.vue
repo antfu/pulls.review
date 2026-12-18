@@ -16,8 +16,8 @@ const confirmOpen = ref(false)
 
 <template>
   <ActionButton
-    class="shrink-0 text-xs"
-    variant="text"
+    class="shrink-0"
+    size="sm"
     :disabled="shared.isSharing || !shared.canShare"
     :title="$t(shared.canShare ? 'share.tooltip' : 'share.needsToken')"
     :icon="shared.isSharing ? 'i-ph:spinner-duotone animate-spin' : 'i-ph:share-network-duotone'"
