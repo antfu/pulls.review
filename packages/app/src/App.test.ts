@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory } from 'vue-router'
+import { createDynamicResolver, experimental_createRouter, RouterView } from 'vue-router/experimental'
 import App from './App.vue'
 
 describe('app', () => {
@@ -13,9 +14,11 @@ describe('app', () => {
         return () => h('div')
       },
     })
-    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/gh/:owner/:repo/:number', component: Page }] })
+    const resolver = createDynamicResolver()
+    resolver.addRoute({ name: 'pr', path: '/gh/:owner/:repo/:number', components: { default: Page } })
+    const router = experimental_createRouter({ history: createMemoryHistory(), resolver })
     await router.push('/gh/a/b/1')
-    mount(App, { global: { plugins: [router] } })
+    mount(App, { global: { plugins: [router], components: { RouterView } } })
     await router.isReady()
 
     await router.push('/gh/a/b/2')

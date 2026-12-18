@@ -1,37 +1,31 @@
 import type { SourceRef } from '@pulls.review/core/types'
-import type { RouteComponent, RouteLocation, RouteRecordRaw } from 'vue-router'
-import { parseGithubUrl, splitRange } from '@pulls.review/core/github'
+import type { RouteLocationRaw } from 'vue-router'
+import { parseGithubUrl } from '@pulls.review/core/github'
 
 /**
- * The one place that maps diff refs to app routes and back. Components link through
+ * The one place that maps diff refs to app routes. Components link through
  * these helpers instead of spelling out `/gh/...` paths.
  */
 
 /** Every ref kind with a page of its own in this build. */
 export type RoutableRef = Extract<SourceRef, { kind: 'github-pr' | 'github-compare' | 'github-commit' }>
 
-/** One route per routable ref kind, named after the kind so a route reads back into its ref. */
-export function routes(component: () => Promise<RouteComponent>): RouteRecordRaw[] {
-  // The page receives its ref as the `sourceRef` prop rather than reading the route.
-  const props = (route: RouteLocation) => ({ sourceRef: refFromRoute(route) })
-  return [
-    { name: 'github-pr', path: '/gh/:owner/:repo/:number(\\d+)', component, props },
-    // A range is `base...head`; either side may be a branch with slashes.
-    { name: 'github-compare', path: '/gh/:owner/:repo/compare/:range(.+\\.\\.\\..+)', component, props },
-    { name: 'github-commit', path: '/gh/:owner/:repo/commit/:sha', component, props },
-  ]
+/** The query params every diff page declares. */
+export interface DiffQuery {
+  from?: string
+  commit?: string
 }
 
-export function routeForRef(ref: RoutableRef): string
-export function routeForRef(ref: SourceRef): string | undefined
-export function routeForRef(ref: SourceRef): string | undefined {
+export function routeForRef(ref: RoutableRef, query?: DiffQuery): RouteLocationRaw
+export function routeForRef(ref: SourceRef, query?: DiffQuery): RouteLocationRaw | undefined
+export function routeForRef(ref: SourceRef, query: DiffQuery = {}): RouteLocationRaw | undefined {
   switch (ref.kind) {
     case 'github-pr':
-      return `/gh/${ref.owner}/${ref.repo}/${ref.number}`
+      return { name: 'github-pr', params: { owner: ref.owner, repo: ref.repo, number: Number(ref.number), ...query } }
     case 'github-compare':
-      return `/gh/${ref.owner}/${ref.repo}/compare/${ref.base}...${ref.head}`
+      return { name: 'github-compare', params: { owner: ref.owner, repo: ref.repo, range: { base: ref.base, head: ref.head }, ...query } }
     case 'github-commit':
-      return `/gh/${ref.owner}/${ref.repo}/commit/${ref.sha}`
+      return { name: 'github-commit', params: { owner: ref.owner, repo: ref.repo, sha: ref.sha, ...query } }
     case 'paste':
       // Deliberately unroutable: a paste has no live source to reopen from a link.
       return undefined
@@ -41,24 +35,8 @@ export function routeForRef(ref: SourceRef): string | undefined {
   }
 }
 
-export function refFromRoute(route: Pick<RouteLocation, 'name' | 'params'>): RoutableRef | undefined {
-  const param = (name: string) => String(route.params[name])
-  const owner = param('owner')
-  const repo = param('repo')
-  switch (route.name) {
-    case 'github-pr':
-      return { kind: 'github-pr', owner, repo, number: param('number') }
-    case 'github-compare': {
-      const range = splitRange(param('range'))
-      return range && { kind: 'github-compare', owner, repo, ...range }
-    }
-    case 'github-commit':
-      return { kind: 'github-commit', owner, repo, sha: param('sha') }
-  }
-}
-
-export function repoRoute(owner: string, repo: string): string {
-  return `/gh/${owner}/${repo}`
+export function repoRoute(owner: string, repo: string): RouteLocationRaw {
+  return { name: '/gh/[owner]/[repo]/', params: { owner, repo } }
 }
 
 export function githubRepoUrl(owner: string, repo: string): string {
@@ -66,7 +44,7 @@ export function githubRepoUrl(owner: string, repo: string): string {
 }
 
 /** Where a diff sits, e.g. its repo's PR list - `undefined` for a ref with no parent view. */
-export function parentForRef(ref: SourceRef): { route: string, label: string, url: string, owner: string, repo: string } | undefined {
+export function parentForRef(ref: SourceRef): { route: RouteLocationRaw, label: string, url: string, owner: string, repo: string } | undefined {
   return ref.kind === 'paste' || ref.kind === 'local'
     ? undefined
     : {
@@ -82,7 +60,7 @@ export function parentForRef(ref: SourceRef): { route: string, label: string, ur
  * A pasted github.com URL (or `owner/repo#123`) as an app route: a PR, compare or
  * commit opens its diff, a bare repo (or its `/pulls`) the PR list.
  */
-export function routeFromGithubUrl(text: string): string | undefined {
+export function routeFromGithubUrl(text: string): RouteLocationRaw | undefined {
   const location = parseGithubUrl(text)
   if (!location)
     return undefined

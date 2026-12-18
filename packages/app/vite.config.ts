@@ -1,10 +1,12 @@
 import Vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
-import { alias, features } from './vite.config.shared'
+import VueRouter from 'vue-router/vite'
+import { alias, features, vueRouterOptions } from './vite.config.shared'
 
 export default defineConfig({
   plugins: [
+    VueRouter(vueRouterOptions),
     Vue(),
     UnoCSS(),
   ],

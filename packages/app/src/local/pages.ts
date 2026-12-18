@@ -1,4 +1,4 @@
-import type { RouteComponent, RouteLocation, RouteRecordRaw } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
 import type { LocalRpc } from './connection'
 import { LOCAL_RPC } from '@pulls.review/core/local-rpc'
 import * as v from 'valibot'
@@ -23,16 +23,17 @@ export async function readRepoInfo(rpc: LocalRpc): Promise<RepoInfo> {
   return v.parse(RepoInfoSchema, await rpc.call(LOCAL_RPC.repoInfo))
 }
 
-export function routeForPage(page: LocalPage): string {
+/** `commit` opens one commit of the page's diff on its own. */
+export function routeForPage(page: LocalPage, commit?: string): RouteLocationRaw {
   switch (page.kind) {
     case 'compare':
-      return `/compare/${encodeURI(page.range).replaceAll('#', '%23')}`
+      return { name: 'local-compare', params: { range: page.range, commit } }
     case 'branch':
-      return `/branch/${encodeURI(page.branch).replaceAll('#', '%23')}`
+      return { name: 'local-branch', params: { branch: page.branch, commit } }
     case 'worktree':
-      return '/worktree'
+      return { name: 'local-worktree', params: { commit } }
     case 'commit':
-      return `/commit/${page.sha}`
+      return { name: 'local-commit', params: { sha: page.sha, commit } }
   }
 }
 
@@ -52,15 +53,4 @@ export async function targetFor(page: LocalPage, rpc: LocalRpc): Promise<string>
     case 'commit':
       return page.sha
   }
-}
-
-/** Each local page as a route; the page component receives it as the `page` prop. */
-export function localRoutes(component: () => Promise<RouteComponent>): RouteRecordRaw[] {
-  const param = (route: RouteLocation, name: string) => String(route.params[name])
-  return [
-    { path: '/compare/:range(.+)', component, props: route => ({ page: { kind: 'compare', range: param(route, 'range') } satisfies LocalPage }) },
-    { path: '/branch/:branch(.+)', component, props: route => ({ page: { kind: 'branch', branch: param(route, 'branch') } satisfies LocalPage }) },
-    { path: '/worktree', component, props: { page: { kind: 'worktree' } satisfies LocalPage } },
-    { path: '/commit/:sha', component, props: route => ({ page: { kind: 'commit', sha: param(route, 'sha') } satisfies LocalPage }) },
-  ]
 }

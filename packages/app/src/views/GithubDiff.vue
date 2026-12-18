@@ -1,31 +1,36 @@
 <script setup lang="ts">
-import type { RoutableRef } from '../../../../source-routes'
+import type { RoutableRef } from '../source-routes'
 import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyState.vue'
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
 import { createGithubSource } from '@pulls.review/core/github'
-import { onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { useAppContext } from '../../../../app-context'
-import DiffsPage from '../../../../components/diff/DiffsPage.vue'
-import { useCommitView } from '../../../../composables/useCommitView'
-import { useDocumentTitle } from '../../../../composables/useDocumentTitle'
-import { resolveStoredTokenMeta } from '../../../../composables/useGithubTokenMeta'
-import { createDiffsStore } from '../../../../stores/diffs-store'
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAppContext } from '../app-context'
+import DiffsPage from '../components/diff/DiffsPage.vue'
+import { useCommitView } from '../composables/useCommitView'
+import { useDocumentTitle } from '../composables/useDocumentTitle'
+import { resolveStoredTokenMeta } from '../composables/useGithubTokenMeta'
+import { routeForRef } from '../source-routes'
+import { createDiffsStore } from '../stores/diffs-store'
 
-const props = defineProps<{ sourceRef: RoutableRef }>()
+// `from` deep-links a shared analysis (see plans/07); read once, never rewritten.
+const props = defineProps<{ sourceRef: RoutableRef, from?: string, commit?: string }>()
 
-const route = useRoute()
 const { cache, credentials, llm } = useAppContext()
 
 // Read once: `App.vue` keys the routed page by path, so another diff mounts a fresh page and store.
 const ref = props.sourceRef
 
-// `?from=<login>` deep-links a shared analysis (see plans/07); read once, never rewritten.
-const from = typeof route.query.from === 'string' ? route.query.from : undefined
+const parent = createDiffsStore(createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta }), { cache, llm, from: props.from })
+const router = useRouter()
+const commit = computed({
+  get: () => props.commit,
+  set: sha => router.push(routeForRef(ref, { from: props.from, commit: sha })),
+})
 
-const parent = createDiffsStore(createGithubSource(ref, credentials, { tokenMeta: resolveStoredTokenMeta }), { cache, llm, from })
 const { store, commitNav, selected } = useCommitView(
+  commit,
   parent,
   sha => createGithubSource({ kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha }, credentials, { tokenMeta: resolveStoredTokenMeta }),
   { cache, llm },

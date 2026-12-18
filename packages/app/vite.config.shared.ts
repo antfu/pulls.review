@@ -1,3 +1,4 @@
+import type { Options as VueRouterOptions } from 'vue-router/unplugin'
 import { fileURLToPath } from 'node:url'
 
 /** `@pulls.review/core/*` resolves to its source entries so the app needs no core build step. */
@@ -28,3 +29,15 @@ export function features(flags: { llm: boolean, embed: boolean, local?: boolean 
     'import.meta.env.PR_LOCAL': JSON.stringify(flags.local ?? false),
   }
 }
+
+/**
+ * Every build with a router shares one route tree and one route map: the local-only pages
+ * carry `meta: { local: true }` and a guard rejects them outside `PR_LOCAL` (`src/router.ts`).
+ */
+export const vueRouterOptions = {
+  root: fileURLToPath(new URL('.', import.meta.url)),
+  routesFolder: 'src/pages',
+  dts: 'src/route-map.d.ts',
+  caseSensitive: false,
+  experimental: { paramParsers: true },
+} satisfies VueRouterOptions

@@ -7,12 +7,11 @@ import { useDocumentTitle } from '../../../../composables/useDocumentTitle'
 import { createPullRequestListStore } from '../../../../stores/pull-request-list-store'
 
 const route = useRoute()
-const owner = route.params.owner as string
-const repo = route.params.repo as string
 
-const store = createPullRequestListStore({ owner, repo }, useAppContext())
+// One store per repo: `App.vue` keys the page by path, so another repo remounts it.
+const store = createPullRequestListStore({ owner: route.params.owner, repo: route.params.repo }, useAppContext())
 
-useDocumentTitle(() => `${owner}/${repo}`)
+useDocumentTitle(() => `${route.params.owner}/${route.params.repo}`)
 
 onMounted(() => store.load())
 </script>

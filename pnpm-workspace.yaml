@@ -97,7 +97,7 @@ catalogs:
     vue: ^3.5.44
     vue-afloat: ^0.2.0
     vue-i18n: ^11.4.16
-    vue-router: ^5.4.0
+    vue-router: ^5.7.4
     zod: ^4.6.7
   icons:
     '@iconify-json/carbon': ^1.2.28

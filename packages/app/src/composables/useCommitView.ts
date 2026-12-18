@@ -1,8 +1,8 @@
 import type { Commit, DiffSource } from '@pulls.review/core/types'
+import type { Ref } from 'vue'
 import type { DiffsStoreOptions } from '../stores/diffs-store'
 import type { DiffsStore } from '../stores/types'
 import { computed, effectScope, onScopeDispose, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { createDiffsStore } from '../stores/diffs-store'
 
 /** The commits of a diff and which one, if any, is being viewed on its own. */
@@ -15,16 +15,16 @@ export interface CommitNav {
 }
 
 /**
- * Lets a diff with several commits be read one commit at a time: `?commit=<sha>` on the
- * diff's own route opens that commit as its own store, so the parent (and its commit
- * list) stays mounted while the page swaps what it renders.
+ * Lets a diff with several commits be read one commit at a time: setting `selected`
+ * (the page's `?commit=<sha>`) opens that commit as its own store, so the parent (and
+ * its commit list) stays mounted while the page swaps what it renders.
  */
-export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => DiffSource, options: DiffsStoreOptions) {
-  const route = useRoute()
-  const router = useRouter()
-
-  const selected = computed(() => typeof route.query.commit === 'string' ? route.query.commit : undefined)
-
+export function useCommitView(
+  selected: Ref<string | undefined>,
+  parent: DiffsStore,
+  sourceFor: (sha: string) => DiffSource,
+  options: DiffsStoreOptions,
+) {
   // Each commit store lives in its own scope so swapping commits disposes the previous one.
   const commitStore = shallowRef<DiffsStore>()
   let scope: ReturnType<typeof effectScope> | undefined
@@ -52,7 +52,7 @@ export function useCommitView(parent: DiffsStore, sourceFor: (sha: string) => Di
   })
 
   function select(sha?: string) {
-    router.push({ query: { ...route.query, commit: sha } })
+    selected.value = sha
   }
 
   return { store, commitNav, selected }

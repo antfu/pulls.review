@@ -1,6 +1,7 @@
 import type { PullRequestState } from '@pulls.review/core/types'
 import type { Ref } from 'vue'
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAppContext } from '../app-context'
 import { parentForRef, routeForRef } from '../source-routes'
 
@@ -23,17 +24,18 @@ export interface RecentDiff {
  */
 export function useRecentDiffs(limit = 8): { recent: Ref<RecentDiff[]>, load: () => Promise<void> } {
   const { cache } = useAppContext()
+  const router = useRouter()
   const recent = ref<RecentDiff[]>([])
 
   async function load() {
     const items: RecentDiff[] = []
     for (const meta of await cache.diffs.listRecent(limit)) {
-      const route = routeForRef(meta.ref)
-      if (!route)
+      const location = routeForRef(meta.ref)
+      if (!location)
         continue
       const reviewed = await cache.reviewMarks.get(meta.fileShas)
       items.push({
-        route,
+        route: router.resolve(location).fullPath,
         parent: parentForRef(meta.ref)?.label,
         label: meta.label,
         title: meta.title,

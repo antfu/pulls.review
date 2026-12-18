@@ -1,7 +1,8 @@
 import type { DiffsPayload, GroupedResult } from '@pulls.review/core/types'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory } from 'vue-router'
+import { createDynamicResolver, experimental_createRouter, RouterLink } from 'vue-router/experimental'
 import partiallyReviewed from '../../../test/fixtures/synthetic/partially-reviewed.json'
 import { i18n } from '../../i18n'
 import { createMockDiffsStore } from '../../stores/mock-diffs-store'
@@ -15,14 +16,10 @@ afterEach(() => {
 })
 
 async function mountHeader(diffOverrides: Partial<DiffsPayload> = {}) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', component: { template: '<div />' } },
-      { path: '/gh/:owner/:repo', component: { template: '<div />' } },
-      { path: '/gh/:owner/:repo/:number', component: { template: '<div />' } },
-    ],
-  })
+  const resolver = createDynamicResolver()
+  for (const [name, path] of [['/', '/'], ['/gh/[owner]/[repo]/', '/gh/:owner/:repo'], ['github-pr', '/gh/:owner/:repo/:number']])
+    resolver.addRoute({ name, path, components: { default: { template: '<div />' } } })
+  const router = experimental_createRouter({ history: createMemoryHistory(), resolver })
   await router.push('/gh/moeru-ai/airi/3856')
   await router.isReady()
 
@@ -47,6 +44,7 @@ async function mountHeader(diffOverrides: Partial<DiffsPayload> = {}) {
     },
     global: {
       plugins: [i18n, router],
+      components: { RouterLink },
       stubs: {
         NavControls: true,
         DiffGroupNav: true,

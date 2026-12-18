@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url'
 import Vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
+import VueRouter from 'vue-router/vite'
 import { LOCAL_HUB_BASE_PATH } from '../core/src/local-rpc'
-import { alias, features } from './vite.config.shared'
+import { alias, features, vueRouterOptions } from './vite.config.shared'
 
 /**
  * One bundle serves at `/` standalone and at the hub's mount path, so its base is
@@ -28,6 +29,7 @@ export default defineConfig({
   base: './',
   plugins: [
     runtimeBase(),
+    VueRouter(vueRouterOptions),
     Vue(),
     UnoCSS(),
   ],
