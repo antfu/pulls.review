@@ -255,7 +255,7 @@ function submit() {
               >
                 {{ editMessage ? $t('merge.useDefaultMessage') : $t('merge.editMessage') }}
               </ActionButton>
-              <div class="flex items-center">
+              <div class="flex items-stretch">
                 <ActionButton
                   variant="primary"
                   class="px3"
@@ -270,7 +270,7 @@ function submit() {
                   <template #trigger>
                     <ActionButton
                       variant="primary"
-                      class="border-l border-white/30 rounded-l-none px-1.5"
+                      class="border-l-white/30 rounded-l-none px-1.5"
                       icon="i-ph:caret-down"
                       :aria-label="$t('merge.chooseMethod')"
                       :title="$t('merge.chooseMethod')"
