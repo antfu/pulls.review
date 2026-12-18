@@ -46,6 +46,11 @@ export function createGithubClient(credentials?: Credentials): GithubClient {
     const url = `${GITHUB_API_BASE}${path}`
     const res = await fetch(url, {
       method: options.method ?? 'GET',
+      // GitHub sends `Cache-Control: max-age=60`, so the browser would answer a GET from its
+      // HTTP cache for a minute and a read right after a write (a merge, a close) would show
+      // the old state. `no-cache` revalidates every time with the ETag: an unchanged answer is
+      // a 304, which GitHub does not count against the rate limit. The app keeps its own cache.
+      cache: 'no-cache',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
