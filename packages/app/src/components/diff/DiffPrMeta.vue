@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { DiffsStore } from '../../stores/types'
+import ActionButton from '@antfu/design/components/Action/ActionButton.vue'
 import DisplayDonut from '@antfu/design/components/Display/DisplayDonut.vue'
 import { computed, ref } from 'vue'
 import DiffMergeButton from './DiffMergeButton.vue'
@@ -35,9 +36,9 @@ const mergeModalOpen = ref(false)
 <template>
   <div class="flex items-center gap-2 text-sm">
     <DiffStats v-if="!compact" :additions="additions" :deletions="deletions" />
-    <button
-      type="button"
-      class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 transition -mx-1.5 hover:bg-hover"
+    <ActionButton
+      class="shrink-0 whitespace-nowrap"
+      size="sm"
       :title="$t('reviewProgress.title')"
       :aria-expanded="progressModalOpen"
       @click="progressModalOpen = true"
@@ -45,7 +46,9 @@ const mergeModalOpen = ref(false)
       <DisplayDonut :value="progress" :size="compact ? 16 : 18" :thickness="3" />
       <span v-if="compact" class="text-xs font-mono">{{ reviewedCount }}<span class="opacity-50">/{{ totalFiles }}</span></span>
       <span v-else>{{ reviewedCount }} <span class="text-xs opacity-50">{{ $t('pr.reviewedOf', { total: totalFiles }) }}</span></span>
-    </button>
+    </ActionButton>
+    <!-- Facts come first, then every action as one run: the caller's actions, review, merge. -->
+    <slot />
     <DiffReviewButton
       v-if="reviews?.canWrite"
       :pending-comment-count="reviews.pendingCommentCount"

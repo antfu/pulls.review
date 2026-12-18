@@ -13,7 +13,7 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="relative shrink-0">
+  <div class="relative shrink-0" :class="pendingCommentCount > 0 ? 'mr-1.5' : undefined">
     <ActionButton
       size="sm"
       variant="action"

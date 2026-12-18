@@ -55,18 +55,17 @@ function onClick() {
 <template>
   <ActionButton
     v-if="!llm.isSetup"
-    class="shrink-0 text-xs shadow"
+    class="shrink-0"
     size="sm"
     icon="i-ph:key-duotone"
-    variant="primary"
     @click="openSettings('ai')"
   >
     {{ $t('analyze.setupKeys') }}
   </ActionButton>
   <ActionButton
     v-else-if="!hasAiResult || hasStatus || store.analyzeMode !== 'rule-based'"
-    class="shrink-0 text-xs"
-    :variant="hasAiResult ? 'text' : 'primary'"
+    class="shrink-0"
+    size="sm"
     :icon="icon"
     :title="title"
     @click="onClick"

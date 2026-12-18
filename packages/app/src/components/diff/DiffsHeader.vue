@@ -19,14 +19,13 @@ import { scrollBehavior } from '../../state/smooth-scroll'
 import GithubAvatar from '../GithubAvatar.vue'
 import NavControls from '../NavControls.vue'
 import { CATEGORY_COLOR_CLASS } from './category-icons'
-import DiffAnalyzeButton from './DiffAnalyzeButton.vue'
 import DiffCollapseMenu from './DiffCollapseMenu.vue'
 import DiffCommitSelector from './DiffCommitSelector.vue'
 import DiffGroupNav from './DiffGroupNav.vue'
 import DiffGroupNavToggle from './DiffGroupNavToggle.vue'
+import DiffHeaderActions from './DiffHeaderActions.vue'
 import DiffPrMeta from './DiffPrMeta.vue'
 import DiffReviewThreadsToggle from './DiffReviewThreadsToggle.vue'
-import DiffShareButton from './DiffShareButton.vue'
 import DiffStats from './DiffStats.vue'
 import FileListLayoutToggle from './FileListLayoutToggle.vue'
 import { countGroupFiles, groupProgress } from './group-utils'
@@ -63,8 +62,6 @@ const analyzeOptions = computed(() => [
   { value: 'rule-based', label: t('pr.rules') },
   { value: aiResult.value?.source ?? 'llm', label: t('pr.ai'), icon: 'i-ph-sparkle-duotone' },
 ])
-// Share is for results the viewer generated - a loaded shared result is credited, not re-shared.
-const canShareResult = computed(() => props.store.shared && props.store.llm && aiResult.value && !aiResult.value.sharedBy)
 
 const parent = computed(() => parentForRef(meta.value.ref))
 
@@ -134,6 +131,33 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
     :class="isWide && (scrollY > 20 ? 'border-base shadow-sm' : 'border-transparent')"
   >
     <div class="mxa max-w-500 w-full flex flex-col gap-1.5">
+      <!--
+        Where this page sits on the site, not where the reader came from: a PR is often
+        opened from a link elsewhere, so there is no "back". Links here stay on the site;
+        links in the title and the details below go to GitHub and carry the out-arrow.
+      -->
+      <nav v-if="!isEmbedded" class="min-w-0 flex items-center gap-1.5 text-sm">
+        <RouterLink
+          v-tooltip="$t('load.goHome')"
+          to="/"
+          :aria-label="$t('load.goHome')"
+          class="flex shrink-0 op-fade transition hover:op-100"
+        >
+          <span class="i-ph-house-line-duotone" aria-hidden="true" />
+        </RouterLink>
+        <template v-if="parent">
+          <span class="op-mute" aria-hidden="true">/</span>
+          <RouterLink
+            v-tooltip="$t('pr.viewPullRequests')"
+            :to="parent.route"
+            class="min-w-0 flex items-center gap-1.5 op-fade transition hover:underline hover:op-100"
+          >
+            <GithubAvatar :login="parent.owner" :size="16" />
+            <span class="truncate">{{ parent.label }}</span>
+          </RouterLink>
+        </template>
+      </nav>
+
       <div class="flex flex-col gap-1.5 sm:flex-row sm:items-start lg:items-center sm:justify-between sm:gap-2">
         <div class="min-w-0 flex flex-1 items-start gap-2">
           <ActionIconButton
@@ -143,23 +167,29 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
             class="mt-0.5 shrink-0 text-sm"
             @click="commitNav.select()"
           />
-          <component :is="isEmbedded ? 'div' : RouterLink" v-else to="/" class="mt-1 flex shrink-0">
-            <PrStatusIcon v-if="meta.pullRequest?.state" :state="meta.pullRequest.state" />
-            <div v-else class="i-ph-house-line-duotone" />
-          </component>
+          <span v-else-if="meta.pullRequest?.state" class="mt-1 flex shrink-0">
+            <PrStatusIcon :state="meta.pullRequest.state" />
+          </span>
           <h1 class="min-w-0 flex-1 break-words text-base font-semibold leading-snug lg:text-lg">
-            <span>{{ meta.title }}</span>
-            <a v-if="meta.label" :href="meta.url" target="_blank" rel="noopener" class="ml-1.5 inline-block text-sm font-normal op-fade lg:text-base hover:underline">{{ meta.label }}</a>
-            <ActionIconButton
-              v-if="store.canRefresh"
-              icon="i-ph:arrows-clockwise-duotone"
-              :label="$t('common.refresh')" :tooltip="$t('common.refresh')"
-              class="ml-1 inline-flex shrink-0 align-middle text-sm" @click="store.refresh()"
-            />
+            <a v-if="meta.url" :href="meta.url" target="_blank" rel="noopener" class="hover:underline">
+              {{ meta.title }}
+              <span v-if="meta.label" class="ml-1 text-sm font-normal op-fade lg:text-base">{{ meta.label }}</span>
+              <span class="i-ph:arrow-square-out ml-1 inline-block align-middle text-[0.75em] op-mute" aria-hidden="true" />
+            </a>
+            <template v-else>
+              {{ meta.title }}
+              <span v-if="meta.label" class="ml-1 text-sm font-normal op-fade lg:text-base">{{ meta.label }}</span>
+            </template>
           </h1>
         </div>
 
         <div class="flex shrink-0 items-center gap-1.5">
+          <ActionIconButton
+            v-if="store.canRefresh"
+            icon="i-ph:arrows-clockwise-duotone"
+            :label="$t('common.refresh')" :tooltip="$t('common.refresh')"
+            class="shrink-0 text-sm" @click="store.refresh()"
+          />
           <div
             v-if="aiResult"
             class="flex shrink-0 items-center gap-1.5 text-sm"
@@ -193,30 +223,13 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
       </div>
 
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span v-if="parent && !isEmbedded" class="flex items-center gap-1">
-          <RouterLink
-            v-tooltip="$t('pr.viewPullRequests')"
-            :to="parent.route"
-            class="flex items-center gap-1.5 op-fade transition hover:underline hover:op-100"
-          >
-            <GithubAvatar :login="parent.owner" :size="16" />
-            <span>{{ parent.label }}</span>
-          </RouterLink>
-          <ActionIconButton
-            :href="parent.url"
-            target="_blank"
-            rel="noopener"
-            compact
-            icon="i-carbon-logo-github"
-            :label="$t('common.githubRepository')"
-            :tooltip="$t('common.githubRepository')"
-            class="text-sm op-fade hover:op-100"
-          />
-        </span>
         <span v-if="meta.author" class="flex items-center gap-1.5">
           <span class="op-fade">{{ $t('pr.by') }}</span>
           <GithubAvatar :login="meta.author.name" :avatar-url="meta.author.avatarUrl" :size="16" />
-          <a v-if="authorUrl" :href="authorUrl" target="_blank" rel="noopener" class="op-fade hover:underline">{{ meta.author.name }}</a>
+          <a v-if="authorUrl" :href="authorUrl" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 op-fade hover:underline">
+            {{ meta.author.name }}
+            <span class="i-ph:arrow-square-out text-[0.85em] op-mute" aria-hidden="true" />
+          </a>
           <span v-else class="op-fade">{{ meta.author.name }}</span>
         </span>
         <span v-if="createdAgo || showUpdatedAt" class="flex items-center gap-1.5 op-fade">
@@ -254,9 +267,13 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           <span class="i-ph:warning-circle-duotone shrink-0" aria-hidden="true" />
           {{ $t('share.staleTitle') }}
         </span>
-        <DiffAnalyzeButton v-if="store.llm" :store="store" :document="document" />
-        <DiffShareButton v-if="canShareResult" :store="store" :document="document" />
-        <DiffPrMeta v-if="showGroupSidebar" class="ml-auto" :store="store" :document="document" />
+        <!-- Actions sit at the row's end as one group. On wide screens without the sidebar they move to the tab row. -->
+        <DiffHeaderActions v-if="!isWide" class="ml-auto" :store="store" :document="document" />
+        <div v-else-if="showGroupSidebar" class="ml-auto flex items-center gap-2">
+          <DiffPrMeta :store="store" :document="document">
+            <DiffHeaderActions :store="store" :document="document" />
+          </DiffPrMeta>
+        </div>
       </div>
       <div v-if="isWide && !showGroupSidebar" class="flex items-center gap-2 pt-2 text-sm">
         <DiffGroupNav
@@ -269,7 +286,11 @@ watch(() => props.descriptionVisible ? 'description' : props.groupsVisable[0], (
           @select="scrollToGroup"
           @select-description="$emit('selectDescription')"
         >
-          <DiffPrMeta class="ml-auto self-end pt-2" :store="store" :document="document" />
+          <div class="ml-auto flex items-center gap-2 self-end pt-2">
+            <DiffPrMeta :store="store" :document="document">
+              <DiffHeaderActions :store="store" :document="document" />
+            </DiffPrMeta>
+          </div>
         </DiffGroupNav>
       </div>
     </div>
