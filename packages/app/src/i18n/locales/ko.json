@@ -109,6 +109,8 @@
     "loading": "pull request 불러오는 중…",
     "loadFailed": "이 pull request를 불러올 수 없습니다",
     "somethingWrong": "문제가 발생했습니다",
+    "incompleteFileList": "전체 파일 목록을 불러올 수 없습니다. 캐시된 리뷰에 일부 파일이 누락되었을 수 있습니다.",
+    "incompleteAnalysis": "이 커밋에는 AI 분석에 포함되지 않은 파일이 있습니다.",
     "newCommits": "캐시 이후 이 pull request에 새 커밋이 있습니다.",
     "autoRefreshNextTime": "다음부터 자동 새로 고침",
     "endOfDiff": "diff의 끝에 도달했습니다.",

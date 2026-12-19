@@ -109,6 +109,8 @@
     "loading": "Carregando pull request…",
     "loadFailed": "Não foi possível carregar este pull request",
     "somethingWrong": "Algo deu errado",
+    "incompleteFileList": "Não foi possível carregar a lista completa de arquivos. Alguns arquivos podem estar ausentes na revisão em cache.",
+    "incompleteAnalysis": "A análise de IA não abrange todos os arquivos deste commit.",
     "newCommits": "Este pull request tem novos commits desde que foi armazenado em cache.",
     "autoRefreshNextTime": "Atualizar automaticamente na próxima vez",
     "endOfDiff": "Você chegou ao fim do diff.",

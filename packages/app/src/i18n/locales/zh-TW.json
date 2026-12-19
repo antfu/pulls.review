@@ -109,6 +109,8 @@
     "loading": "正在載入 pull request…",
     "loadFailed": "無法載入此 pull request",
     "somethingWrong": "發生了一些問題",
+    "incompleteFileList": "無法載入完整的檔案清單，快取的審查內容可能缺少部分檔案。",
+    "incompleteAnalysis": "AI 分析未涵蓋此次提交中的所有檔案。",
     "newCommits": "自快取以來，此 pull request 有新的提交。",
     "autoRefreshNextTime": "下次自動重新整理",
     "endOfDiff": "你已到達 diff 結尾。",

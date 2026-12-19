@@ -109,6 +109,8 @@
     "loading": "Caricamento della pull request…",
     "loadFailed": "Impossibile caricare questa pull request",
     "somethingWrong": "Qualcosa è andato storto",
+    "incompleteFileList": "Impossibile caricare l’elenco completo dei file. Nella revisione in cache potrebbero mancare alcuni file.",
+    "incompleteAnalysis": "L’analisi IA non copre tutti i file di questo commit.",
     "newCommits": "Questa pull request ha nuovi commit da quando è stata memorizzata in cache.",
     "autoRefreshNextTime": "Aggiorna automaticamente la prossima volta",
     "endOfDiff": "Hai raggiunto la fine del diff.",

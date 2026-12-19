@@ -3,7 +3,7 @@ import type { CacheRepositories } from '@pulls.review/core/cache'
 import type { DiffSource, DiffsPayload } from '@pulls.review/core/types'
 import type { LlmRunner } from '../analyze/llm-runner'
 import { createCacheRepositories } from '@pulls.review/core/cache'
-import { createGithubPullRequestSource } from '@pulls.review/core/github'
+import { createGithubPullRequestSource, createGithubSource } from '@pulls.review/core/github'
 import { createPasteSource } from '@pulls.review/core/paste'
 import { serializeRef } from '@pulls.review/core/types'
 import { createStorage } from 'unstorage'
@@ -48,6 +48,93 @@ describe('createDiffsStore review marks', () => {
     expect(store.reviewed.has(sha)).toBe(true)
     expect(store.changedSinceReviewed.size).toBe(0)
     expect((await cache.diffs.get(serializeRef(store.diff!.ref)))!.changedSinceReviewed).toEqual([])
+  })
+})
+
+describe('createDiffsStore cached GitHub commits', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function cachedCommit(fileCount: number) {
+    const ref = { kind: 'github-commit', owner: 'o', repo: 'r', sha: 'main' } as const
+    const sha = 'abc1234def'
+    const source = createGithubSource(ref)
+    const files = Array.from({ length: fileCount }, (_, i) => ({
+      path: `file-${i}.ts`,
+      status: 'added' as const,
+      additions: 1,
+      deletions: 0,
+      isBinary: false,
+      sha: `blob-${i}`,
+      hunks: [],
+    }))
+    const key = await source.key()
+    const firstPage = files.slice(0, 300)
+    const group = { key: 'code', label: 'Code', filePaths: firstPage.map(file => file.path) }
+    const analysis = { source: 'llm' as const, groups: [group], schemaVersion: 1, generatedAt: '2026-01-01T00:00:00Z' }
+    await cache.diffs.putDiff(key, { ref, title: 'Large commit', head: { sha, ref: sha.slice(0, 7) }, files: firstPage }, sha)
+    await cache.diffs.setAnalyzedResult(key, 'llm', analysis, sha)
+    await cache.reviewMarks.set(['blob-0'], true)
+    const apiFiles = files.map(({ path, status, additions, deletions, sha }) => ({
+      filename: path,
+      status,
+      additions,
+      deletions,
+      sha,
+      patch: '@@ -0,0 +1 @@\n+new',
+    }))
+    const commit = { sha, commit: { message: 'Large commit', author: null }, author: null, parents: [] }
+    const fetchGithub = vi.fn(async (url: string) => {
+      const { pathname, search } = new URL(url)
+      if (pathname === '/repos/o/r/commits/main')
+        return Response.json({ ...commit, sha: 'moved-head', files: [] })
+      if (pathname !== `/repos/o/r/commits/${sha}`)
+        return new Response(null, { status: 404 })
+      if (search === '?page=2')
+        return Response.json({ ...commit, files: apiFiles.slice(300) })
+      const headers = fileCount > 300 ? { Link: `<${url}?page=2>; rel="next"` } : undefined
+      return Response.json({ ...commit, files: apiFiles.slice(0, 300) }, { headers })
+    })
+    vi.stubGlobal('fetch', fetchGithub)
+    return { source, sha, ref, analysis, fetchGithub }
+  }
+
+  it.each([[299, 0], [300, 1], [301, 2]])('loads a legacy cache at the saved SHA when the commit has %i files', async (fileCount, requests) => {
+    const { source, sha, ref, analysis, fetchGithub } = await cachedCommit(fileCount)
+    const store = createDiffsStore(source, { cache, llm })
+    await store.load()
+    expect(store.diff?.head?.sha).toBe(sha)
+    expect(store.diff?.ref).toEqual(ref)
+    expect(store.diff?.files).toHaveLength(fileCount)
+    expect(store.grouped).toEqual(analysis)
+    expect(store.analysisIncomplete).toBe(fileCount > 300)
+    expect(store.reviewed.has('blob-0')).toBe(true)
+
+    const reopened = createDiffsStore(source, { cache, llm })
+    await reopened.load()
+    expect(reopened.diff?.files).toHaveLength(fileCount)
+    expect(reopened.analysisIncomplete).toBe(fileCount > 300)
+    expect(fetchGithub).toHaveBeenCalledTimes(requests)
+  })
+
+  it('keeps the cached review on a later page failure and retries at the saved SHA', async () => {
+    const { source, fetchGithub, analysis } = await cachedCommit(301)
+    const fetchPage = fetchGithub.getMockImplementation()!
+    fetchGithub.mockImplementationOnce(fetchPage).mockRejectedValueOnce(new Error('offline'))
+    const store = createDiffsStore(source, { cache, llm })
+    await store.load()
+    expect(store.error).toBeUndefined()
+    expect(store.fileListIncomplete).toBe(true)
+    expect(store.diff?.files).toHaveLength(300)
+    expect(store.grouped).toEqual(analysis)
+    expect(store.reviewed.has('blob-0')).toBe(true)
+
+    await store.load()
+    expect(store.fileListIncomplete).toBe(false)
+    expect(store.diff?.files).toHaveLength(301)
+    expect(store.analysisIncomplete).toBe(true)
+    expect(runLlmAnalysisMock).not.toHaveBeenCalled()
   })
 })
 

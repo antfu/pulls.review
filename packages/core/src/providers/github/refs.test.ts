@@ -8,10 +8,13 @@ function stub(routes: Record<string, unknown>) {
   const urls: string[] = []
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     urls.push(url)
-    const path = new URL(url).pathname
+    const { pathname, search } = new URL(url)
+    const path = pathname + search
     if (!(path in routes))
       return new Response('not found', { status: 404 })
     const body = routes[path]
+    if (body instanceof Response)
+      return body
     return new Response(typeof body === 'string' ? body : JSON.stringify(body))
   }))
   return urls
@@ -47,7 +50,7 @@ describe('github compare source', () => {
 
 describe('github commit source', () => {
   it('diffs a commit against its first parent, with the subject as title', async () => {
-    stub({ '/repos/o/r/commits/abc1234def': { ...commit('abc1234def', 'feat: thing\n\nWhy it matters.'), files: [file] } })
+    const urls = stub({ '/repos/o/r/commits/abc1234def': { ...commit('abc1234def', 'feat: thing\n\nWhy it matters.'), files: [file] } })
     const source = createGithubCommitSource({ owner: 'o', repo: 'r', sha: 'abc1234def' })
 
     const diff = await source.fetch()
@@ -60,8 +63,47 @@ describe('github commit source', () => {
       author: { name: 'dev', avatarUrl: 'https://avatars/dev' },
       base: { sha: 'parent' },
       head: { sha: 'abc1234def' },
+      files: [{ path: 'src/a.ts' }],
     })
+    expect(urls).toHaveLength(1)
     expect(source.fingerprint).toBeUndefined()
     expect(source.reviews).toBeUndefined()
+  })
+
+  it('reads all commit file pages in order at the SHA returned for the first page', async () => {
+    const metadata = commit('abc1234def', 'feat: a large change')
+    const link = 'https://api.github.com/repositories/42/commits/main'
+    stub({
+      '/repos/o/r/commits/main': Response.json({ ...metadata, files: [file] }, {
+        headers: { Link: `<${link}?page=2>; rel="next", <${link}?page=3>; rel="last"` },
+      }),
+      '/repos/o/r/commits/abc1234def?page=2': Response.json({ ...metadata, files: [{ ...file, filename: 'src/b.ts' }] }, {
+        headers: { Link: `<${link}?page=1>; rel="prev", <${link}?page=3>; rel="next"` },
+      }),
+      '/repos/o/r/commits/abc1234def?page=3': Response.json({ ...metadata, author: null, files: [{ ...file, filename: 'src/c.ts' }] }, {
+        headers: { Link: `<${link}?page=2>; rel="prev"` },
+      }),
+    })
+    const source = createGithubCommitSource({ owner: 'o', repo: 'r', sha: 'main' })
+
+    const diff = await source.fetch()
+
+    expect(diff.files.map(file => file.path)).toEqual(['src/a.ts', 'src/b.ts', 'src/c.ts'])
+    expect(diff.author?.name).toBe('dev')
+    expect(diff.head?.sha).toBe('abc1234def')
+    expect(diff.base?.sha).toBe('parent')
+  })
+
+  it('surfaces an error on a later commit file page', async () => {
+    const path = '/repos/o/r/commits/abc1234def'
+    stub({
+      [path]: Response.json({ ...commit('abc1234def', 'feat: a large change'), files: [file] }, {
+        headers: { Link: `<https://api.github.com${path}?page=2>; rel="next"` },
+      }),
+      [`${path}?page=2`]: Response.json({ message: 'API rate limit exceeded' }, { status: 403 }),
+    })
+    const source = createGithubCommitSource({ owner: 'o', repo: 'r', sha: 'abc1234def' })
+
+    await expect(source.fetch()).rejects.toMatchObject({ name: 'GithubApiError', status: 403, message: 'API rate limit exceeded' })
   })
 })

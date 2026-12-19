@@ -82,5 +82,7 @@ export const DiffsPayloadSchema = v.object({
   pullRequest: v.optional(PullRequestMetaSchema),
   commits: v.optional(v.array(CommitSchema)), // oldest first; absent when the source has no commit history
   files: v.array(FileChangeSchema),
+  /** The source followed the file listing's available pages before caching this diff. */
+  filesPaginated: v.optional(v.literal(true)),
 })
 export type DiffsPayload = v.InferOutput<typeof DiffsPayloadSchema>

@@ -109,6 +109,8 @@
     "loading": "Loading pull request…",
     "loadFailed": "Couldn't load this pull request",
     "somethingWrong": "Something went wrong",
+    "incompleteFileList": "Couldn’t load the full file list. The cached review may be missing files.",
+    "incompleteAnalysis": "The AI analysis doesn’t cover all files in this commit.",
     "newCommits": "This pull request has new commits since it was cached.",
     "autoRefreshNextTime": "Auto refresh next time",
     "endOfDiff": "You have reached the end of the diff.",
