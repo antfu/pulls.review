@@ -62,7 +62,20 @@ describe('agent RPC', () => {
       expect.objectContaining({ name: 'opencode' }),
       expect.objectContaining({ name: 'pi' }),
       expect.objectContaining({ name: 'codex', models: [] }),
+      expect.objectContaining({ name: 'antigravity', models: [] }),
     ])
+  })
+
+  it('accepts Antigravity over RPC and returns a resumable analysis', async () => {
+    fake.replay('antigravity-analysis.jsonl')
+    const { channel, stream } = memoryChannel()
+    const functions = agentRpcFunctions({ cwd: dir, patchDir: join(dir, 'patches'), channel })
+    const { streamId } = await call(functions, LOCAL_RPC.agentAnalyze, { agent: 'antigravity', diff, locale: 'en' }) as { streamId: string }
+    await stream(streamId).done
+    const events = stream(streamId).events
+    expect(events.find(event => event.kind === 'result')?.result.groups[0]?.filePaths).toEqual(['a.ts', 'b.test.ts'])
+    expect(events.at(-1)).toMatchObject({ kind: 'end', stopReason: 'done', agent: { agent: 'antigravity', id: 'sess-agy-1', model: 'gemini-4-neon-high' } })
+    expect(realpathSync(fake.calls()[0]!.cwd)).not.toBe(realpathSync(dir))
   })
 
   it('accepts Codex over RPC and returns a resumable analysis', async () => {

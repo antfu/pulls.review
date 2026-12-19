@@ -14,6 +14,7 @@ const found: LocalAgentInfo[] = [
   { name: 'codex', label: 'Codex', version: '0.161.0', models: [] },
   { name: 'claude', label: 'Claude Code', version: '2.1.220', models: [{ id: 'sonnet', name: 'Sonnet (latest)' }, { id: 'opus', name: 'Opus (latest)' }] },
   { name: 'opencode', label: 'OpenCode', version: '1.18.29', models: [{ id: 'vercel/anthropic/claude-sonnet-4.5', name: 'vercel/anthropic/claude-sonnet-4.5' }] },
+  { name: 'antigravity', label: 'Antigravity', version: '1.5.25', models: [{ id: 'gemini-4-neon-high', name: 'Gemini 4 Neon (High)' }] },
 ]
 
 const meta: Meta<typeof LocalAgentSettings> = {

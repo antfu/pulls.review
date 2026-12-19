@@ -1,0 +1,7 @@
+{"event":"init","conversation_id":"sess-agy-1","init":{"cwd":"/repo","tools":["read_file","grep_search"],"permission_mode":"request-review","model":"gemini-4-neon-high"}}
+{"event":"step_update","step_update":{"conversation_id":"sess-agy-1","step_index":0,"state":"DONE","step_type":"user_input"}}
+{"event":"step_update","step_update":{"conversation_id":"sess-agy-1","step_index":1,"state":"ACTIVE","step_type":"tool","tool_name":"read_file","tool_info":{"name":"read_file","parameters":{"Path":"b.test.ts"}}}}
+{"event":"step_update","step_update":{"conversation_id":"sess-agy-1","step_index":1,"state":"DONE","step_type":"tool","tool_name":"read_file","tool_info":{"name":"read_file","parameters":{"Path":"b.test.ts"},"output":"1: +test"}}}
+{"event":"step_update","step_update":{"conversation_id":"sess-agy-1","step_index":2,"state":"ACTIVE","step_type":"agent_response","text_delta":"One "}}
+{"event":"step_update","step_update":{"conversation_id":"sess-agy-1","step_index":2,"state":"DONE","step_type":"agent_response","text_delta":"group."}}
+{"event":"result","result":{"conversation_id":"sess-agy-1","status":"SUCCESS","response":"{\"overallSummary\":\"Adds the thing.\",\"groups\":[{\"key\":\"thing\",\"label\":\"The thing\",\"summary\":\"Adds it.\",\"category\":\"core\",\"filePaths\":[\"a.ts\",\"b.test.ts\"]}]}","structured_output":{"overallSummary":"Adds the thing.","groups":[{"key":"thing","label":"The thing","summary":"Adds it.","category":"core","filePaths":["a.ts","b.test.ts"]}]}}}

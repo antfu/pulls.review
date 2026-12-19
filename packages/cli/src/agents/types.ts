@@ -14,6 +14,8 @@ export interface AgentRunInput {
   resume?: string
   /** Stable storage for CLIs whose session lookup is scoped to the working directory. */
   sessionDir?: string
+  /** Enforce the grouping JSON schema on the final answer when the CLI supports `--json-schema`. */
+  structured?: boolean
   signal: AbortSignal
 }
 
