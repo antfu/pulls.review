@@ -3,6 +3,7 @@ import type { LlmSettings } from '@pulls.review/core/analyze'
 import type { ModelOption } from '@pulls.review/core/llm'
 import type { StoredGithubTokenMeta } from '../../composables/useGithubTokenMeta'
 import type { SettingsTab } from '../../state/settingsModal'
+import FeedbackTip from '@antfu/design/components/Feedback/FeedbackTip.vue'
 import { resolveModel } from '@pulls.review/core/analyze'
 import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed } from 'vue'
@@ -20,6 +21,7 @@ const props = defineProps<{
   githubTokenMeta: StoredGithubTokenMeta | null
   githubTokenBusy?: boolean
   githubTokenError?: string
+  cliGithubTokenStatus?: 'checking' | 'available'
   llmSettings: LlmSettings
   models: ModelOption[] | null
   modelsLoading?: boolean
@@ -43,7 +45,7 @@ const llmSetup = computed(() => resolveModel(props.llmSettings) !== undefined ||
 const tabs = computed(() => [
   { value: 'appearance', label: t('settings.tabs.appearance'), icon: 'i-ph:paint-brush-duotone' },
   { value: 'behavior', label: t('settings.tabs.behavior'), icon: 'i-ph:sliders-duotone' },
-  { value: 'github', label: t('settings.tabs.github'), icon: 'i-ph:github-logo-duotone', attention: !props.githubTokenSet },
+  { value: 'github', label: t('settings.tabs.github'), icon: 'i-ph:github-logo-duotone', attention: !props.githubTokenSet && !props.cliGithubTokenStatus },
   { value: 'ai', label: t('settings.tabs.ai'), icon: 'i-ph:sparkle-duotone', attention: !llmSetup.value },
 ] satisfies { value: SettingsTab, label: string, icon: string, attention?: boolean }[])
 </script>
@@ -83,7 +85,11 @@ const tabs = computed(() => [
     </TabsContent>
 
     <TabsContent value="github" class="flex flex-col gap-4 p4 outline-none data-[state=inactive]:hidden">
+      <FeedbackTip v-if="cliGithubTokenStatus" icon="i-ph:github-logo-duotone" aria-live="polite">
+        {{ $t(cliGithubTokenStatus === 'checking' ? 'settings.token.checking' : 'settings.token.usingCli') }}
+      </FeedbackTip>
       <GithubTokenSettings
+        v-if="!cliGithubTokenStatus || githubTokenSet"
         :token-set="githubTokenSet"
         :meta="githubTokenMeta"
         :busy="githubTokenBusy"

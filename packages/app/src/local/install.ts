@@ -8,7 +8,7 @@ import { installAppContext, settingsCredentials } from '../app-context'
 import { i18n } from '../i18n'
 import { createAgentLlmRunner, createLocalAgents } from './agent-runner'
 import { connectLocal } from './connection'
-import { localRpcKey } from './local-rpc-key'
+import { hasCliGithubTokenKey, localRpcKey } from './local-rpc-key'
 import LocalAuthGate from './LocalAuthGate.vue'
 import { createRpcCredentials, createRpcDriver } from './rpc-backends'
 
@@ -37,11 +37,13 @@ export async function installLocal(app: App): Promise<void> {
   const { client, rpc } = await connectLocal()
   await ensureTrusted(client)
 
+  const credentials = createRpcCredentials(rpc, settingsCredentials)
   installAppContext(app, {
     cache: createCacheRepositories(createStorage({ driver: createRpcDriver(rpc) })),
-    credentials: createRpcCredentials(rpc, settingsCredentials),
+    credentials,
     llm: createAgentLlmRunner(rpc, browserLlmRunner),
   })
   app.provide(localRpcKey, rpc)
+  app.provide(hasCliGithubTokenKey, credentials.hasCliGithubToken)
   app.provide(localAgentsKey, createLocalAgents(rpc))
 }
