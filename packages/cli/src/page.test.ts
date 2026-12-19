@@ -56,11 +56,24 @@ describe('pageFor', () => {
   })
 
   it('opens a GitHub target on the site\'s route, without consulting git', async () => {
-    expect(await pageFor(repo, 'antfu/diffs#12', false)).toBe('/gh/antfu/diffs/12')
-    expect(await pageFor(repo, 'https://github.com/antfu/diffs/pull/12/files', false)).toBe('/gh/antfu/diffs/12')
+    expect(await pageFor(undefined, 'antfu/diffs#12', false)).toBe('/gh/antfu/diffs/12')
+    expect(await pageFor(undefined, 'https://github.com/antfu/diffs/pull/12/files', false)).toBe('/gh/antfu/diffs/12')
     expect(await pageFor(repo, 'https://github.com/antfu/diffs/compare/main...feat/x', false)).toBe('/gh/antfu/diffs/compare/main...feat/x')
     expect(await pageFor(repo, 'https://github.com/antfu/diffs/commit/a1b2c3d', false)).toBe('/gh/antfu/diffs/commit/a1b2c3d')
     expect(await pageFor(repo, 'https://github.com/antfu/diffs', false)).toBe('/gh/antfu/diffs')
+  })
+
+  it('opens the GitHub picker outside a repository with no target', async () => {
+    expect(await pageFor(undefined, undefined, false)).toBe('/')
+  })
+
+  it.each([
+    ['branch', 'topic', false],
+    ['commit', 'HEAD', false],
+    ['range', 'main...topic', false],
+    ['worktree', undefined, true],
+  ])('explains the repository requirement for a local %s', async (_, target, worktree) => {
+    await expect(pageFor(undefined, target, worktree)).rejects.toThrow(/inside the Git repository/)
   })
 
   it('rejects a revision that would read as an option', async () => {
