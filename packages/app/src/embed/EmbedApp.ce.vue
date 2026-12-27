@@ -19,6 +19,7 @@ import {
   unmountTabPanel,
   watchLocation,
 } from './githubIntegration'
+import { keepTypingInside } from './keyboard'
 import { embedStylesKey } from './styles'
 import { useEmbedPrStore } from './useEmbedPrStore'
 import { USERSCRIPT_URL, useUserscriptUpdate } from './userscript-update'
@@ -177,6 +178,8 @@ let stopWatchingLocation: (() => void) | undefined
 let stopHijackingLinks: (() => void) | undefined
 let stopKeepingTab: (() => void) | undefined
 onMounted(() => {
+  if (document.value instanceof ShadowRoot)
+    keepTypingInside(document.value)
   stopWatchingLocation = watchLocation(syncPr)
   stopHijackingLinks = hijackReviewLinks({ pr: () => pr.value, onOpen: openFromLink, launchLabel: () => t('pr.openInSite') })
   stopKeepingTab = keepToggleTab(syncTab, () => tabActive.value)
