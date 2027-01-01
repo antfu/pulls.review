@@ -5,6 +5,8 @@
 // open (see `dark.ts` on why its classes are otherwise off limits); everything else
 // stays on `document.body` and elements inside it.
 
+import { keepTypingInside } from './keyboard'
+
 export const SITE_ORIGIN = 'https://pulls.review'
 export const PANEL_OPEN_CLASS = 'diffs-panel-open'
 export const TAB_ACTIVE_CLASS = 'diffs-tab-active'
@@ -255,6 +257,7 @@ function createTabPanelMount(styles: string[]): TabPanelMount {
   const host = window.document.createElement('div')
   host.id = TAB_PANEL_ID
   const shadowRoot = host.attachShadow({ mode: 'open' })
+  keepTypingInside(shadowRoot)
   const style = window.document.createElement('style')
   style.textContent = styles.join('\n')
   const container = window.document.createElement('div')
