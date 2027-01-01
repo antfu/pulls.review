@@ -49,27 +49,37 @@ export function createGithubCompareSource({ owner, repo, base, head }: { owner: 
 /** One commit against its first parent. A commit never changes, so it has no staleness check. */
 export function createGithubCommitSource({ owner, repo, sha }: { owner: string, repo: string, sha: string }, credentials?: Credentials): DiffSource {
   const client = createGithubClient(credentials)
-  const key = serializeRef({ kind: 'github-commit', owner, repo, sha })
+  const ref = { kind: 'github-commit', owner, repo, sha } as const
+  const key = serializeRef(ref)
+
+  async function fetchAt(target: string): Promise<DiffsPayload> {
+    const commit = await fetchCommit(client, owner, repo, target)
+    const [subject = '', ...body] = commit.commit.message.split('\n')
+    const parent = commit.parents[0]?.sha
+    const { author, date } = toCommit(commit)
+    return {
+      ref,
+      title: subject,
+      label: commit.sha.slice(0, 7),
+      description: body.join('\n').trim(),
+      url: commit.html_url,
+      author,
+      createdAt: date,
+      base: parent ? { sha: parent, ref: parent.slice(0, 7) } : undefined,
+      head: { sha: commit.sha, ref: commit.sha.slice(0, 7) },
+      commits: [toCommit(commit)],
+      files: await normalizeFiles(withSha(commit.files, commit.sha), { base: parent, head: commit.sha }, fallbacks(client, owner, repo, `/repos/${owner}/${repo}/commits/${commit.sha}`)),
+      filesPaginated: true,
+    }
+  }
+
   return {
     key: async () => key,
-    async fetch(): Promise<DiffsPayload> {
-      const commit = await fetchCommit(client, owner, repo, sha)
-      const [subject = '', ...body] = commit.commit.message.split('\n')
-      const parent = commit.parents[0]?.sha
-      const { author, date } = toCommit(commit)
-      return {
-        ref: { kind: 'github-commit', owner, repo, sha },
-        title: subject,
-        label: commit.sha.slice(0, 7),
-        description: body.join('\n').trim(),
-        url: commit.html_url,
-        author,
-        createdAt: date,
-        base: parent ? { sha: parent, ref: parent.slice(0, 7) } : undefined,
-        head: { sha: commit.sha, ref: commit.sha.slice(0, 7) },
-        commits: [toCommit(commit)],
-        files: await normalizeFiles(withSha(commit.files, commit.sha), { base: parent, head: commit.sha }, fallbacks(client, owner, repo, `/repos/${owner}/${repo}/commits/${commit.sha}`)),
-      }
+    fetch: () => fetchAt(sha),
+    // Upgrade a legacy first page at the commit already reviewed, even if its ref moved.
+    upgradeCachedDiff: (cached) => {
+      if (cached.files.length === 300 && !cached.filesPaginated)
+        return fetchAt(cached.head?.sha ?? sha)
     },
     loadFile: (path, fileSha) => fetchFileContentAtRef(client, owner, repo, path, fileSha),
     auth: 'github-token',

@@ -179,6 +179,8 @@ export interface DiffsStore {
   readonly error: Error | undefined
   /** Only meaningful once `diff`/`grouped` are loaded - a source with no live origin (paste) just never sets this. */
   readonly isStale: boolean
+  /** A failed file-list upgrade left the cached review visible. Retry with load() at the saved SHA. */
+  readonly fileListIncomplete: boolean
   readonly reviewed: Set<string>
   /**
    * Paths reviewed at an earlier `sha` that later commits replaced. Only meaningful for
@@ -195,6 +197,8 @@ export interface DiffsStore {
    * Always `false` for a shared result, which the shared banner reports separately.
    */
   readonly analysisStale: boolean
+  /** The displayed AI grouping leaves files uncovered after pagination. */
+  readonly analysisIncomplete: boolean
   readonly analyzeMode: GroupSource
   /** Switches the active grouping. `none`/`rule-based` analyze immediately (free, instant); `llm` only switches the view - `llm.reanalyze` actually runs it. */
   setAnalyzeMode: (mode: GroupSource) => Promise<void>

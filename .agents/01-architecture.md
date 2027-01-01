@@ -95,7 +95,11 @@ analysis strategy later never touches the view layer:
     metadata + paginated file list/patches) through one `GithubClient`.
   - `github-compare` / `github-commit` (`createGithubCompareSource`,
     `createGithubCommitSource`) — `base...head` against its merge base, and one
-    commit against its first parent. GitHub caps both listings at 300 files.
+    commit against its first parent. GitHub caps compare listings at 300 files
+    and paginated single-commit listings at 3,000. A cached single-commit list
+    of 300 files from before pagination is refetched at the cached SHA. If that
+    fails, the saved review stays visible with a warning and a retry action.
+    An AI grouping that misses files after pagination is marked as incomplete.
     A compare fingerprints by its head ref; a commit never changes, so it has
     no fingerprint. Neither has reviews or sharing. `createGithubSource(ref)`
     picks the right one for any GitHub ref, served at
