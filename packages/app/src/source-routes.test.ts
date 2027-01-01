@@ -27,6 +27,12 @@ describe('source routes', () => {
     expect(router.resolve(routeFromGithubUrl(githubUrlForRef(ref))!).fullPath).toBe(path)
   })
 
+  it('escapes a branch name on the github.com compare link', () => {
+    const ref: RoutableRef = { kind: 'github-compare', owner: 'antfu', repo: 'diffs', base: 'main', head: 'feat/#1' }
+    expect(githubUrlForRef(ref)).toBe('https://github.com/antfu/diffs/compare/main...feat/%231')
+    expect(routeFromGithubUrl(githubUrlForRef(ref))).toMatchObject({ params: { range: { base: 'main', head: 'feat/#1' } } })
+  })
+
   it('links a repo page back to its pull request list on github.com', () => {
     expect(githubPullsUrl('antfu', 'diffs')).toBe('https://github.com/antfu/diffs/pulls')
     expect(router.resolve(routeFromGithubUrl(githubPullsUrl('antfu', 'diffs'))!).fullPath).toBe('/gh/antfu/diffs')

@@ -1,6 +1,6 @@
 import type { SourceRef } from '@pulls.review/core/types'
 import type { RouteLocationRaw } from 'vue-router'
-import { parseGithubUrl } from '@pulls.review/core/github'
+import { encodeRef, parseGithubUrl } from '@pulls.review/core/github'
 
 /**
  * The one place that maps diff refs to app routes. Components link through
@@ -50,9 +50,9 @@ export function githubUrlForRef(ref: RoutableRef): string {
     case 'github-pr':
       return `${repo}/pull/${ref.number}`
     case 'github-compare':
-      return `${repo}/compare/${ref.base}...${ref.head}`
+      return `${repo}/compare/${encodeRef(ref.base)}...${encodeRef(ref.head)}`
     case 'github-commit':
-      return `${repo}/commit/${ref.sha}`
+      return `${repo}/commit/${encodeRef(ref.sha)}`
   }
 }
 

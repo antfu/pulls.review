@@ -5,6 +5,21 @@ export type GithubLocation
   = | Extract<SourceRef, { kind: 'github-pr' | 'github-compare' | 'github-commit' }>
     | { kind: 'github-repo', owner: string, repo: string }
 
+/** Keeps the slashes of a branch like `feat/x` while escaping everything else, for example the `#` of `feat/#1`. */
+export function encodeRef(ref: string): string {
+  return ref.split('/').map(encodeURIComponent).join('/')
+}
+
+/** Reverses `encodeRef`. A ref with a malformed escape stays as it is. */
+function decodeRef(ref: string): string {
+  try {
+    return decodeURIComponent(ref)
+  }
+  catch {
+    return ref
+  }
+}
+
 /** `base...head` into its two sides; `undefined` without the three dots. */
 export function splitRange(range: string): { base: string, head: string } | undefined {
   const dots = range.indexOf('...')
@@ -32,7 +47,7 @@ export function parseGithubUrl(text: string): GithubLocation | undefined {
     return { kind: 'github-commit', owner, repo, sha: rest.replace(/\/.*$/, '') }
   if (kind === 'compare') {
     const range = splitRange(rest)
-    return range && { kind: 'github-compare', owner, repo, ...range }
+    return range && { kind: 'github-compare', owner, repo, base: decodeRef(range.base), head: decodeRef(range.head) }
   }
   return { kind: 'github-repo', owner, repo }
 }

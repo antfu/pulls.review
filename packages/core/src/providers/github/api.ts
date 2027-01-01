@@ -1,6 +1,7 @@
 import type { Commit } from '../../types/diff'
 import type { GithubClient } from './client'
 import { GithubApiError } from './client'
+import { encodeRef } from './url'
 
 export interface GithubPullRequestJson {
   title: string
@@ -82,11 +83,6 @@ export interface GithubCompareJson {
 
 export interface GithubSingleCommitJson extends GithubLinkedCommitJson {
   files?: GithubDiffEntryJson[]
-}
-
-/** Keeps the slashes of a branch like `feat/x` while escaping everything else. */
-function encodeRef(ref: string): string {
-  return ref.split('/').map(encodeURIComponent).join('/')
 }
 
 /** `base...head` as GitHub resolves it; capped at 250 commits and 300 files. */

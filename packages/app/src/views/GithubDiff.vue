@@ -45,6 +45,9 @@ useDocumentTitle(() => {
   return diff.label ? `${diff.title} (${diff.label})` : diff.title
 })
 
+// The page that failed: the selected commit when one is open, else the whole diff.
+const githubUrl = computed(() => githubUrlForRef(selected.value ? { kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha: selected.value } : ref))
+
 onMounted(() => parent.load())
 </script>
 
@@ -71,7 +74,7 @@ onMounted(() => parent.load())
             <ActionButton variant="primary" @click="retry">
               {{ $t('common.retry') }}
             </ActionButton>
-            <ActionButton :href="githubUrlForRef(ref)" icon="i-ph:github-logo-duotone">
+            <ActionButton :href="githubUrl" icon="i-ph:github-logo-duotone">
               {{ $t('common.openOnGithub') }}
             </ActionButton>
           </template>
