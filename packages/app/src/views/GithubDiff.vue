@@ -11,7 +11,7 @@ import DiffsPage from '../components/diff/DiffsPage.vue'
 import { useCommitView } from '../composables/useCommitView'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { resolveStoredTokenMeta } from '../composables/useGithubTokenMeta'
-import { routeForRef } from '../source-routes'
+import { githubUrlForRef, routeForRef } from '../source-routes'
 import { createDiffsStore } from '../stores/diffs-store'
 
 // `from` deep-links a shared analysis (see plans/07); read once, never rewritten.
@@ -45,6 +45,9 @@ useDocumentTitle(() => {
   return diff.label ? `${diff.title} (${diff.label})` : diff.title
 })
 
+// The page that failed: the selected commit when one is open, else the whole diff.
+const githubUrl = computed(() => githubUrlForRef(selected.value ? { kind: 'github-commit', owner: ref.owner, repo: ref.repo, sha: selected.value } : ref))
+
 onMounted(() => parent.load())
 </script>
 
@@ -70,6 +73,9 @@ onMounted(() => parent.load())
           <template #actions>
             <ActionButton variant="primary" @click="retry">
               {{ $t('common.retry') }}
+            </ActionButton>
+            <ActionButton :href="githubUrl" icon="i-ph:github-logo-duotone">
+              {{ $t('common.openOnGithub') }}
             </ActionButton>
           </template>
         </FeedbackEmptyState>

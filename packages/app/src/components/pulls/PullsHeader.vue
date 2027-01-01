@@ -6,6 +6,7 @@ import FormSearchField from '@antfu/design/components/Form/FormSearchField.vue'
 import FormSelect from '@antfu/design/components/Form/FormSelect.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { githubPullsUrl } from '../../source-routes'
 import GithubAvatar from '../GithubAvatar.vue'
 import NavControls from '../NavControls.vue'
 import { PULL_REQUEST_SORTS } from './pull-request-list-query'
@@ -38,7 +39,7 @@ const sortOptions = computed(() => PULL_REQUEST_SORTS.map(value => ({ value, lab
             {{ store.owner }}
           </a>
           <span class="op-mute">/</span>
-          <a :href="`https://github.com/${store.owner}/${store.repo}/pulls`" target="_blank" rel="noopener" class="hover:underline">{{ store.repo }}</a>
+          <a :href="githubPullsUrl(store.owner, store.repo)" target="_blank" rel="noopener" class="hover:underline">{{ store.repo }}</a>
           <span v-if="store.totalCount !== undefined" class="ml-1 text-sm font-normal op-fade">{{ $t('pulls.open', { n: store.totalCount }) }}</span>
           <ActionIconButton
             icon="i-ph:arrows-clockwise-duotone"

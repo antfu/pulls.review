@@ -6,6 +6,7 @@ import FeedbackEmptyState from '@antfu/design/components/Feedback/FeedbackEmptyS
 import FeedbackLoading from '@antfu/design/components/Feedback/FeedbackLoading.vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
+import { githubPullsUrl } from '../../source-routes'
 import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
 import { filterPullRequests } from './pull-request-list-query'
 import PullRequestList from './PullRequestList.vue'
@@ -56,6 +57,9 @@ const isSearching = computed(() => query.value.trim() !== '' && props.store.hasM
             <template #actions>
               <ActionButton variant="primary" @click="store.load()">
                 {{ $t('common.retry') }}
+              </ActionButton>
+              <ActionButton :href="githubPullsUrl(store.owner, store.repo)" icon="i-ph:github-logo-duotone">
+                {{ $t('common.openOnGithub') }}
               </ActionButton>
             </template>
           </FeedbackEmptyState>

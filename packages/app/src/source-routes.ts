@@ -1,6 +1,6 @@
 import type { SourceRef } from '@pulls.review/core/types'
 import type { RouteLocationRaw } from 'vue-router'
-import { parseGithubUrl } from '@pulls.review/core/github'
+import { encodeRef, parseGithubUrl } from '@pulls.review/core/github'
 
 /**
  * The one place that maps diff refs to app routes. Components link through
@@ -41,6 +41,24 @@ export function repoRoute(owner: string, repo: string): RouteLocationRaw {
 
 export function githubRepoUrl(owner: string, repo: string): string {
   return `https://github.com/${owner}/${repo}`
+}
+
+/** The github.com page a diff page mirrors, for example to go back to when it cannot load. */
+export function githubUrlForRef(ref: RoutableRef): string {
+  const repo = githubRepoUrl(ref.owner, ref.repo)
+  switch (ref.kind) {
+    case 'github-pr':
+      return `${repo}/pull/${ref.number}`
+    case 'github-compare':
+      return `${repo}/compare/${encodeRef(ref.base)}...${encodeRef(ref.head)}`
+    case 'github-commit':
+      return `${repo}/commit/${encodeRef(ref.sha)}`
+  }
+}
+
+/** The github.com pull request list of a repo, mirrored by its `/gh/:owner/:repo` page. */
+export function githubPullsUrl(owner: string, repo: string): string {
+  return `${githubRepoUrl(owner, repo)}/pulls`
 }
 
 /** Where a diff sits, e.g. its repo's PR list - `undefined` for a ref with no parent view. */
