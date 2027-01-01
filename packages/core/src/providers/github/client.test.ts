@@ -23,6 +23,16 @@ describe('createGithubClient', () => {
     expect(anonymous!.has('Authorization')).toBe(false)
   })
 
+  it('revalidates every request instead of reading the browser HTTP cache', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => json({}))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await createGithubClient().request('/repos/o/r/pulls/1')
+    await createGithubClient().graphql('query { viewer { login } }', {}).catch(() => {})
+
+    expect(fetchMock.mock.calls.map(([, init]) => init.cache)).toEqual(['no-cache', 'no-cache'])
+  })
+
   it('follows pages until a short one, appending to an existing query', async () => {
     const fetchMock = vi.fn(async (url: string) => json(url.endsWith('&page=1') ? Array.from({ length: 100 }, (_, i) => i) : [100]))
     vi.stubGlobal('fetch', fetchMock)
