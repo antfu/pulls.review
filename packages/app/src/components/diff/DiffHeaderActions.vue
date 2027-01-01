@@ -13,7 +13,7 @@ const props = defineProps<{
 const canShareResult = computed(() => props.store.shared && props.store.llm && props.store.aiResult && !props.store.aiResult.sharedBy)
 </script>
 
-<!-- The header's actions on the analysis, kept as one group so they wrap together. -->
+<!-- The actions on the AI analysis, kept as one group next to the groups it produces. -->
 <template>
   <div v-if="store.llm" class="flex shrink-0 items-center gap-1.5">
     <DiffAnalyzeButton :store="store" :document="document" />

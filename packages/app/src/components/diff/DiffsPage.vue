@@ -21,6 +21,7 @@ import GithubTokenRecovery from '../settings/GithubTokenRecovery.vue'
 import { diffVirtualizerKey } from './diff-virtualizer'
 import DiffGroup from './DiffGroup.vue'
 import DiffGroupSidebar from './DiffGroupSidebar.vue'
+import DiffHeaderActions from './DiffHeaderActions.vue'
 import DiffsHeader from './DiffsHeader.vue'
 import { fileCollapseKey, groupCollapseKey } from './file-collapse'
 import FileTreeDrawer from './FileTreeDrawer.vue'
@@ -314,7 +315,10 @@ function refreshFromBanner() {
                 :description-visible="descriptionVisible"
                 @select="scrollToGroup"
                 @select-description="selectDescription"
-              />
+              >
+                <!-- The AI actions sit with the groups they produce. -->
+                <DiffHeaderActions class="mt-3 px-2" :store="store!" :document="document" />
+              </DiffGroupSidebar>
             </div>
             <!-- Straddles the border, so it's as tall as the aside; a double-click resets the width. -->
             <div
