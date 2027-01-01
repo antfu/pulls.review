@@ -43,6 +43,24 @@ export function githubRepoUrl(owner: string, repo: string): string {
   return `https://github.com/${owner}/${repo}`
 }
 
+/** The github.com page a diff page mirrors, for example to go back to when it cannot load. */
+export function githubUrlForRef(ref: RoutableRef): string {
+  const repo = githubRepoUrl(ref.owner, ref.repo)
+  switch (ref.kind) {
+    case 'github-pr':
+      return `${repo}/pull/${ref.number}`
+    case 'github-compare':
+      return `${repo}/compare/${ref.base}...${ref.head}`
+    case 'github-commit':
+      return `${repo}/commit/${ref.sha}`
+  }
+}
+
+/** The github.com pull request list of a repo, mirrored by its `/gh/:owner/:repo` page. */
+export function githubPullsUrl(owner: string, repo: string): string {
+  return `${githubRepoUrl(owner, repo)}/pulls`
+}
+
 /** Where a diff sits, e.g. its repo's PR list - `undefined` for a ref with no parent view. */
 export function parentForRef(ref: SourceRef): { route: RouteLocationRaw, label: string, url: string, owner: string, repo: string } | undefined {
   return ref.kind === 'paste' || ref.kind === 'local'

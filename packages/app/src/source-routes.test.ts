@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import { resolver } from 'vue-router/auto-resolver'
 import { experimental_createRouter } from 'vue-router/experimental'
-import { parentForRef, routeForRef, routeFromGithubUrl } from './source-routes'
+import { githubPullsUrl, githubUrlForRef, parentForRef, routeForRef, routeFromGithubUrl } from './source-routes'
 
 const router = experimental_createRouter({ history: createMemoryHistory(), resolver })
 
@@ -23,6 +23,13 @@ describe('source routes', () => {
       owner: 'antfu',
       repo: 'diffs',
     })
+    // The github.com page it falls back to opens the same page again when pasted.
+    expect(router.resolve(routeFromGithubUrl(githubUrlForRef(ref))!).fullPath).toBe(path)
+  })
+
+  it('links a repo page back to its pull request list on github.com', () => {
+    expect(githubPullsUrl('antfu', 'diffs')).toBe('https://github.com/antfu/diffs/pulls')
+    expect(router.resolve(routeFromGithubUrl(githubPullsUrl('antfu', 'diffs'))!).fullPath).toBe('/gh/antfu/diffs')
   })
 
   it('does not take a non-numeric segment for a pull request', () => {

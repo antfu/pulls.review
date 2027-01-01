@@ -11,7 +11,7 @@ import DiffsPage from '../components/diff/DiffsPage.vue'
 import { useCommitView } from '../composables/useCommitView'
 import { useDocumentTitle } from '../composables/useDocumentTitle'
 import { resolveStoredTokenMeta } from '../composables/useGithubTokenMeta'
-import { routeForRef } from '../source-routes'
+import { githubUrlForRef, routeForRef } from '../source-routes'
 import { createDiffsStore } from '../stores/diffs-store'
 
 // `from` deep-links a shared analysis (see plans/07); read once, never rewritten.
@@ -70,6 +70,9 @@ onMounted(() => parent.load())
           <template #actions>
             <ActionButton variant="primary" @click="retry">
               {{ $t('common.retry') }}
+            </ActionButton>
+            <ActionButton :href="githubUrlForRef(ref)" icon="i-ph:github-logo-duotone">
+              {{ $t('common.openOnGithub') }}
             </ActionButton>
           </template>
         </FeedbackEmptyState>
