@@ -24,7 +24,7 @@ const rpc = inject(localRpcKey)!
 const router = useRouter()
 const { t } = useI18n()
 
-const info = ref<RepoInfo>()
+const info = ref<RepoInfo | null>(null)
 const base = ref('')
 const head = ref('')
 const suggestions = computed<RefSuggestion[]>(() => [
@@ -43,8 +43,10 @@ const branches = computed(() => (info.value?.branches ?? [])
 
 onMounted(async () => {
   info.value = await readRepoInfo(rpc)
-  base.value ||= info.value.defaultBranch?.ref ?? ''
-  head.value ||= info.value.currentBranch ?? 'HEAD'
+  if (info.value) {
+    base.value ||= info.value.defaultBranch?.ref ?? ''
+    head.value ||= info.value.currentBranch ?? 'HEAD'
+  }
 })
 
 function compare() {
@@ -60,7 +62,7 @@ function openGithub() {
     router.push(githubRoute.value)
 }
 
-useDocumentTitle(() => t('local.picker.title'))
+useDocumentTitle(() => info.value ? t('local.picker.title') : t('landing.documentTitle'))
 </script>
 
 <template>
@@ -71,10 +73,10 @@ useDocumentTitle(() => t('local.picker.title'))
       <section class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
         <div class="flex flex-col gap-8">
           <LandingHero />
-          <p class="max-w-md text-sm leading-relaxed op-fade">
+          <p v-if="info" class="max-w-md text-sm leading-relaxed op-fade">
             {{ $t('local.picker.tagline') }}
           </p>
-          <form class="max-w-md flex items-stretch gap-2" @submit.prevent="compare">
+          <form v-if="info" class="max-w-md flex items-stretch gap-2" @submit.prevent="compare">
             <RefAutocomplete v-model="base" :suggestions="suggestions" :placeholder="$t('local.picker.base')" icon="i-ph:git-branch-duotone" class="flex-1" />
             <span class="self-center font-mono op-fade" aria-hidden="true">...</span>
             <RefAutocomplete v-model="head" :suggestions="suggestions" :placeholder="$t('local.picker.head')" class="flex-1" />
@@ -88,7 +90,7 @@ useDocumentTitle(() => t('local.picker.title'))
               {{ $t('local.picker.compare') }}
             </ActionButton>
           </form>
-          <div class="flex flex-col gap-3">
+          <div v-if="info" class="flex flex-col gap-3">
             <h2 class="text-xs font-mono op-fade">
               {{ $t('local.picker.shortcuts') }}
             </h2>
@@ -104,7 +106,7 @@ useDocumentTitle(() => t('local.picker.title'))
             </div>
           </div>
           <div class="max-w-md flex flex-col gap-3">
-            <h2 class="text-xs font-mono op-fade">
+            <h2 v-if="info" class="text-xs font-mono op-fade">
               {{ $t('local.picker.github') }}
             </h2>
             <form class="flex items-stretch gap-2" @submit.prevent="openGithub">

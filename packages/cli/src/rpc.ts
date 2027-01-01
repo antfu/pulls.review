@@ -1,16 +1,16 @@
 import type { Env } from '@pulls.review/core/env'
 import type { Driver } from 'unstorage'
 import { createLocalSource, readRepoInfo } from '@pulls.review/core/local'
-import { LOCAL_RPC } from '@pulls.review/core/local-rpc'
+import { LOCAL_REPO_REQUIRED, LOCAL_RPC } from '@pulls.review/core/local-rpc'
 import { DiffsPayloadSchema } from '@pulls.review/core/types'
 import { defineRpcFunction } from 'devframe'
 import * as v from 'valibot'
 import { resolveGithubToken } from './credentials'
 
 export interface LocalRpcOptions {
-  /** Any directory inside the repository under review. */
-  cwd: string
-  /** Where the browser's cache lives (see `createRepoCacheDriver`). */
+  /** A directory inside the repository under review, when available. */
+  cwd?: string
+  /** Where the browser's cache lives. */
   driver: Driver
   env: Env
 }
@@ -22,9 +22,13 @@ const target = v.object({ target: v.string() })
  * reaches them; inputs are still validated, since they decide what `git` runs.
  */
 export function localRpcFunctions({ cwd, driver, env }: LocalRpcOptions) {
-  const source = (text: string) => createLocalSource({ cwd, target: text })
+  const source = (text: string) => {
+    if (!cwd)
+      throw new Error(LOCAL_REPO_REQUIRED)
+    return createLocalSource({ cwd, target: text })
+  }
   return [
-    defineRpcFunction({ name: LOCAL_RPC.repoInfo, type: 'query', handler: () => readRepoInfo(cwd) }),
+    defineRpcFunction({ name: LOCAL_RPC.repoInfo, type: 'query', handler: () => cwd ? readRepoInfo(cwd) : null }),
     defineRpcFunction({ name: LOCAL_RPC.sourceKey, type: 'query', args: [target], returns: v.string(), handler: ({ target }) => source(target).key() }),
     defineRpcFunction({ name: LOCAL_RPC.sourceFetch, type: 'query', args: [target], returns: DiffsPayloadSchema, handler: ({ target }) => source(target).fetch() }),
     defineRpcFunction({ name: LOCAL_RPC.sourceFingerprint, type: 'query', args: [target], returns: v.string(), handler: ({ target }) => source(target).fingerprint() }),

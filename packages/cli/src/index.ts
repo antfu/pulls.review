@@ -6,12 +6,14 @@ import { createDevServer } from 'devframe/adapters/dev'
 import { H3 } from 'h3'
 import devframe from './devframe'
 import { browserPath, pageFor, sharedAnalysisQuery } from './page'
+import { repoCacheDir } from './storage'
 
 const HELP = `Usage: pulls.review [target] [options]
 
 Reviews local git changes - or any GitHub pull request - in the browser, grouped
-and summarized. Run it inside a git repository. The target only picks the page
-that opens; any other can be picked from the browser.
+and summarized. The target picks the page that opens in the browser. Local
+targets require a Git repository. Outside Git, run without a target to open
+the GitHub URL picker.
 
 Target (git revision syntax):
   (none)     the current branch against the default branch, or the ref picker
@@ -70,7 +72,9 @@ async function main() {
     process.stdout.write(HELP)
     return
   }
-  const page = browserPath(await pageFor(process.cwd(), positionals[0], !!flags.worktree)) + sharedAnalysisQuery(positionals[0], flags.from)
+  const cwd = process.cwd()
+  const repoCwd = await repoCacheDir(cwd) ? cwd : undefined
+  const page = browserPath(await pageFor(repoCwd, positionals[0], !!flags.worktree)) + sharedAnalysisQuery(positionals[0], flags.from)
   await createDevServer(devframe, {
     app: createAppWithRefRoutes(),
     port: flags.port ? Number(flags.port) : undefined,

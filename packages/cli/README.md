@@ -13,7 +13,17 @@ npx pulls.review owner/repo#1  # a GitHub pull request (or a github.com PR, comp
 npx pulls.review owner/repo#1 --from octocat  # the same, loading the latest AI analysis octocat shared on it
 ```
 
-Run it inside a git repository. It serves on `localhost` through [devframe](https://github.com/devframes/devframe) and opens the page for the argument; any other branch, range or commit can be picked from `/`. The tab is trusted with a one-time code printed in the terminal. Reviewed marks and AI results are cached in `.git/pulls-review`.
+Run it inside a git repository to review local changes. Outside Git, open a GitHub URL directly or launch without a target to enter a link in the browser.
+
+It serves on `localhost` through [devframe](https://github.com/devframes/devframe) and opens the page for the argument. In a repository, any other branch, range or commit can be picked from `/`. The tab is trusted with a one-time code printed in the terminal.
+
+Inside a repository, reviewed marks and AI results are cached in `<git-common-dir>/pulls-review`. Outside Git the cache is shared by CLI runs started from any non-repository directory.
+
+| Platform | User cache                                                             |
+| -------- | ---------------------------------------------------------------------- |
+| macOS    | `~/Library/Caches/pulls.review/`                                       |
+| Linux    | `$XDG_CACHE_HOME/pulls.review/` (defaults to `~/.cache/pulls.review/`) |
+| Windows  | `%LOCALAPPDATA%\pulls.review\Cache`                                    |
 
 AI analysis can run through a coding agent already installed and signed in on the machine - [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [OpenCode](https://opencode.ai), [Pi](https://github.com/earendil-works/pi), or [Codex](https://developers.openai.com/codex/cli) - instead of an API key: pick **Local agent** as the provider in Settings. The agent reads the patch and, for a local diff, the repository, with read-only tools; follow-up chat continues in its session.
 

@@ -77,10 +77,10 @@ describe('agent RPC', () => {
     expect(realpathSync(fake.calls()[0]!.cwd)).not.toBe(realpathSync(dir))
   })
 
-  it('streams an analysis, ending with the result, and a GitHub diff runs outside the repository', async () => {
+  it('streams GitHub analysis to completion without a repository', async () => {
     fake.replay('claude-analysis.jsonl')
     const { channel, stream } = memoryChannel()
-    const functions = agentRpcFunctions({ cwd: dir, patchDir: join(dir, 'patches'), channel })
+    const functions = agentRpcFunctions({ patchDir: join(dir, 'patches'), channel })
 
     const { streamId } = await call(functions, LOCAL_RPC.agentAnalyze, { agent: 'claude', diff, locale: 'en' }) as { streamId: string }
     await stream(streamId).done
@@ -89,6 +89,13 @@ describe('agent RPC', () => {
     expect(events.at(-1)).toMatchObject({ kind: 'end', stopReason: 'done' })
     expect(events.find(event => event.kind === 'result')?.result.groups).toHaveLength(1)
     expect(fake.calls()[0]!.cwd).not.toBe(dir)
+  })
+
+  it('rejects local analysis without a repository', () => {
+    const functions = agentRpcFunctions({ patchDir: join(dir, 'patches'), channel: memoryChannel().channel })
+    const localDiff: DiffsPayload = { ...diff, ref: { kind: 'local', repo: dir, target: '' } }
+
+    expect(() => call(functions, LOCAL_RPC.agentAnalyze, { agent: 'codex', diff: localDiff, locale: 'en' })).toThrow(/inside the Git repository/)
   })
 
   it('keeps the same GitHub workspace when pi resumes analysis for chat', async () => {
