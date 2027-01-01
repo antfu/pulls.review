@@ -33,6 +33,22 @@ export function systemPromptFor(diff: DiffsPayload, patchPath: string, extra = '
   return `${base}${extra}\n\n<schema>\nThe grouping JSON must match this JSON Schema:\n${JSON.stringify(analysisJsonSchema())}\n</schema>`
 }
 
+const TOOL_PATH_KEYS = [
+  'file_path',
+  'filePath',
+  'path',
+  'Path',
+  'TargetFile',
+  'AbsolutePath',
+  'DirectoryPath',
+  'SearchDirectory',
+  'SearchPath',
+  'pattern',
+  'Query',
+  'command',
+  'CommandLine',
+] as const
+
 /** The files an agent's tool call touches, for the "reading" progress line. */
 export function pathsOf(message: AgentMessage, cwd: string): string[] {
   if (message.role !== 'assistant')
@@ -42,8 +58,8 @@ export function pathsOf(message: AgentMessage, cwd: string): string[] {
     if (part.type !== 'toolCall')
       continue
     const args = part.arguments
-    const value = args.file_path ?? args.filePath ?? args.path ?? args.pattern ?? args.command
-    if (typeof value !== 'string' || !value)
+    const value = TOOL_PATH_KEYS.map(key => args[key]).find(candidate => typeof candidate === 'string' && candidate)
+    if (typeof value !== 'string')
       continue
     const rel = relative(cwd, value)
     paths.push(value.startsWith('/') && rel && !rel.startsWith('..') ? rel : value)

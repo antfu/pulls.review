@@ -1,0 +1,2 @@
+{"event":"init","conversation_id":"sess-agy-1","init":{"cwd":"/repo","tools":["read_file"],"permission_mode":"request-review"}}
+{"event":"result","result":{"conversation_id":"sess-agy-1","status":"ERROR","response":"","error":"Authentication required"}}
